@@ -1,12 +1,18 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+/** @type {import("next").NextConfig} */
+module.exports = {
   reactStrictMode: true,
   async redirects() {
-    return [
-      // "Assine" aponta para o formulário na home.
-      { source: '/assinar', destination: '/#assine', permanent: false },
-    ];
+    return [{ source: "/index.html", destination: "/", permanent: true }];
+  },
+  async headers() {
+    return [{
+      source: "/(.*)",
+      headers: [
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+      ],
+    }];
   },
 };
-
-module.exports = nextConfig;

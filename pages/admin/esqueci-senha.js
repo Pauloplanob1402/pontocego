@@ -36,7 +36,7 @@ export default function EsqueciSenhaPage() {
         <meta name="robots" content="noindex, nofollow" />
       </Head>
       <div className="login-box">
-        <div className="brand" style={{ marginBottom: 24, fontFamily: 'var(--display)', textTransform: 'uppercase' }}>
+        <div className="adm-brand">
           Ponto Cego
         </div>
         <h1 style={{ fontSize: '1.3rem', marginBottom: 20 }}>Esqueci minha senha</h1>
@@ -58,7 +58,7 @@ export default function EsqueciSenhaPage() {
           </form>
         )}
         <p style={{ marginTop: 18, fontSize: '.9rem', textAlign: 'center' }}>
-          <a href="/admin/login" style={{ color: 'var(--red-dark)' }}>Voltar ao login</a>
+          <a href="/admin/login" >Voltar ao login</a>
         </p>
       </div>
     </>

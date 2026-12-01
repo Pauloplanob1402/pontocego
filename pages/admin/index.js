@@ -1,86 +1,58 @@
-import AdminLayout from '../../components/AdminLayout';
-import { requireAdmin } from '../../lib/supabase/requireAdmin';
-import { createAdminClient } from '../../lib/supabase/adminClient';
+import Link from "next/link";
+import AdminLayout from "../../components/AdminLayout";
+import { requireAdmin } from "../../lib/supabase/requireAdmin";
+import { createAdminClient } from "../../lib/supabase/adminClient";
 
 export async function getServerSideProps(context) {
-  const adminResult = await requireAdmin(context);
-  if (adminResult.redirect) return adminResult;
-
+  const auth = await requireAdmin(context);
+  if (auth.redirect) return auth;
   const admin = createAdminClient();
-
-  const [{ count: assinantesAtivos }, { count: novos7 }, ultimaNewsletter, proximoEnvio, enviosStats] = await Promise.all([
-    admin.from('newsletter_subscribers').select('id', { count: 'exact', head: true }).eq('status', 'active'),
-    admin
-      .from('newsletter_subscribers')
-      .select('id', { count: 'exact', head: true })
-      .eq('status', 'active')
-      .gte('created_at', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()),
-    admin.from('newsletters').select('id, title, sent_at, status').eq('status', 'sent').order('sent_at', { ascending: false }).limit(1).maybeSingle(),
-    admin.from('newsletters').select('id, title, scheduled_at').eq('status', 'scheduled').order('scheduled_at', { ascending: true }).limit(1).maybeSingle(),
-    admin.from('newsletter_sends').select('status'),
+  const count = async (table, f) => { let q = admin.from(table).select("id", { count: "exact", head: true }); if (f) q = f(q); const { count: c } = await q; return c || 0; };
+  const semana = new Date(Date.now() - 7 * 864e5).toISOString();
+  const [ativos, pendentes, saiu, erro, novos, rascunhos, agendadas, enviadas] = await Promise.all([
+    count("subscribers", (q) => q.eq("status", "active")), count("subscribers", (q) => q.eq("status", "pending")),
+    count("subscribers", (q) => q.eq("status", "unsubscribed")), count("subscribers", (q) => q.eq("status", "bounced")),
+    count("subscribers", (q) => q.eq("status", "active").gte("confirmed_at", semana)),
+    count("editions", (q) => q.eq("status", "draft")), count("editions", (q) => q.eq("status", "scheduled")), count("editions", (q) => q.eq("status", "sent")),
   ]);
-
-  const enviados = (enviosStats.data || []).filter((s) => s.status === 'sent').length;
-  const comErro = (enviosStats.data || []).filter((s) => s.status === 'failed').length;
-
-  return {
-    props: {
-      adminUser: adminResult.props.adminUser,
-      stats: {
-        assinantesAtivos: assinantesAtivos || 0,
-        novos7: novos7 || 0,
-        ultimaNewsletter: ultimaNewsletter.data || null,
-        proximoEnvio: proximoEnvio.data || null,
-        enviados,
-        comErro,
-      },
-    },
-  };
+  const { data: proximas } = await admin.from("editions").select("number, subject, status, scheduled_at").in("status", ["scheduled", "draft"]).order("edition_date", { ascending: true }).limit(5);
+  const { data: envios } = await admin.from("edition_sends").select("status, recipient_count, created_at, editions(number, subject)").order("created_at", { ascending: false }).limit(5);
+  return { props: { adminUser: auth.props.adminUser, s: { ativos, pendentes, saiu, erro, novos, rascunhos, agendadas, enviadas }, proximas: proximas || [], envios: envios || [] } };
 }
 
-export default function AdminDashboard({ adminUser, stats }) {
+const fmt = (iso) => (iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—");
+
+export default function AdminHome({ adminUser, s, proximas, envios }) {
   return (
-    <AdminLayout title="Início" adminUser={adminUser}>
-      <div className="admin-grid">
-        <div className="admin-card">
-          <span className="label">Assinantes ativos</span>
-          <span className="value">{stats.assinantesAtivos}</span>
-        </div>
-        <div className="admin-card">
-          <span className="label">Novos nos últimos 7 dias</span>
-          <span className="value">{stats.novos7}</span>
-        </div>
-        <div className="admin-card">
-          <span className="label">E-mails enviados</span>
-          <span className="value">{stats.enviados}</span>
-        </div>
-        <div className="admin-card">
-          <span className="label">E-mails com erro</span>
-          <span className="value">{stats.comErro}</span>
-        </div>
+    <AdminLayout title="Início" adminUser={adminUser} actions={<Link className="admin-btn" href="/admin/edicoes/nova">+ Nova edição</Link>}>
+      <div className="admin-stats">
+        <div className="admin-stat"><b>{s.ativos}</b><span>leitores ativos</span></div>
+        <div className="admin-stat"><b>{s.novos}</b><span>novos nos últimos 7 dias</span></div>
+        <div className="admin-stat"><b>{s.pendentes}</b><span>aguardando confirmar o e-mail</span></div>
+        <div className="admin-stat"><b>{s.saiu}</b><span>cancelaram</span></div>
+        <div className="admin-stat"><b>{s.erro}</b><span>e-mail com erro ou spam</span></div>
       </div>
-
-      <div className="admin-grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
-        <div className="admin-card">
-          <span className="label">Newsletter mais recente</span>
-          <span className="value" style={{ fontSize: '1.1rem' }}>
-            {stats.ultimaNewsletter?.title || '—'}
-          </span>
-          {stats.ultimaNewsletter?.sent_at && (
-            <div className="sub">Enviada em {new Date(stats.ultimaNewsletter.sent_at).toLocaleString('pt-BR')}</div>
-          )}
-        </div>
-        <div className="admin-card">
-          <span className="label">Próximo envio agendado</span>
-          <span className="value" style={{ fontSize: '1.1rem' }}>
-            {stats.proximoEnvio?.title || '—'}
-          </span>
-          {stats.proximoEnvio?.scheduled_at && (
-            <div className="sub">{new Date(stats.proximoEnvio.scheduled_at).toLocaleString('pt-BR')}</div>
-          )}
-        </div>
+      <div className="admin-stats">
+        <div className="admin-stat"><b>{s.rascunhos}</b><span>rascunhos</span></div>
+        <div className="admin-stat"><b>{s.agendadas}</b><span>agendadas</span></div>
+        <div className="admin-stat"><b>{s.enviadas}</b><span>enviadas</span></div>
       </div>
-
+      <div className="admin-panel">
+        <h2>Próximas edições</h2>
+        {proximas.length ? (
+          <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Nº</th><th>Título</th><th>Situação</th><th>Envio</th></tr></thead><tbody>
+            {proximas.map((e) => <tr key={e.number}><td className="strong">{e.number}</td><td><Link href={`/admin/edicoes`}>{e.subject}</Link></td><td>{e.status === "scheduled" ? <span className="adm-badge blue">Agendada</span> : <span className="adm-badge">Rascunho</span>}</td><td>{fmt(e.scheduled_at)}</td></tr>)}
+          </tbody></table></div>
+        ) : <p>Nenhuma edição em andamento. <Link href="/admin/edicoes/nova">Escreva a próxima.</Link></p>}
+      </div>
+      <div className="admin-panel">
+        <h2>Últimos envios</h2>
+        {envios.length ? (
+          <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Edição</th><th>Resultado</th><th>Destinatários</th><th>Quando</th></tr></thead><tbody>
+            {envios.map((e, i) => <tr key={i}><td className="strong">nº {e.editions?.number} · {e.editions?.subject}</td><td>{e.status === "sent" ? <span className="adm-badge ok">Enviada</span> : <span className="adm-badge bad">Falhou</span>}</td><td>{e.recipient_count ?? "—"}</td><td>{fmt(e.created_at)}</td></tr>)}
+          </tbody></table></div>
+        ) : <p>Nenhum envio ainda.</p>}
+      </div>
     </AdminLayout>
   );
 }

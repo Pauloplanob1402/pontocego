@@ -1,123 +1,91 @@
-import { useState } from 'react';
-import AdminLayout from '../../components/AdminLayout';
-import { createClient } from '../../lib/supabase/browserClient';
-import { requireAdmin } from '../../lib/supabase/requireAdmin';
-import { createAdminClient } from '../../lib/supabase/adminClient';
-import { subscriberStatusLabel } from '../../lib/statusLabels';
+import { useMemo, useState } from "react";
+import { useRouter } from "next/router";
+import AdminLayout from "../../components/AdminLayout";
+import { requireAdmin } from "../../lib/supabase/requireAdmin";
+import { createAdminClient } from "../../lib/supabase/adminClient";
+import { adminFetch } from "../../lib/adminFetch";
+import { createClient } from "../../lib/supabase/browserClient";
+
+const LIMITE = 3000;
 
 export async function getServerSideProps(context) {
-  const adminResult = await requireAdmin(context);
-  if (adminResult.redirect) return adminResult;
-
-  const admin = createAdminClient();
-  const { data: assinantes } = await admin
-    .from('newsletter_subscribers')
-    .select('id, email, nome, status, created_at')
-    .order('created_at', { ascending: false })
-    .limit(200);
-
-  return {
-    props: {
-      adminUser: adminResult.props.adminUser,
-      assinantes: assinantes || [],
-    },
-  };
+  const auth = await requireAdmin(context);
+  if (auth.redirect) return auth;
+  const { data, count } = await createAdminClient().from("subscribers")
+    .select("id, email, nome, status, source, created_at, confirmed_at", { count: "exact" }).order("created_at", { ascending: false }).limit(LIMITE);
+  return { props: { adminUser: auth.props.adminUser, rows: data || [], total: count || 0 } };
 }
 
-export default function AssinantesPage({ adminUser, assinantes }) {
-  const [excluidos, setExcluidos] = useState({}); // id -> true depois de excluir (não enviar mais)
-  const [filtro, setFiltro] = useState('todos');
-  const [busyId, setBusyId] = useState('');
-  const [aviso, setAviso] = useState(null);
+const ROTULO = { active: ["Ativo", "ok"], pending: ["Aguardando confirmação", "warn"], unsubscribed: ["Cancelou", ""], bounced: ["Erro / spam", "bad"] };
+const fmt = (iso) => (iso ? new Date(iso).toLocaleDateString("pt-BR") : "—");
 
-  async function excluir(a) {
-    if (!window.confirm(`REMOVER ${a.nome || a.email}?\n\nEssa pessoa NÃO receberá mais nenhuma edição e sai da lista. Use quando ela pedir para não enviarmos mais.`)) return;
-    setBusyId(a.id);
-    setAviso(null);
-    try {
-      const { data } = await createClient().auth.getSession();
-      const res = await fetch('/api/admin/exclude-subscriber', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${data?.session?.access_token || ''}` },
-        body: JSON.stringify({ id: a.id }),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setAviso({ type: 'error', text: json.error || 'Erro ao excluir.' });
-      } else {
-        setExcluidos((m) => ({ ...m, [a.id]: true }));
-        setAviso({ type: json.warning ? 'error' : 'success', text: json.warning || `${a.nome || a.email} não receberá mais e-mails.` });
-      }
-    } catch {
-      setAviso({ type: 'error', text: 'Erro de conexão.' });
-    }
-    setBusyId('');
+export default function Assinantes({ adminUser, rows, total }) {
+  const router = useRouter();
+  const [busca, setBusca] = useState("");
+  const [filtro, setFiltro] = useState("todos");
+  const [msg, setMsg] = useState(null);
+  const [novo, setNovo] = useState({ email: "", nome: "" });
+  const [busy, setBusy] = useState("");
+
+  const lista = useMemo(() => rows.filter((r) => (filtro === "todos" || r.status === filtro) && (!busca || (r.email + " " + (r.nome || "")).toLowerCase().includes(busca.toLowerCase()))), [rows, busca, filtro]);
+
+  async function acao(action, r, confirmar) {
+    if (confirmar && !window.confirm(confirmar)) return;
+    setBusy(r.id); setMsg(null);
+    const { ok, json } = await adminFetch("/api/admin/subscriber-action", { action, id: r.id });
+    setBusy("");
+    if (!ok) return setMsg({ erro: true, t: json.error || "Não foi possível." });
+    router.replace(router.asPath);
+  }
+  async function adicionar(e) {
+    e.preventDefault(); setBusy("add"); setMsg(null);
+    const { ok, json } = await adminFetch("/api/admin/subscriber-action", { action: "add", ...novo });
+    setBusy("");
+    if (!ok) return setMsg({ erro: true, t: json.error || "Não foi possível adicionar." });
+    setNovo({ email: "", nome: "" }); setMsg({ t: "Leitor adicionado." }); router.replace(router.asPath);
+  }
+  async function exportar() {
+    const { data } = await createClient().auth.getSession();
+    const res = await fetch("/api/admin/subscribers-export", { headers: { authorization: `Bearer ${data?.session?.access_token || ""}` } });
+    if (!res.ok) return setMsg({ erro: true, t: "Não foi possível exportar." });
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement("a"); a.href = url; a.download = "leitores-ponto-cego.csv"; a.click(); URL.revokeObjectURL(url);
   }
 
-  const statusDe = (a) => (excluidos[a.id] ? 'unsubscribed' : a.status);
-  const visiveis = assinantes.filter((a) => {
-    const st = statusDe(a);
-    if (filtro === 'todos') return st !== 'unsubscribed';
-    return st === filtro;
-  });
-
   return (
-    <AdminLayout title="Assinantes" adminUser={adminUser}>
-      {aviso && <div className={`admin-alert ${aviso.type}`}>{aviso.text}</div>}
-      <div style={{ marginBottom: 16, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <label htmlFor="filtro-assinantes" style={{ fontFamily: 'var(--mono)', fontSize: '.72rem', textTransform: 'uppercase', color: 'var(--dim)' }}>
-          Mostrar
-        </label>
-        <select id="filtro-assinantes" value={filtro} onChange={(e) => setFiltro(e.target.value)} style={{ padding: '9px 12px', border: '1px solid var(--line)', background: '#fff' }}>
-          <option value="todos">Todos (sem descadastrados)</option>
-          <option value="active">Só ativos</option>
-          <option value="unsubscribed">Descadastrados / excluídos</option>
+    <AdminLayout title="Leitores" adminUser={adminUser} actions={<button className="admin-btn secondary" onClick={exportar}>Baixar CSV</button>}>
+      {msg && <div className={`admin-alert ${msg.erro ? "error" : "ok"}`}>{msg.t}</div>}
+      <div className="admin-panel">
+        <h2>Adicionar leitor</h2>
+        <p style={{ fontSize: ".85rem", marginTop: 0 }}>Só adicione quem pediu para receber (LGPD). O leitor entra direto como ativo, sem e-mail de confirmação.</p>
+        <form onSubmit={adicionar} className="admin-toolbar">
+          <input type="email" required placeholder="e-mail" value={novo.email} onChange={(e) => setNovo({ ...novo, email: e.target.value })} style={{ minWidth: 240 }} />
+          <input placeholder="nome (opcional)" value={novo.nome} onChange={(e) => setNovo({ ...novo, nome: e.target.value })} />
+          <button className="admin-btn" disabled={busy === "add"}>{busy === "add" ? "Adicionando…" : "Adicionar"}</button>
+        </form>
+      </div>
+      <div className="admin-toolbar">
+        <input placeholder="Buscar por e-mail ou nome" value={busca} onChange={(e) => setBusca(e.target.value)} style={{ minWidth: 260 }} />
+        <select value={filtro} onChange={(e) => setFiltro(e.target.value)}>
+          <option value="todos">Todos</option><option value="active">Ativos</option><option value="pending">Aguardando confirmação</option><option value="unsubscribed">Cancelaram</option><option value="bounced">Erro / spam</option>
         </select>
-        <span style={{ fontFamily: 'var(--mono)', fontSize: '.72rem', color: 'var(--dim)' }}>{visiveis.length} na lista</span>
+        <span style={{ fontSize: ".85rem" }}>{lista.length} de {total}{total > LIMITE ? ` (mostrando os ${LIMITE} mais recentes; use o CSV para ver todos)` : ""}</span>
       </div>
-      <div className="admin-table-wrap">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Nome</th>
-              <th>E-mail</th>
-              <th>Status</th>
-              <th>Desde</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {visiveis.map((a) => {
-              const status = statusDe(a);
-              return (
-                <tr key={a.id}>
-                  <td className="strong">{a.nome || '—'}</td>
-                  <td className="wrap-ok">{a.email}</td>
-                  <td>
-                    <span className={`badge ${status === 'active' ? 'ok' : 'neutral'}`}>{subscriberStatusLabel(status)}</span>
-                  </td>
-                  <td>{new Date(a.created_at).toLocaleDateString('pt-BR')}</td>
-                  <td>
-                    {status !== 'unsubscribed' && (
-                      <div className="row-actions">
-                        <button type="button" className="admin-btn secondary outline-danger" disabled={busyId === a.id} onClick={() => excluir(a)}>
-                          Remover
-                        </button>
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-            {visiveis.length === 0 && (
-              <tr>
-                <td colSpan={5}>Nenhum assinante nesta lista.</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
+      <div className="admin-table-wrap"><table className="admin-table">
+        <thead><tr><th>E-mail</th><th>Nome</th><th>Situação</th><th>Origem</th><th>Cadastro</th><th>Ações</th></tr></thead>
+        <tbody>
+          {lista.map((r) => { const [t, c] = ROTULO[r.status] || [r.status, ""]; return (
+            <tr key={r.id}>
+              <td className="strong">{r.email}</td><td>{r.nome || "—"}</td><td><span className={`adm-badge ${c}`}>{t}</span></td><td>{r.source || "—"}</td><td>{fmt(r.created_at)}</td>
+              <td><div className="adm-actions">
+                {r.status === "active" && <button className="admin-btn secondary sm" disabled={busy === r.id} onClick={() => acao("exclude", r, `Cancelar a inscrição de ${r.email}?`)}>Cancelar</button>}
+                {(r.status === "unsubscribed" || r.status === "pending") && <button className="admin-btn secondary sm" disabled={busy === r.id} onClick={() => acao("activate", r, `Ativar ${r.email} sem pedir confirmação? Só faça isso se a pessoa pediu para receber.`)}>Ativar</button>}
+                <button className="admin-btn danger sm" disabled={busy === r.id} onClick={() => acao("delete", r, `Apagar ${r.email} de vez? Isso não pode ser desfeito.`)}>Apagar</button>
+              </div></td>
+            </tr>); })}
+          {lista.length === 0 && <tr><td colSpan={6}>Nenhum leitor encontrado.</td></tr>}
+        </tbody>
+      </table></div>
     </AdminLayout>
   );
 }
