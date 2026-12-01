@@ -15,21 +15,7 @@ export async function getServerSideProps(context) {
     .order('updated_at', { ascending: false })
     .limit(100);
 
-  // Quais edições foram criadas no editor por seções (abrem em outra tela).
-  const estruturadas = new Set();
-  try {
-    const { data: rows, error } = await admin.from('newsletters').select('id, content_json').not('content_json', 'is', null).limit(200);
-    if (!error) (rows || []).forEach((r) => estruturadas.add(r.id));
-  } catch {
-    // coluna ainda não existe: tudo abre no editor livre
-  }
-
-  return {
-    props: {
-      adminUser: adminResult.props.adminUser,
-      newsletters: (newsletters || []).map((n) => ({ ...n, estruturada: estruturadas.has(n.id) })),
-    },
-  };
+  return { props: { adminUser: adminResult.props.adminUser, newsletters: newsletters || [] } };
 }
 
 const STATUS_BADGE = { draft: 'neutral', scheduled: 'warn', sending: 'warn', sent: 'ok', failed: 'bad' };
@@ -38,11 +24,8 @@ export default function NewslettersIndexPage({ adminUser, newsletters }) {
   return (
     <AdminLayout title="Newsletters" adminUser={adminUser}>
       <div style={{ marginBottom: 20 }}>
-        <Link href="/admin/newsletters/secoes" className="admin-btn">
-          + Nova edição (5 seções)
-        </Link>{' '}
-        <Link href="/admin/newsletters/nova" className="admin-btn secondary">
-          + Texto livre
+        <Link href="/admin/newsletters/nova" className="admin-btn">
+          + Nova newsletter
         </Link>
       </div>
 
@@ -73,7 +56,7 @@ export default function NewslettersIndexPage({ adminUser, newsletters }) {
                 </td>
                 <td>{new Date(n.updated_at).toLocaleString('pt-BR')}</td>
                 <td>
-                  <Link href={`/admin/newsletters/${n.estruturada ? 'secoes' : 'nova'}?id=${n.id}`}>Abrir</Link>
+                  <Link href={`/admin/newsletters/nova?id=${n.id}`}>Abrir</Link>
                 </td>
               </tr>
             ))}

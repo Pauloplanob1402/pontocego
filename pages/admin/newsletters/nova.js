@@ -770,7 +770,7 @@ export default function NovaNewsletterPage({ adminUser, initialNewsletter }) {
             rows={3}
             value={whyItMatters}
             onChange={(e) => setWhyItMatters(e.target.value)}
-            placeholder={'Um risco que nunca deu problema não é um risco menor\nO que o Challenger ensina sobre rotina e atenção\nDuas perguntas que desarmam o piloto automático'}
+            placeholder={'O STF suspendeu o julgamento mais importante do ano\nUm banqueiro preso deixou 52 mensagens que ninguém explicou\nVocê não vai ver isso resumido em nenhum outro lugar'}
           />
           <div className="field-hint">
             <b>Vira um quadro em destaque</b> no topo do e-mail. Uma frase por linha. Pode deixar em branco.
@@ -1129,26 +1129,69 @@ function Counter({ value, ideal }) {
 
 // Mapa da escrita: o foco de conteúdo de cada dia de envio fixo (segunda a
 // sexta), pra quem estiver escrevendo lembrar sem precisar abrir outro doc.
-const SECOES_PONTO_CEGO = [
-  { nome: 'Espelho do Dia', texto: 'Gancho curto e psicológico para abrir a manhã (uma pergunta + uma frase de contexto).' },
-  { nome: 'O Ângulo Morto', texto: 'A história principal: fato, psicologia e narrativa, com uma ideia-chave e um "Para levar hoje".' },
-  { nome: 'No Radar', texto: 'Três notas curtas (política, tecnologia, mundo), cada uma com a leitura do "Ponto cego".' },
-  { nome: 'Fora de Série', texto: 'Um dado, estudo ou curiosidade inesperada que rende conversa, com a fonte.' },
-  { nome: 'A Pausa', texto: 'Fechamento humano, uma indicação cultural e uma pergunta para o leitor responder.' },
-];
+const MAPA_ESCRITA = {
+  1: {
+    dia: 'Segunda-feira',
+    foco: 'Panorama da semana: pauta do Congresso, agenda do STF e o que está em jogo nos próximos dias.',
+    objetivo: '"O que vai mexer com o país nesta semana, antes de todo mundo comentar."',
+  },
+  2: {
+    dia: 'Terça-feira',
+    foco: 'Desdobramentos do dia anterior e movimentos de bastidor em Brasília.',
+    objetivo: '"O que aconteceu de verdade por trás da manchete de ontem."',
+  },
+  3: {
+    dia: 'Quarta-feira',
+    foco: 'Bastidores da Câmara, comissões da semana e o que esperar do STF.',
+    objetivo: '"O que está acontecendo agora e o que você precisa prestar atenção hoje."',
+  },
+  4: {
+    dia: 'Quinta-feira',
+    foco: 'Análise dos temas em votação e o que costuma sair da Câmara e do STF no fim da semana.',
+    objetivo: '"O que deve ser decidido até sexta e por que isso importa pra você."',
+  },
+  5: {
+    dia: 'Sexta-feira',
+    foco: 'Análise das votações finais, vereditos do STF e os desdobramentos para a próxima semana.',
+    objetivo: '"O balanço definitivo da semana política e o impacto no seu bolso/liberdade."',
+  },
+};
 
 function ContentMapReminder() {
+  // O dia da semana só é lido depois que a página carrega no navegador: o servidor (fuso UTC) e o
+  // navegador (fuso do Brasil) podem discordar sobre "hoje" à noite, o que quebrava a hidratação do React.
+  const [diaSemana, setDiaSemana] = useState(null);
+  useEffect(() => { setDiaSemana(new Date().getDay()); }, []);
+  const hoje = diaSemana === null ? null : MAPA_ESCRITA[diaSemana];
   return (
     <div className="guide-box" style={{ marginBottom: 16 }}>
       <div className="guide-title" style={{ cursor: 'default' }}>
-        <span>🧭 As cinco seções de toda edição</span>
+        <span>🗺️ Mapa da escrita — foco de cada dia</span>
       </div>
+      {diaSemana !== null && hoje && (
+        <p style={{ margin: '0 0 10px' }}>
+          Hoje é <strong>{hoje.dia}</strong>: foco em {hoje.foco} Objetivo pro leitor: {hoje.objetivo}
+        </p>
+      )}
+      {diaSemana !== null && !hoje && (
+        <p style={{ margin: '0 0 10px', fontStyle: 'italic' }}>
+          Hoje não é dia de envio (segunda a sexta). Veja abaixo o foco de cada edição pra se planejar com antecedência.
+        </p>
+      )}
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '.92rem' }}>
+        <thead>
+          <tr>
+            <th style={{ textAlign: 'left', padding: '4px 8px 4px 0' }}>Dia</th>
+            <th style={{ textAlign: 'left', padding: '4px 8px' }}>Foco do conteúdo</th>
+            <th style={{ textAlign: 'left', padding: '4px 0' }}>Objetivo pro leitor</th>
+          </tr>
+        </thead>
         <tbody>
-          {SECOES_PONTO_CEGO.map((row) => (
-            <tr key={row.nome}>
-              <td style={{ padding: '4px 12px 4px 0', verticalAlign: 'top', fontWeight: 'bold', whiteSpace: 'nowrap' }}>{row.nome}</td>
-              <td style={{ padding: '4px 0', verticalAlign: 'top' }}>{row.texto}</td>
+          {Object.values(MAPA_ESCRITA).map((row) => (
+            <tr key={row.dia} style={hoje?.dia === row.dia ? { fontWeight: 'bold' } : undefined}>
+              <td style={{ padding: '4px 8px 4px 0', verticalAlign: 'top' }}>{row.dia}</td>
+              <td style={{ padding: '4px 8px', verticalAlign: 'top' }}>{row.foco}</td>
+              <td style={{ padding: '4px 0', verticalAlign: 'top' }}>{row.objetivo}</td>
             </tr>
           ))}
         </tbody>

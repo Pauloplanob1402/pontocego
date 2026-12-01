@@ -1,4 +1,4 @@
-// Painel (Assinantes): "Remover" um leitor = ele não receberá mais nenhum
+// Painel (Assinantes): "Remover" um assinante = ele não receberá mais nenhum
 // e-mail nosso. Usa o mesmo caminho do link "descadastrar" dos e-mails: status
 // 'unsubscribed' + receive_newsletter=false + remoção do provedor de e-mail. O registro
 // fica guardado (como prova de que pediu para não receber), mas some da lista principal.

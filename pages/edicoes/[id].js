@@ -1,9 +1,9 @@
-// Página pública de leitura de uma edição já enviada — é para onde apontam os
-// botões de compartilhar do e-mail (WhatsApp/X/e-mail, ver
-// lib/newsletter/emailTemplate.js) e também o que a seção "Suas edições" em
-// Pública de propósito: um link compartilhado precisa funcionar para quem
-// ainda não é leitor — é o próprio gatilho de viralidade.
+// Página pública de leitura de uma edição já enviada: é para onde apontam os
+// botões de compartilhar do e-mail. Pública de propósito, para que um link
+// compartilhado funcione para quem ainda não assina.
 import SiteLayout from '../../components/SiteLayout';
+import SubscribeForm from '../../components/SubscribeForm';
+import { BRAND } from '../../lib/brand';
 import { createAdminClient } from '../../lib/supabase/adminClient';
 import { renderNewsletter } from '../../lib/newsletter/render';
 
@@ -30,40 +30,31 @@ export default function EdicaoPublicaPage({ newsletter }) {
     : '';
 
   return (
-    <SiteLayout title={`${newsletter.title} — Sem Mimimi`} description={newsletter.preheader || newsletter.subject}>
-      <section className="tight">
-        <article className="wrap" style={{ maxWidth: 680 }}>
-          <span className="eyebrow">{dataFormatada}</span>
-          <h1 style={{ fontSize: 'clamp(1.8rem,4vw,2.4rem)' }}>{newsletter.title}</h1>
+    <SiteLayout
+      title={`${newsletter.title} — ${BRAND.nome}`}
+      description={newsletter.preheader || newsletter.subject}
+      active="edicoes"
+      path={`/edicoes/${newsletter.id}`}
+      ogImage={newsletter.hero_image_url || '/og-image.png'}
+    >
+      <article className="reading">
+        <span className="kicker">{dataFormatada}</span>
+        <h1>{newsletter.title}</h1>
 
-          {newsletter.audio_url && (
-            <div id="ouvir" style={{ margin: '20px 0', padding: '14px 16px', border: '1px solid var(--rule)', background: '#fff' }}>
-              <div style={{ fontWeight: 700, marginBottom: 8 }}>🎧 Ouça esta edição</div>
-              <audio controls preload="none" src={newsletter.audio_url} style={{ width: '100%' }}>
-                Seu navegador não toca áudio.
-              </audio>
-            </div>
-          )}
-
-          {newsletter.hero_image_url && (
-            <img src={newsletter.hero_image_url} alt="" style={{ width: '100%', height: 'auto', margin: '20px 0', display: 'block' }} />
-          )}
-
-          <div
-            style={{ fontSize: '1.05rem', lineHeight: 1.7, color: 'var(--ink)' }}
-            dangerouslySetInnerHTML={{ __html: newsletter.bodyHtml }}
-          />
-
-          <div style={{ borderTop: '1px solid var(--rule)', marginTop: 40, paddingTop: 28, textAlign: 'center' }}>
-            <p className="lede" style={{ marginBottom: 16 }}>
-              Esta edição chegou de manhã na caixa de entrada de quem assina o Ponto Cego. É de graça.
-            </p>
-            <a href="/#assinar" className="btn">
-              Receber o Ponto Cego
-            </a>
+        {newsletter.audio_url && (
+          <div id="ouvir" style={{ margin: '20px 0', padding: '14px 16px', border: '1px solid var(--rule)', background: 'var(--paper-2)' }}>
+            <div style={{ fontWeight: 600, marginBottom: 8 }}>Ouça esta edição</div>
+            <audio controls preload="none" src={newsletter.audio_url} style={{ width: '100%' }}>
+              Seu navegador não toca áudio.
+            </audio>
           </div>
-        </article>
-      </section>
+        )}
+
+        {newsletter.hero_image_url && <img src={newsletter.hero_image_url} alt="" style={{ width: '100%', height: 'auto', margin: '20px 0' }} />}
+
+        <div className="edition-body" dangerouslySetInnerHTML={{ __html: newsletter.bodyHtml }} />
+      </article>
+      <SubscribeForm id="assine" final />
     </SiteLayout>
   );
 }

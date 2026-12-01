@@ -4,7 +4,6 @@
 // checamos isso para impedir que qualquer pessoa dispare envios batendo nesta URL.
 import { createAdminClient } from '../../../lib/supabase/adminClient';
 import { dispatchNewsletterNow } from '../../../lib/newsletter/dispatch';
-import { emailProvider } from '../../../lib/email/provider';
 
 // Dá mais tempo à função na Vercel (o padrão é curto). O teto real depende do
 // plano — confira em Project Settings > Functions e ajuste se necessário.
@@ -14,7 +13,6 @@ export const config = { maxDuration: 60 };
 const STUCK_AFTER_MINUTES = 15;
 
 export default async function handler(req, res) {
-  const startedAt = Date.now();
   const expected = process.env.CRON_SECRET;
   // Falha fechada: sem CRON_SECRET configurado, ninguém dispara o cron.
   if (!expected) {
@@ -75,60 +73,4 @@ export default async function handler(req, res) {
   }
 
   return res.status(200).json({ processed: results.length, recovered, results });
-}
-
-/**
- * Resolve newsletters presas em 'sending' há mais de STUCK_AFTER_MINUTES.
- *
- * Regra de ouro: NUNCA voltar para 'scheduled' se o e-mail pode já ter saído,
- * senão todos os assinantes recebem em dobro. Por isso o dispatch grava o id da
- * campanha assim que o provedor aceita o envio:
- *  - nenhuma campanha gravada  -> nada saiu: volta para 'scheduled' (o cron
- *                                 tenta de novo na próxima execução);
- *  - campanha(s) gravada(s)    -> já saiu: marca como 'sent', sem reenviar;
- *  - teste A/B com só a A saída -> estado parcial: marca 'failed' para decisão
- *                                 manual no admin (reenviar só a B à mão).
- */
-async function recoverStuckNewsletters(admin) {
-  const cutoff = new Date(Date.now() - STUCK_AFTER_MINUTES * 60 * 1000).toISOString();
-  const { data: stuck, error } = await admin
-    .from('newsletters')
-    .select('id, title, subject_b, campaign_a_id, campaign_b_id, sending_started_at, updated_at')
-    .eq('status', 'sending')
-    .or(`sending_started_at.lt.${cutoff},and(sending_started_at.is.null,updated_at.lt.${cutoff})`);
-  if (error) throw new Error(error.message);
-
-  const out = [];
-  for (const nl of stuck || []) {
-    const hasAb = !!(nl.subject_b && nl.subject_b.trim());
-    const nowIso = new Date().toISOString();
-    let next;
-    let patch;
-
-    if (!nl.campaign_a_id) {
-      next = 'scheduled';
-      patch = { status: 'scheduled', sending_started_at: null };
-    } else if (hasAb && !nl.campaign_b_id) {
-      next = 'failed';
-      patch = { status: 'failed' };
-    } else {
-      next = 'sent';
-      patch = { status: 'sent', sent_at: nowIso };
-    }
-
-    // Condição no WHERE: só mexe se ainda estiver 'sending' (evita corrida com
-    // uma execução que terminou entre o SELECT e o UPDATE).
-    const { data: changed } = await admin
-      .from('newsletters')
-      .update(patch)
-      .eq('id', nl.id)
-      .eq('status', 'sending')
-      .select('id');
-
-    if (changed && changed.length > 0) {
-      console.warn(`[cron] newsletter ${nl.id} presa em 'sending' -> '${next}'`);
-      out.push({ id: nl.id, title: nl.title, movedTo: next });
-    }
-  }
-  return out;
 }

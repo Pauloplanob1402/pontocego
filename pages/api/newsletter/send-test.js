@@ -53,7 +53,7 @@ export default async function handler(req, res) {
   const text = buildNewsletterEmailText({ title, bodyHtml: personalized, unsubscribeUrl });
 
   try {
-    const providerName = (process.env.EMAIL_PROVIDER || 'sender').trim().toLowerCase();
+    const providerName = 'brevo'.trim().toLowerCase();
     const result = await emailProvider.sendTest({ toEmail, subject, htmlContent: html, textContent: text });
     console.log('[send-test]', providerName, toEmail, JSON.stringify(result));
     return res.status(200).json({ ok: true, provider: providerName });

@@ -1,102 +1,82 @@
-import { createContext, useContext, useEffect, useState, useCallback, useRef } from "react";
-import Head from "next/head";
-import Link from "next/link";
-import { site as S, temas } from "../lib/site";
+import Head from 'next/head';
+import Link from 'next/link';
+import { BRAND } from '../lib/brand';
 
-const Ctx = createContext(null);
-export const useSite = () => useContext(Ctx);
+const NAV = [
+  { key: 'inicio', href: '/', label: 'Início' },
+  { key: 'edicoes', href: '/edicoes', label: 'Arquivo' },
+  { key: 'sobre', href: '/sobre', label: 'Sobre' },
+  { key: 'assine', href: '/#assine', label: 'Assine' },
+];
 
-const longToday = () => new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-
-export default function SiteLayout({ children, title, description, current, editionNumber, path = "/", noindex = false }) {
-  const [menu, setMenu] = useState(false);
-  const [today, setToday] = useState("");
-  const [toast, setToastText] = useState("");
-  const [sub, setSub] = useState({ done: false, email: "", pending: false });
-  const timer = useRef(null);
-
-  useEffect(() => setToday(longToday()), []);
-  useEffect(() => { setMenu(false); }, [path]);
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === "Escape") setMenu(false); };
-    const onClick = (e) => { if (!e.target.closest(".dd")) setMenu(false); };
-    document.addEventListener("keydown", onKey); document.addEventListener("click", onClick);
-    return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("click", onClick); };
-  }, []);
-
-  const showToast = useCallback((t) => {
-    setToastText(t); clearTimeout(timer.current);
-    timer.current = setTimeout(() => setToastText(""), 2600);
-  }, []);
-  const copy = useCallback((text, msg) => {
-    const done = () => showToast(msg || "Copiado.");
-    const fallback = () => {
-      const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); done(); } catch (e) { showToast("Selecione o texto e copie."); } ta.remove();
-    };
-    try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
-  }, [showToast]);
-
-  const fullTitle = title ? `${title} · ${S.nome}` : `${S.nome} — ${S.tagline}`;
-  const desc = description || "O detalhe psicológico por trás do que move o mundo, todo dia. Newsletter diária sobre política, tecnologia, comportamento, cultura e mundo.";
-  const url = (process.env.NEXT_PUBLIC_APP_URL || S.url).replace(/\/$/, "");
-  const A = (href, text, key) => <Link href={href} aria-current={current === key ? "page" : undefined}>{text}</Link>;
+export default function SiteLayout({ title, description, active, children, ogImage = '/og-image.png', noindex = false, path = '' }) {
+  const canonical = `${BRAND.url}${path}`;
+  const img = ogImage.startsWith('http') ? ogImage : `${BRAND.url}${ogImage}`;
+  const desc = description || BRAND.descricao;
+  const hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
-    <Ctx.Provider value={{ sub, setSub, showToast, copy }}>
+    <>
       <Head>
-        <title>{fullTitle}</title>
+        <title>{title || `${BRAND.nome} — ${BRAND.tagline}`}</title>
         <meta name="description" content={desc} />
-        <meta name="viewport" content="width=device-width,initial-scale=1" />
-        <link rel="canonical" href={url + path} />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        {path !== undefined && <link rel="canonical" href={canonical} />}
         {noindex && <meta name="robots" content="noindex, nofollow" />}
         <meta property="og:type" content="website" />
-        <meta property="og:site_name" content={S.nome} />
-        <meta property="og:title" content={fullTitle} />
+        <meta property="og:site_name" content={BRAND.nome} />
+        <meta property="og:title" content={title || BRAND.nome} />
         <meta property="og:description" content={desc} />
-        <meta property="og:url" content={url + path} />
-        <meta property="og:image" content={url + "/og.png"} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:image" content={img} />
+        <meta property="og:locale" content="pt_BR" />
         <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title || BRAND.nome} />
+        <meta name="twitter:description" content={desc} />
+        <meta name="twitter:image" content={img} />
       </Head>
-      <a className="skip" href="#app">Ir para o conteúdo</a>
-      <div id="masthead">
-        <div className="wrap">
-          <div className="topbar">
-            <span suppressHydrationWarning>{today}</span>
-            <span className="mid">{editionNumber ? `Edição nº ${editionNumber}` : S.nome}</span>
-            <Link className="btn sm" href="/assinar">Assinar</Link>
-          </div>
-          <header className="brand">
-            <Link className="logo" href="/" aria-label={`${S.nome}, edição de hoje`}>{S.nome}</Link>
-            <p className="tagline">{S.tagline}</p>
-          </header>
-          <nav className="nav" aria-label="Principal">
-            {A("/", "Edição de hoje", "hoje")}
-            {A("/arquivo", "Arquivo", "arquivo")}
-            <div className="dd">
-              <button onClick={(e) => { e.stopPropagation(); setMenu((m) => !m); }} aria-expanded={menu} aria-haspopup="true" aria-current={current === "tema" ? "page" : undefined}>Temas ▾</button>
-              {menu && <div className="menu">{temas.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}</div>}
-            </div>
-            {A("/sobre", "Sobre", "sobre")}
-          </nav>
+
+      <div className="wrap">
+        <div className="topbar">
+          <span style={{ textTransform: 'capitalize' }}>{hoje}</span>
+          <span className="mid">Uma edição por dia, de manhã</span>
+          <span>{BRAND.dominio}</span>
         </div>
+        <header className="brand">
+          <Link href="/" className="logo">{BRAND.nome}</Link>
+          <p className="tagline">{BRAND.tagline}</p>
+        </header>
+        <nav className="nav" aria-label="Principal">
+          {NAV.map((n) => (
+            <Link key={n.key} href={n.href} className={active === n.key ? 'active' : ''}>{n.label}</Link>
+          ))}
+        </nav>
       </div>
-      <main id="app" tabIndex={-1}><div className="view">{children}</div></main>
-      <footer id="footer">
+
+      <main className="wrap view">{children}</main>
+
+      <footer>
         <div className="wrap">
           <div className="f">
-            <div><Link className="logo" href="/">{S.nome}</Link><p style={{ marginTop: 8, maxWidth: "24rem" }}>{S.tagline}</p></div>
+            <div>
+              <Link href="/" className="logo">{BRAND.nome}</Link>
+              <p style={{ marginTop: 8 }}>{BRAND.tagline}</p>
+            </div>
             <nav aria-label="Rodapé">
-              <Link href="/">Edição de hoje</Link><Link href="/arquivo">Arquivo</Link><Link href="/sobre">Sobre</Link><Link href="/assinar">Assinar</Link>
+              <Link href="/edicoes">Arquivo</Link>
+              <Link href="/sobre">Sobre</Link>
+              <Link href="/#assine">Assine</Link>
+              <a href={`mailto:${BRAND.emailContato}`}>{BRAND.emailContato}</a>
             </nav>
           </div>
           <div className="fbase">
-            <span>© {new Date().getFullYear()} {S.nome} · {S.dominio}</span>
-            <span><Link href="/termos-de-uso">Termos</Link> · <Link href="/privacidade">Privacidade</Link> · <a href={`mailto:${S.emailContato}`}>{S.emailContato}</a></span>
+            <span>© {new Date().getFullYear()} {BRAND.nome} · {BRAND.dominio}</span>
+            <span>
+              <Link href="/termos-de-uso">Termos de uso</Link> · <Link href="/politica-de-privacidade">Privacidade</Link>
+            </span>
           </div>
         </div>
       </footer>
-      <div className="toast" id="toast" role="status" aria-live="polite" hidden={!toast}>{toast}</div>
-    </Ctx.Provider>
+    </>
   );
 }

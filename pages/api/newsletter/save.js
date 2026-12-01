@@ -9,7 +9,7 @@ export default async function handler(req, res) {
   const auth = await requireAdminApi(req);
   if (!auth.ok) return res.status(auth.status).json({ error: auth.error });
 
-  const { id, title, subject, subject_b, preheader, content_html, content_text, hero_image_url, why_it_matters, audio_url, content_json } = req.body || {};
+  const { id, title, subject, subject_b, preheader, content_html, content_text, hero_image_url, why_it_matters, audio_url } = req.body || {};
 
   if (!title || !subject || !content_html) {
     return res.status(400).json({ error: 'Título, assunto e conteúdo são obrigatórios.' });
@@ -26,7 +26,6 @@ export default async function handler(req, res) {
     hero_image_url: hero_image_url || null,
     why_it_matters: why_it_matters || null,
     audio_url: audio_url || null,
-    ...(content_json ? { content_json } : {}),
     updated_at: new Date().toISOString(),
   };
 
