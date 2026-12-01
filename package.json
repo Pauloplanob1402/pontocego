@@ -1,13 +1,10 @@
 {
   "name": "ponto-cego",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
-  },
+  "description": "Ponto Cego — newsletter diária (Next.js + Supabase + Brevo)",
+  "engines": { "node": ">=18" },
+  "scripts": { "dev": "next dev", "build": "next build", "start": "next start" },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.45.4",

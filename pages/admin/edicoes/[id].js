@@ -1,0 +1,264 @@
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/router";
+import AdminLayout from "../../../components/AdminLayout";
+import { requireAdmin } from "../../../lib/supabase/requireAdmin";
+import { createAdminClient } from "../../../lib/supabase/adminClient";
+import { adminFetch } from "../../../lib/adminFetch";
+import { EMPTY_CONTENT, normalizeContent, missingFields, estimateReadMin } from "../../../lib/newsletter/edition";
+import { temas } from "../../../lib/site";
+
+export async function getServerSideProps(context) {
+  const auth = await requireAdmin(context);
+  if (auth.redirect) return auth;
+  const admin = createAdminClient();
+  const { count: activeCount } = await admin.from("subscribers").select("id", { count: "exact", head: true }).eq("status", "active");
+  const base = { adminUser: auth.props.adminUser, activeCount: activeCount || 0, adminEmail: auth.props.adminUser.email };
+
+  if (context.params.id === "nova") {
+    const { data: last } = await admin.from("editions").select("number").order("number", { ascending: false }).limit(1);
+    const next = String((last && last[0] ? parseInt(last[0].number, 10) : 0) + 1).padStart(3, "0");
+    const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); // horário de Brasília
+    return { props: { ...base, edition: { id: null, number: next, edition_date: hoje, subject: "", preheader: "", content: EMPTY_CONTENT(), is_pilot: false, published: false, status: "draft", scheduled_at: null } } };
+  }
+  const { data } = await admin.from("editions").select("*").eq("id", context.params.id).maybeSingle();
+  if (!data) return { notFound: true };
+  return { props: { ...base, edition: { ...data, content: normalizeContent(data.content) } } };
+}
+
+const TIPOS = [["p", "Parágrafo"], ["h", "Subtítulo"], ["quote", "Frase em destaque"]];
+const toLocalInput = (iso) => { if (!iso) return ""; const d = new Date(iso); const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+
+function F({ label, hint, children }) { return <div className="form-field"><label>{label}</label>{children}{hint && <div className="hint">{hint}</div>}</div>; }
+
+export default function EditorEdicao({ adminUser, edition, activeCount, adminEmail }) {
+  const router = useRouter();
+  const [ed, setEd] = useState(edition);
+  const [msg, setMsg] = useState(null);
+  const [busy, setBusy] = useState("");
+  const [html, setHtml] = useState(null);
+  const [testTo, setTestTo] = useState(adminEmail || "");
+  const [quando, setQuando] = useState(toLocalInput(edition.scheduled_at));
+  const c = ed.content;
+  const locked = ed.status === "sending";
+
+  const upd = (fn) => { const next = JSON.parse(JSON.stringify(ed.content)); fn(next); setEd((e) => ({ ...e, content: next })); };
+  const setF = (k, v) => setEd((e) => ({ ...e, [k]: v }));
+  const derived = { ...c, title: c.angulo.titulo };
+  const faltando = missingFields(derived);
+
+  const payload = () => ({
+    id: ed.id, number: ed.number, edition_date: ed.edition_date, subject: ed.subject || c.angulo.titulo, preheader: ed.preheader || c.pontoCego,
+    is_pilot: ed.is_pilot, content: { ...c, title: c.angulo.titulo, readMin: Number(c.readMin) > 0 ? Number(c.readMin) : estimateReadMin(c) },
+  });
+
+  async function salvar(silencioso) {
+    setBusy("save"); if (!silencioso) setMsg(null);
+    const { ok, json } = await adminFetch("/api/admin/edition-save", payload());
+    setBusy("");
+    if (!ok) { setMsg({ erro: true, t: json.error || "Não foi possível salvar." }); return null; }
+    const saved = { ...json.edition, content: normalizeContent(json.edition.content) };
+    setEd(saved);
+    if (!ed.id) router.replace(`/admin/edicoes/${saved.id}`, undefined, { shallow: false });
+    if (!silencioso) setMsg({ t: "Salvo." });
+    return saved;
+  }
+
+  async function preview() {
+    setBusy("prev");
+    const { ok, json } = await adminFetch("/api/admin/edition-preview", { number: ed.number, edition_date: ed.edition_date, preheader: ed.preheader, content: derived });
+    setBusy("");
+    if (ok) setHtml(json.html); else setMsg({ erro: true, t: json.error || "Não foi possível gerar a prévia." });
+  }
+
+  async function teste() {
+    const saved = await salvar(true); if (!saved) return;
+    setBusy("test"); setMsg(null);
+    const { ok, json } = await adminFetch("/api/admin/edition-send-test", { id: saved.id, toEmail: testTo });
+    setBusy("");
+    setMsg(ok ? { t: `Teste enviado para ${json.toEmail}. Confira a caixa de entrada (e o spam).` } : { erro: true, t: json.error || "Não foi possível enviar o teste." });
+  }
+
+  async function enviarAgora() {
+    if (faltando.length) return setMsg({ erro: true, t: "Complete a edição antes de enviar: " + faltando.join("; ") + "." });
+    if (!window.confirm(`Enviar a edição nº ${ed.number} AGORA para ${activeCount} leitor(es) ativo(s)? Não dá para desfazer.`)) return;
+    let resend = false;
+    if (ed.status === "sent") { if (!window.confirm("Esta edição JÁ FOI enviada. Reenviar faz todos receberem de novo. Continuar?")) return; resend = true; }
+    const saved = await salvar(true); if (!saved) return;
+    setBusy("send"); setMsg(null);
+    const { ok, json } = await adminFetch("/api/admin/edition-send", { id: saved.id, resend });
+    setBusy("");
+    if (!ok) return setMsg({ erro: true, t: json.error || "O envio falhou." });
+    setMsg({ t: `Enviada para ${json.recipientCount} leitor(es) e publicada no site.` });
+    router.replace(router.asPath);
+  }
+
+  async function agendar() {
+    if (!quando) return setMsg({ erro: true, t: "Escolha o dia e a hora." });
+    const saved = await salvar(true); if (!saved) return;
+    setBusy("sched"); setMsg(null);
+    const { ok, json } = await adminFetch("/api/admin/edition-schedule", { id: saved.id, scheduledAt: new Date(quando).toISOString() });
+    setBusy("");
+    if (!ok) return setMsg({ erro: true, t: json.error || "Não foi possível agendar." });
+    setMsg({ t: "Agendada. O envio sai na primeira passada do cron depois desse horário (hoje: 1x por dia, 08h de Brasília)." });
+    router.replace(router.asPath);
+  }
+
+  async function acao(action, confirmar) {
+    if (!ed.id) return;
+    if (confirmar && !window.confirm(confirmar)) return;
+    setBusy(action); setMsg(null);
+    const { ok, json } = await adminFetch("/api/admin/edition-action", { id: ed.id, action });
+    setBusy("");
+    if (!ok) return setMsg({ erro: true, t: json.error || "Não foi possível." });
+    router.replace(router.asPath);
+    if (action === "publish" || action === "unpublish") setF("published", action === "publish");
+    if (action === "unschedule") setEd((e) => ({ ...e, status: "draft", scheduled_at: null }));
+  }
+
+  const tagSel = (value, onChange) => (
+    <select className="adm-in" value={value} onChange={(e) => onChange(e.target.value)}>
+      {!temas.some((t) => t.nome === value) && value ? <option>{value}</option> : null}
+      {temas.map((t) => <option key={t.id}>{t.nome}</option>)}
+    </select>
+  );
+
+  const moveBloco = (i, d) => upd((x) => { const j = i + d; if (j < 0 || j >= x.angulo.corpo.length) return; const t = x.angulo.corpo[i]; x.angulo.corpo[i] = x.angulo.corpo[j]; x.angulo.corpo[j] = t; });
+
+  const statusTxt = { draft: "Rascunho", scheduled: "Agendada", sending: "Enviando…", sent: "Enviada", failed: "Falhou" }[ed.status] || ed.status;
+
+  return (
+    <AdminLayout title={ed.id ? `Edição nº ${ed.number}` : "Nova edição"} adminUser={adminUser} actions={<Link className="admin-btn secondary" href="/admin/edicoes">← Edições</Link>}>
+      {msg && <div className={`admin-alert ${msg.erro ? "error" : "ok"}`}>{msg.t}</div>}
+      {locked && <div className="admin-alert">Esta edição está sendo enviada agora. Espere terminar para editar.</div>}
+      <div className="adm-editor">
+        <div>
+          <section className="adm-sec">
+            <h2>Espelho do Dia</h2><p className="sub">Um gancho curto e psicológico para abrir a manhã.</p>
+            <F label="Pergunta de abertura"><textarea value={c.espelho.texto} onChange={(e) => upd((x) => { x.espelho.texto = e.target.value; })} /></F>
+            <F label="Linha de apoio"><textarea style={{ minHeight: 60 }} value={c.espelho.sub} onChange={(e) => upd((x) => { x.espelho.sub = e.target.value; })} /></F>
+          </section>
+
+          <section className="adm-sec">
+            <h2>O Ângulo Morto</h2><p className="sub">A história principal: fato, psicologia e narrativa, com uma ideia-chave para levar.</p>
+            <div className="adm-grid2">
+              <F label="Tema">{tagSel(c.angulo.tag, (v) => upd((x) => { x.angulo.tag = v; }))}</F>
+              <F label="Autor"><input className="adm-in" value={c.angulo.autor} onChange={(e) => upd((x) => { x.angulo.autor = e.target.value; })} /></F>
+            </div>
+            <F label="Título"><input className="adm-in" value={c.angulo.titulo} onChange={(e) => upd((x) => { x.angulo.titulo = e.target.value; })} /></F>
+            <F label="Linha fina (dek)"><textarea style={{ minHeight: 60 }} value={c.angulo.dek} onChange={(e) => upd((x) => { x.angulo.dek = e.target.value; })} /></F>
+            <label className="adm-label">Texto</label>
+            {c.angulo.corpo.map((b, i) => (
+              <div className="adm-block" key={i}>
+                <select value={b.t} onChange={(e) => upd((x) => { x.angulo.corpo[i].t = e.target.value; })}>{TIPOS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
+                <textarea style={b.t === "h" ? { minHeight: 44 } : undefined} value={b.x} onChange={(e) => upd((x) => { x.angulo.corpo[i].x = e.target.value; })} />
+                <div className="adm-actions">
+                  <button type="button" className="admin-btn secondary sm" onClick={() => moveBloco(i, -1)} aria-label="Subir">↑</button>
+                  <button type="button" className="admin-btn secondary sm" onClick={() => moveBloco(i, 1)} aria-label="Descer">↓</button>
+                  <button type="button" className="admin-btn danger sm" onClick={() => upd((x) => { x.angulo.corpo.splice(i, 1); if (!x.angulo.corpo.length) x.angulo.corpo.push({ t: "p", x: "" }); })} aria-label="Remover">✕</button>
+                </div>
+              </div>
+            ))}
+            <div className="adm-actions" style={{ marginBottom: 16 }}>
+              {TIPOS.map(([v, t]) => <button key={v} type="button" className="admin-btn secondary sm" onClick={() => upd((x) => { x.angulo.corpo.push({ t: v, x: "" }); })}>+ {t}</button>)}
+            </div>
+            <F label="A ideia-chave" hint="A frase que a pessoa vai querer copiar e mandar no WhatsApp."><textarea style={{ minHeight: 60 }} value={c.angulo.ideiaChave} onChange={(e) => upd((x) => { x.angulo.ideiaChave = e.target.value; })} /></F>
+            <F label="Para levar hoje"><textarea style={{ minHeight: 60 }} value={c.angulo.paraLevar} onChange={(e) => upd((x) => { x.angulo.paraLevar = e.target.value; })} /></F>
+            <F label="Fontes (uma por linha)"><textarea value={c.angulo.fontes.join("\n")} onChange={(e) => upd((x) => { x.angulo.fontes = e.target.value.split("\n"); })} /></F>
+          </section>
+
+          <section className="adm-sec">
+            <h2>No Radar</h2><p className="sub">Três notas curtas, cada uma com a leitura do ponto cego.</p>
+            {c.radar.map((r, i) => (
+              <div className="adm-note" key={i}>
+                <strong style={{ fontSize: ".85rem" }}>Nota {i + 1}</strong>
+                <div className="adm-grid2" style={{ marginTop: 8 }}>
+                  <F label="Tema">{tagSel(r.tag, (v) => upd((x) => { x.radar[i].tag = v; }))}</F>
+                  <F label="Título"><input className="adm-in" value={r.titulo} onChange={(e) => upd((x) => { x.radar[i].titulo = e.target.value; })} /></F>
+                </div>
+                <F label="Texto"><textarea style={{ minHeight: 70 }} value={r.texto} onChange={(e) => upd((x) => { x.radar[i].texto = e.target.value; })} /></F>
+                <F label="Ponto cego"><textarea style={{ minHeight: 70 }} value={r.pontoCego} onChange={(e) => upd((x) => { x.radar[i].pontoCego = e.target.value; })} /></F>
+              </div>
+            ))}
+          </section>
+
+          <section className="adm-sec">
+            <h2>Fora de Série</h2><p className="sub">Um dado, estudo ou curiosidade inesperada que rende conversa.</p>
+            <div className="adm-grid2">
+              <F label="Número em destaque" hint="Ex.: ≈ 50%"><input className="adm-in" value={c.foraDeSerie.numero} onChange={(e) => upd((x) => { x.foraDeSerie.numero = e.target.value; })} /></F>
+              <F label="Legenda do número"><input className="adm-in" value={c.foraDeSerie.legenda} onChange={(e) => upd((x) => { x.foraDeSerie.legenda = e.target.value; })} /></F>
+            </div>
+            <F label="Título"><input className="adm-in" value={c.foraDeSerie.titulo} onChange={(e) => upd((x) => { x.foraDeSerie.titulo = e.target.value; })} /></F>
+            <F label="Texto"><textarea value={c.foraDeSerie.texto} onChange={(e) => upd((x) => { x.foraDeSerie.texto = e.target.value; })} /></F>
+            <F label="Para a conversa de hoje"><textarea style={{ minHeight: 60 }} value={c.foraDeSerie.conversa} onChange={(e) => upd((x) => { x.foraDeSerie.conversa = e.target.value; })} /></F>
+            <F label="Fonte"><input className="adm-in" value={c.foraDeSerie.fonte} onChange={(e) => upd((x) => { x.foraDeSerie.fonte = e.target.value; })} /></F>
+          </section>
+
+          <section className="adm-sec">
+            <h2>A Pausa</h2><p className="sub">Fechamento humano, uma indicação cultural e uma pergunta para o leitor responder.</p>
+            <F label="Texto de fechamento"><textarea value={c.pausa.texto} onChange={(e) => upd((x) => { x.pausa.texto = e.target.value; })} /></F>
+            <div className="adm-grid3">
+              <F label="Tipo"><select className="adm-in" value={c.pausa.indicacao.tipo} onChange={(e) => upd((x) => { x.pausa.indicacao.tipo = e.target.value; })}>{["Para ler", "Para ouvir", "Para assistir", "Para visitar"].map((t) => <option key={t}>{t}</option>)}</select></F>
+              <F label="Título"><input className="adm-in" value={c.pausa.indicacao.titulo} onChange={(e) => upd((x) => { x.pausa.indicacao.titulo = e.target.value; })} /></F>
+              <F label="Autor e ano"><input className="adm-in" value={c.pausa.indicacao.autor} onChange={(e) => upd((x) => { x.pausa.indicacao.autor = e.target.value; })} /></F>
+            </div>
+            <F label="Por que indicar"><textarea style={{ minHeight: 60 }} value={c.pausa.indicacao.porque} onChange={(e) => upd((x) => { x.pausa.indicacao.porque = e.target.value; })} /></F>
+            <F label="Pergunta para o leitor responder"><textarea style={{ minHeight: 60 }} value={c.pausa.pergunta} onChange={(e) => upd((x) => { x.pausa.pergunta = e.target.value; })} /></F>
+          </section>
+        </div>
+
+        <div className="adm-side">
+          <section className="adm-sec" style={{ marginBottom: 0 }}>
+            <h2>Edição</h2>
+            <p className="sub">Situação: <span className="adm-badge">{statusTxt}</span> {ed.published ? <span className="adm-badge ok">No site</span> : <span className="adm-badge">Oculta</span>}</p>
+            <div className="adm-grid2">
+              <F label="Número"><input className="adm-in" value={ed.number} onChange={(e) => setF("number", e.target.value)} /></F>
+              <F label="Data"><input className="adm-in" type="date" value={String(ed.edition_date).slice(0, 10)} onChange={(e) => setF("edition_date", e.target.value)} /></F>
+            </div>
+            <F label="Frase do ponto cego" hint="Resumo em uma frase: aparece no arquivo, no pré-cabeçalho do e-mail e no Google."><textarea style={{ minHeight: 70 }} value={c.pontoCego} onChange={(e) => upd((x) => { x.pontoCego = e.target.value; })} /></F>
+            <F label="Assunto do e-mail" hint="Vazio = usa o título do Ângulo Morto."><input className="adm-in" value={ed.subject} onChange={(e) => setF("subject", e.target.value)} /></F>
+            <F label="Minutos de leitura" hint={`Sugestão pelo texto: ${estimateReadMin(c)}`}><input className="adm-in" type="number" min="1" value={c.readMin} onChange={(e) => upd((x) => { x.readMin = e.target.value; })} /></F>
+            <F label="Temas da edição"><div className="adm-chk">{temas.map((t) => (
+              <label key={t.id}><input type="checkbox" checked={c.tags.includes(t.id)} onChange={(e) => upd((x) => { x.tags = e.target.checked ? [...x.tags, t.id] : x.tags.filter((y) => y !== t.id); })} />{t.nome}</label>
+            ))}</div></F>
+            <label className="adm-chk" style={{ marginBottom: 14 }}><label><input type="checkbox" checked={ed.is_pilot} onChange={(e) => setF("is_pilot", e.target.checked)} />Edição piloto (mostra aviso no site)</label></label>
+            {faltando.length > 0 && <div className="admin-alert" style={{ fontSize: ".8rem" }}><b>Falta para poder enviar:</b><ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>{faltando.map((f) => <li key={f}>{f}</li>)}</ul></div>}
+            <div className="adm-actions" style={{ flexDirection: "column", alignItems: "stretch" }}>
+              <button className="admin-btn" disabled={!!busy || locked} onClick={() => salvar(false)}>{busy === "save" ? "Salvando…" : "Salvar"}</button>
+              <button className="admin-btn secondary" disabled={!!busy} onClick={preview}>{busy === "prev" ? "Gerando…" : "Pré-visualizar e-mail"}</button>
+            </div>
+          </section>
+
+          <section className="adm-sec" style={{ marginBottom: 0 }}>
+            <h2>Enviar</h2>
+            <F label="Teste para"><input className="adm-in" type="email" value={testTo} onChange={(e) => setTestTo(e.target.value)} /></F>
+            <button className="admin-btn secondary" style={{ width: "100%", marginBottom: 14 }} disabled={!!busy || locked} onClick={teste}>{busy === "test" ? "Enviando…" : "Enviar teste"}</button>
+            <F label="Agendar para" hint="O cron roda 1x por dia (08h de Brasília): sai na primeira passada depois desse horário."><input className="adm-in" type="datetime-local" value={quando} onChange={(e) => setQuando(e.target.value)} /></F>
+            <div className="adm-actions" style={{ flexDirection: "column", alignItems: "stretch" }}>
+              <button className="admin-btn secondary" disabled={!!busy || locked || ed.status === "sent"} onClick={agendar}>{busy === "sched" ? "Agendando…" : "Agendar envio"}</button>
+              {ed.status === "scheduled" && <button className="admin-btn secondary" disabled={!!busy} onClick={() => acao("unschedule")}>Cancelar agendamento</button>}
+              <button className="admin-btn" disabled={!!busy || locked} onClick={enviarAgora}>{busy === "send" ? "Enviando…" : ed.status === "sent" ? "Reenviar agora" : `Enviar agora (${activeCount})`}</button>
+            </div>
+            {ed.id && (
+              <div className="adm-actions" style={{ flexDirection: "column", alignItems: "stretch", marginTop: 14 }}>
+                {ed.published
+                  ? <button className="admin-btn secondary" disabled={!!busy} onClick={() => acao("unpublish", "Tirar esta edição do site?")}>Tirar do site</button>
+                  : <button className="admin-btn secondary" disabled={!!busy} onClick={() => acao("publish")}>Publicar no site (sem enviar)</button>}
+                {ed.published && <a className="admin-btn secondary" style={{ textAlign: "center" }} href={`/edicoes/${ed.number}`} target="_blank" rel="noreferrer">Ver no site</a>}
+              </div>
+            )}
+          </section>
+        </div>
+      </div>
+
+      {html && (
+        <div className="adm-modal" onClick={() => setHtml(null)}>
+          <div onClick={(e) => e.stopPropagation()}>
+            <header><strong>Pré-visualização do e-mail</strong><button className="admin-btn secondary sm" onClick={() => setHtml(null)}>Fechar</button></header>
+            <iframe title="Pré-visualização" srcDoc={html} sandbox="" />
+          </div>
+        </div>
+      )}
+    </AdminLayout>
+  );
+}

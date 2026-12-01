@@ -1,18 +1,18 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+/** @type {import("next").NextConfig} */
+module.exports = {
   reactStrictMode: true,
-
-  // O site público do Ponto Cego (home, arquivo, sobre, assinar) é estático e vive em
-  // public/site. A página inicial é servida a partir dele sem mudar o endereço.
-  async rewrites() {
-    return {
-      beforeFiles: [{ source: '/', destination: '/site/index.html' }],
-    };
-  },
-
   async redirects() {
-    return [{ source: '/index.html', destination: '/', permanent: true }];
+    return [{ source: "/index.html", destination: "/", permanent: true }];
+  },
+  async headers() {
+    return [{
+      source: "/(.*)",
+      headers: [
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+      ],
+    }];
   },
 };
-
-module.exports = nextConfig;

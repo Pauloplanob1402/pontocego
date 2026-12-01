@@ -55,8 +55,8 @@ export default function RedefinirSenhaPage() {
         <meta name="robots" content="noindex, nofollow" />
       </Head>
       <div className="login-box">
-        <div className="brand" style={{ marginBottom: 24, fontFamily: 'var(--display)', textTransform: 'uppercase' }}>
-          PONTO <span style={{ color: 'var(--red-dark)' }}>CEGO</span>
+        <div className="adm-brand">
+          Ponto Cego
         </div>
         <h1 style={{ fontSize: '1.3rem', marginBottom: 20 }}>Criar nova senha</h1>
 
@@ -66,7 +66,7 @@ export default function RedefinirSenhaPage() {
           <>
             <div className="admin-alert error">Este link não é mais válido (já foi usado ou expirou).</div>
             <p style={{ marginTop: 14, textAlign: 'center' }}>
-              <a href="/admin/esqueci-senha" style={{ color: 'var(--red-dark)' }}>Pedir um novo link</a>
+              <a href="/admin/esqueci-senha" >Pedir um novo link</a>
             </p>
           </>
         )}
@@ -92,7 +92,7 @@ export default function RedefinirSenhaPage() {
           <>
             <div className="admin-alert">Senha criada com sucesso!</div>
             <p style={{ marginTop: 14, textAlign: 'center' }}>
-              <a href="/admin/login" style={{ color: 'var(--red-dark)' }}>Entrar no painel</a>
+              <a href="/admin/login" >Entrar no painel</a>
             </p>
           </>
         )}

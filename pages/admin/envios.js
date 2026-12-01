@@ -1,92 +1,37 @@
-import { useState } from 'react';
-import AdminLayout from '../../components/AdminLayout';
-import { createClient } from '../../lib/supabase/browserClient';
-import { requireAdmin } from '../../lib/supabase/requireAdmin';
-import { createAdminClient } from '../../lib/supabase/adminClient';
-import { newsletterStatusLabel } from '../../lib/statusLabels';
+import AdminLayout from "../../components/AdminLayout";
+import { requireAdmin } from "../../lib/supabase/requireAdmin";
+import { createAdminClient } from "../../lib/supabase/adminClient";
 
 export async function getServerSideProps(context) {
-  const adminResult = await requireAdmin(context);
-  if (adminResult.redirect) return adminResult;
-
+  const auth = await requireAdmin(context);
+  if (auth.redirect) return auth;
   const admin = createAdminClient();
-  const { data: newsletters } = await admin
-    .from('newsletters')
-    .select('id, title, status, sent_at, scheduled_at')
-    .in('status', ['sent', 'sending', 'scheduled', 'failed'])
-    .order('created_at', { ascending: false })
-    .limit(50);
-
-  const newsletterIds = (newsletters || []).map((n) => n.id);
-  let sendsByNewsletter = {};
-  if (newsletterIds.length > 0) {
-    const { data: sends } = await admin
-      .from('newsletter_sends')
-      .select('newsletter_id, status')
-      .in('newsletter_id', newsletterIds);
-    for (const s of sends || []) {
-      sendsByNewsletter[s.newsletter_id] = sendsByNewsletter[s.newsletter_id] || { sent: 0, failed: 0, pending: 0 };
-      sendsByNewsletter[s.newsletter_id][s.status] = (sendsByNewsletter[s.newsletter_id][s.status] || 0) + 1;
-    }
-  }
-
-
-  return {
-    props: {
-      adminUser: adminResult.props.adminUser,
-      newsletters: newsletters || [],
-      sendsByNewsletter,
-    },
-  };
+  const { data: envios } = await admin.from("edition_sends").select("id, status, recipient_count, campaign_id, error_message, created_at, edition_id, editions(number, subject)").order("created_at", { ascending: false }).limit(100);
+  const { data: fb } = await admin.from("edition_feedback").select("edition_id, rating");
+  const votos = {};
+  (fb || []).forEach((v) => { votos[v.edition_id] = votos[v.edition_id] || { excelente: 0, boa: 0, pode_melhorar: 0 }; votos[v.edition_id][v.rating] += 1; });
+  return { props: { adminUser: auth.props.adminUser, envios: envios || [], votos } };
 }
 
-const STATUS_BADGE = { sent: 'ok', sending: 'warn', scheduled: 'warn', failed: 'bad' };
+const fmt = (iso) => (iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—");
 
-export default function EnviosPage({ adminUser, newsletters, sendsByNewsletter }) {
+export default function Envios({ adminUser, envios, votos }) {
   return (
     <AdminLayout title="Envios" adminUser={adminUser}>
-      <div className="admin-table-wrap">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Newsletter</th>
-              <th>Status</th>
-              <th>Enviados</th>
-              <th>Falhas</th>
-              <th>Pendentes</th>
-              <th>Data</th>
-            </tr>
-          </thead>
-          <tbody>
-            {newsletters.map((n) => {
-              const counts = sendsByNewsletter[n.id] || { sent: 0, failed: 0, pending: 0 };
-              return (
-                <tr key={n.id}>
-                  <td className="strong">{n.title}</td>
-                  <td>
-                    <span className={`badge ${STATUS_BADGE[n.status] || 'neutral'}`}>{newsletterStatusLabel(n.status)}</span>
-                  </td>
-                  <td>{counts.sent}</td>
-                  <td>{counts.failed}</td>
-                  <td>{counts.pending}</td>
-                  <td>
-                    {n.sent_at
-                      ? new Date(n.sent_at).toLocaleString('pt-BR')
-                      : n.scheduled_at
-                      ? new Date(n.scheduled_at).toLocaleString('pt-BR')
-                      : '—'}
-                  </td>
-                </tr>
-              );
-            })}
-            {newsletters.length === 0 && (
-              <tr>
-                <td colSpan={6}>Nenhum envio registrado ainda.</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      <p style={{ fontSize: ".9rem", marginTop: 0 }}>Aberturas e cliques ficam no painel do Brevo (Campanhas). Aqui você vê cada disparo e a enquete de 1 clique do fim do e-mail.</p>
+      <div className="admin-table-wrap"><table className="admin-table">
+        <thead><tr><th>Edição</th><th>Resultado</th><th>Destinatários</th><th>Campanha (Brevo)</th><th>Enquete</th><th>Quando</th></tr></thead>
+        <tbody>
+          {envios.map((e) => { const v = votos[e.edition_id]; return (
+            <tr key={e.id}>
+              <td className="strong">nº {e.editions?.number} · {e.editions?.subject}</td>
+              <td>{e.status === "sent" ? <span className="adm-badge ok">Enviada</span> : <span className="adm-badge bad" title={e.error_message || ""}>Falhou</span>}{e.error_message && <div style={{ fontSize: ".78rem", color: "#9b1c1c", marginTop: 4, maxWidth: 360 }}>{e.error_message}</div>}</td>
+              <td>{e.recipient_count ?? "—"}</td><td>{e.campaign_id || "—"}</td>
+              <td>{v ? `${v.excelente} excelente · ${v.boa} boa · ${v.pode_melhorar} pode melhorar` : "—"}</td><td>{fmt(e.created_at)}</td>
+            </tr>); })}
+          {envios.length === 0 && <tr><td colSpan={6}>Nenhum envio ainda.</td></tr>}
+        </tbody>
+      </table></div>
     </AdminLayout>
   );
 }

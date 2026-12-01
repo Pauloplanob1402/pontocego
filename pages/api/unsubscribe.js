@@ -1,33 +1,24 @@
-// Link de descadastro presente em toda newsletter (obrigatório por LGPD).
-// Aceita ?id=<newsletter_subscribers.id> (link canônico) ou ?email=... como
-// fallback simples. GET para funcionar como link direto no e-mail.
-import { createAdminClient } from '../../lib/supabase/adminClient';
-import { emailProvider } from '../../lib/email/provider';
+// Descadastro pelo link do site (usado fora das campanhas; nas campanhas vale o link nativo do Brevo).
+// GET mostra um botão de confirmação (assim leitores automáticos de e-mail não descadastram sem querer);
+// POST executa.
+import { createAdminClient } from "../../lib/supabase/adminClient";
+import { pullFromBrevo } from "../../lib/subscribers";
+
+const UUID = /^[0-9a-f-]{36}$/i;
+const page = (inner) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Ponto Cego</title></head>
+<body style="margin:0;background:#F9F7F2;color:#141413;font-family:Georgia,serif;text-align:center;padding:64px 20px"><a href="/" style="font:900 34px Georgia,serif;color:#141413;text-decoration:none">Ponto Cego</a><div style="max-width:460px;margin:28px auto;font:16px/1.7 Helvetica,Arial,sans-serif">${inner}</div></body></html>`;
 
 export default async function handler(req, res) {
-  const { id, email } = req.query;
-  if (!id && !email) return res.status(400).send('Link de descadastro inválido.');
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  const t = String((req.method === "POST" ? req.body?.t || req.query.t : req.query.t) || "");
+  if (!UUID.test(t)) return res.status(400).send(page("<h1>Link inválido</h1>"));
 
-  const admin = createAdminClient();
-
-  let query = admin.from('newsletter_subscribers').update({ status: 'unsubscribed', receive_newsletter: false, updated_at: new Date().toISOString() });
-  query = id ? query.eq('id', id) : query.eq('email', email);
-
-  const { data, error } = await query.select('email').maybeSingle();
-
-  if (!error && data?.email) {
-    try {
-      await emailProvider.removeContact(data.email);
-    } catch (err) {
-      console.error('Falha ao remover contato do provedor de e-mail no descadastro:', err.message);
-    }
+  if (req.method !== "POST") {
+    return res.status(200).send(page(`<h1 style="font:700 24px Georgia,serif">Cancelar inscrição?</h1><p>Você deixará de receber o Ponto Cego.</p><form method="post" action="/api/unsubscribe"><input type="hidden" name="t" value="${t}"><button style="background:#B84A27;color:#fff;border:0;padding:13px 26px;font:700 15px Helvetica,Arial,sans-serif;border-radius:2px;cursor:pointer">Sim, cancelar</button></form>`));
   }
 
-  res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  return res.status(200).send(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Inscrição cancelada</title></head>
-  <body style="font-family:Arial,sans-serif; background:#F9F7F2; color:#141413; padding:60px 20px; text-align:center;">
-    <h1 style="font-size:1.4rem;">Inscrição cancelada</h1>
-    <p>Você não vai mais receber o Ponto Cego. Se foi engano, é só assinar de novo no site.</p>
-    <a href="${process.env.APP_URL}" style="color:#1E3A5F;">Voltar ao site</a>
-  </body></html>`);
+  const admin = createAdminClient();
+  const { data } = await admin.from("subscribers").update({ status: "unsubscribed", unsubscribed_at: new Date().toISOString() }).eq("token", t).select("email").maybeSingle();
+  if (data?.email) await pullFromBrevo(data.email);
+  return res.status(200).send(page(`<h1 style="font:700 24px Georgia,serif">Inscrição cancelada</h1><p>Você não vai mais receber o Ponto Cego. Se foi sem querer, é só se inscrever de novo.</p><p><a href="/assinar" style="color:#B84A27">Voltar a assinar</a></p>`));
 }

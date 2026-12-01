@@ -1,23 +1,14 @@
-import { Html, Head, Main, NextScript } from 'next/document';
-import { display, body, ibmPlexMono } from '../lib/fonts';
+import { Html, Head, Main, NextScript } from "next/document";
 
-// As classes de fonte (next/font) vão na tag <Html> — é o único lugar que preenche
-// o :root do CSS (styles/globals.css usa var(--font-display) etc. dentro de
-// --display/--body/--mono), então toda página do site herda as 3 fontes sem
-// precisar importar nada disso de novo em nenhum outro arquivo.
 export default function Document() {
   return (
-    <Html lang="pt-BR" className={`${display.variable} ${body.variable} ${ibmPlexMono.variable}`}>
+    <Html lang="pt-BR">
       <Head>
-        {/* Favicon — ver components/SiteLayout.js e components/AdminLayout.js para as
-            meta tags de título/descrição/OG, que mudam por página. Os ícones ficam aqui
-            porque são os mesmos em todo o site. */}
-        <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-        <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
-        <meta name="theme-color" content="#111111" />
+        <meta name="theme-color" content="#F9F7F2" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700&display=swap" />
       </Head>
       <body>
         <Main />

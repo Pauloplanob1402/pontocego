@@ -41,8 +41,8 @@ export default function AdminLoginPage() {
         <meta name="robots" content="noindex, nofollow" />
       </Head>
       <div className="login-box">
-        <div className="brand" style={{ marginBottom: 24, fontFamily: 'var(--display)', textTransform: 'uppercase' }}>
-          PONTO <span style={{ color: 'var(--red-dark)' }}>CEGO</span>
+        <div className="adm-brand">
+          Ponto Cego
         </div>
         <h1 style={{ fontSize: '1.3rem', marginBottom: 20 }}>Painel administrativo</h1>
         <form onSubmit={handleSubmit}>
@@ -60,7 +60,7 @@ export default function AdminLoginPage() {
           </button>
         </form>
         <p style={{ marginTop: 18, fontSize: '.9rem', textAlign: 'center' }}>
-          <a href="/admin/esqueci-senha" style={{ color: 'var(--red-dark)' }}>Esqueci minha senha</a>
+          <a href="/admin/esqueci-senha" >Esqueci minha senha</a>
         </p>
       </div>
     </>
