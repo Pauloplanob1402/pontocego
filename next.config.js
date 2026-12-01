@@ -2,7 +2,13 @@
 module.exports = {
   reactStrictMode: true,
   async redirects() {
-    return [{ source: "/index.html", destination: "/", permanent: true }];
+    return [
+      { source: "/index.html", destination: "/", permanent: true },
+      // Página legada (lia a tabela antiga "newsletters"): o arquivo oficial é /arquivo.
+      { source: "/edicoes", destination: "/arquivo", permanent: true },
+      // Página duplicada de privacidade: a oficial é /privacidade.
+      { source: "/politica-de-privacidade", destination: "/privacidade", permanent: true },
+    ];
   },
   async headers() {
     return [{

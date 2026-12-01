@@ -89,13 +89,13 @@ export default function SiteLayout({ children, title, description, current, edit
       <footer id="footer">
         <div className="wrap">
           <div className="f">
-            <div><Link className="logo" href="/">{S.nome}</Link><p style={{ marginTop: 8, maxWidth: "24rem" }}>{S.tagline}</p></div>
+            <Link className="logo" href="/">{S.nome}</Link>
             <nav aria-label="Rodapé">
-              <Link href="/">Edição de hoje</Link><Link href="/arquivo">Arquivo</Link><Link href="/sobre">Sobre</Link><Link href="/assinar">Assinar</Link>
+              <Link href="/arquivo">Arquivo</Link><Link href="/sobre">Sobre</Link><Link href="/assinar">Assinar</Link>
             </nav>
           </div>
           <div className="fbase">
-            <span>© {new Date().getFullYear()} {S.nome} · {S.dominio}</span>
+            <span>© {new Date().getFullYear()} {S.nome}</span>
             <span><Link href="/termos-de-uso">Termos</Link> · <Link href="/privacidade">Privacidade</Link> · <a href={`mailto:${S.emailContato}`}>{S.emailContato}</a></span>
           </div>
         </div>

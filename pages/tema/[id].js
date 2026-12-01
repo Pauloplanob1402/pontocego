@@ -1,6 +1,5 @@
 import SiteLayout from "../../components/SiteLayout";
-import { EditionCard } from "../../components/EditionView";
-import { Chips } from "../arquivo";
+import { Chips, EditionList, EmptyState } from "../../components/ArchiveParts";
 import { getPublished, toCard, cacheHeaders } from "../../lib/editions";
 import { temas } from "../../lib/site";
 
@@ -16,9 +15,18 @@ export default function TemaPage({ tema, cards }) {
   return (
     <SiteLayout title={tema.nome} description={`Edições do Ponto Cego sobre ${tema.nome.toLowerCase()}.`} current="tema" path={`/tema/${tema.id}`}>
       <div className="wrap">
-        <div className="pagehead"><span className="kicker">Tema</span><h1 tabIndex={-1}>{tema.nome}</h1><p className="muted">Tudo o que o Ponto Cego já olhou por este ângulo.</p></div>
-        <Chips ativo={tema.id} />
-        {cards.length ? <div className="cards">{cards.map((e) => <EditionCard key={e.id} e={e} />)}</div> : <p className="muted" style={{ textAlign: "center" }}>Ainda não há edições neste tema.</p>}
+        <header className="pagehead">
+          <span className="kicker">Tema</span>
+          <h1 tabIndex={-1}>{tema.nome}</h1>
+          <p className="muted">Tudo o que o Ponto Cego já olhou por este ângulo.</p>
+        </header>
+        <div className="arq">
+          <Chips ativo={tema.id} />
+          <EditionList
+            cards={cards}
+            vazio={<EmptyState titulo={`Nada sobre ${tema.nome.toLowerCase()} ainda.`} texto="Veja o que já saiu em outros temas." href="/arquivo" link="Ver todas as edições" />}
+          />
+        </div>
       </div>
     </SiteLayout>
   );

@@ -2,7 +2,7 @@
 
 > Projeto: newsletter diária editorial (estilo *The New York Times*) com edições selecionadas abertas no site.
 > Stack: Next.js 14 (pages router) + Supabase + Brevo, deploy na Vercel. Site público em PT-BR, gratuito.
-> Última atualização: Etapa 1 concluída (01/12/2026).
+> Última atualização: Etapa 4 concluída (01/12/2026) — **todas as etapas do redesign estão feitas**. `next build` passou (ver "Verificado" da Etapa 4 e a ressalva sobre Google Fonts).
 
 ---
 
@@ -31,41 +31,100 @@
 
 ---
 
+## 1b. Etapa 2 — arquivo de edições (concluída)
+
+### Arquivos alterados
+| Arquivo | O que mudou |
+|---|---|
+| `components/EditionView.js` | `EditionCard` redesenhado: tema(s) + data + tempo de leitura, título, ponto cego limitado a 3 linhas, link "Ler a edição →". Sem caixas; só filetes finos. `EditionView` (página de leitura) **não foi tocado**. |
+| `components/ArchiveParts.js` (novo) | `Chips` (filtro por tema), `EditionList` e `EmptyState`. `Chips` saiu de `pages/arquivo.js`. |
+| `pages/arquivo.js`, `pages/tema/[id].js` | Usam os componentes novos; cabeçalho alinhado à esquerda no mobile; estado vazio com botão (arquivo: "Assinar grátis"; tema: "Ver todas as edições"). |
+| `pages/edicoes/index.js` | **Removida** (página legada que lia a tabela antiga `newsletters`). |
+| `next.config.js` | Redirect permanente `/edicoes` → `/arquivo` (`/edicoes/[numero]` continua igual). |
+| `styles/globals.css` | Bloco "ETAPA 2" no fim (`.pagehead`, `.filtro`, `.chip`, `.ed-list`, `.ed-card`, `.vazio`); removidas as regras antigas `.cards`/`.card`/`.chips`. |
+
+### Decisões
+- Filtro por tema = links (cada tema mantém sua URL `/tema/[id]`), em pílulas; no mobile é uma linha com rolagem horizontal sem barra e o tema ativo é centralizado ao abrir; ≥820px as pílulas ficam centralizadas e quebram linha. Ativo marcado com `aria-current="page"` (antes era `aria-pressed` em link).
+- Cartões são listas de filetes (como o resto da home), não grade de caixas.
+- Atenção: `.pagehead` é compartilhado com `/assinar`, `/sobre`, `/404`, `/confirmado`, `/termos-de-uso` e `/privacidade`; agora fica à esquerda no mobile e centralizado ≥820px. Revisar na Etapa 4.
+
+### Verificado
+- `next build` OK (mesmos 8 avisos de import legados de `pages/api/newsletter/*`).
+- `/arquivo`, `/tema/*` → 200; `/tema/xyz` → 404; `/edicoes` → 308 para `/arquivo`; `/edicoes/001` e `/assinar` → 200.
+- Screenshots em 390px e 1280px (arquivo, tema, estado vazio), sem rolagem horizontal da página.
+- Estado vazio testado com a edição piloto temporariamente limitada a um tema (arquivo restaurado depois).
+
+---
+
+## 1c. Etapa 3 — página de leitura (concluída)
+
+### Arquivos alterados
+| Arquivo | O que mudou |
+|---|---|
+| `components/EditionView.js` | `EditionView` reescrito em **coluna única** (`--read` = 40rem), tudo dentro de `<article class="leitura">`. Ordem: meta (nº · data · min · selo piloto) → Espelho do Dia → Ângulo Morto (título, dek, corpo, citação, ideia-chave com ações, "Para levar hoje", fontes) → No Radar → Fora de Série → A Pausa → **uma única** assinatura (`SubscribeBox variant="hero"`) → navegação anterior/próxima + "Ver todas as edições". Novas props opcionais: `prev` e `next` (`{id,title,date}` ou `null`). `EditionCard` e helpers (`longDate`, `shortDate`, `temaNome`) intactos. |
+| `pages/edicoes/[numero].js` | `getServerSideProps` calcula `prev` (mais antiga) e `next` (mais nova) a partir de `getPublished()` e passa ao componente. Rota, 404 e cache iguais. |
+| `styles/globals.css` | Removidas as regras antigas de leitura (`.edhead .espelho .cols .story .byline .body .pull .key .take .src .radar .note .fora .pausa .rec .reply`, usadas só por `EditionView`). Novo bloco "ETAPA 3" no fim (classes `.leitura`, `.lt-*`). |
+
+### Decisões
+- No Radar deixou de ser coluna lateral: 3 blocos empilhados (tema, título, texto e "Ponto cego" com filete à esquerda).
+- Fora de Série sem faixa cinza: número grande + legenda na mesma linha, depois título, texto, "conversa" em negrito e fonte.
+- A Pausa alinhada à esquerda; indicação com filete; botão "Responder esta edição" mantido.
+- Ações discretas (links de texto com área de toque de 2,6rem): ideia-chave → Copiar ideia · WhatsApp · Copiar link; citação → Copiar trecho · WhatsApp. Mesmas funções de antes.
+- Assinatura única no fim usa a variante `hero` (1 campo + botão), sem caixas repetidas.
+- Navegação: "← Edição anterior" (mais antiga) à esquerda e "Próxima edição →" à direita ≥560px, empilhadas no mobile. Some se não houver vizinha.
+
+### Verificado
+- Sintaxe dos dois arquivos JSX/JS conferida; componente renderizado com a edição piloto em HTML estático e capturado em 390px e 1280px: sem rolagem horizontal; nav com as duas vizinhas, só uma ou nenhuma.
+- **Não verificado:** `next build` e navegação real (sem rede para instalar dependências). Rode `npm install && npm run build` e abra `/edicoes/001`.
+
+## 1d. Etapa 4 — páginas de apoio e acabamento (concluída)
+
+### Arquivos alterados
+| Arquivo | O que mudou |
+|---|---|
+| `pages/assinar.js` | h1 curto + 1 frase, formulário `SubscribeBox variant="hero"` e lista "Em cada edição" (`.passos`, igual à home). Removida a caixa `final` e o link redundante. |
+| `pages/sobre.js` | Texto enxugado (~metade): abertura, Por que o nome, Como escrevemos (5 linhas), Compromisso com a verdade, Contato. Removidos o parágrafo de inspirações e a lista de seções (já está na home e em /assinar). Assinatura `hero` no fim. |
+| `pages/termos-de-uso.js`, `pages/privacidade.js` | Mesmo conteúdo jurídico, frases mais curtas, sem kicker "Legal", títulos de seção menores. A cláusula "Mensagens que você nos envia" (respostas podem ser citadas pelo primeiro nome) veio da página duplicada e agora está em `/privacidade`. |
+| `pages/politica-de-privacidade.js` | **Removida** (duplicata sem estilo). `next.config.js` redireciona `/politica-de-privacidade` → `/privacidade` (308). |
+| `pages/confirmado.js`, `pages/404.js` | Sem kicker; título + 1 frase + 1 botão (classe `.acao`). |
+| `components/SiteLayout.js` | Rodapé: logo + 3 links (Arquivo · Sobre · Assinar) e linha base (© · Termos · Privacidade · e-mail). Removidos tagline e domínio repetido. |
+| `lib/fonts.js`, `pages/_app.js`, `pages/_document.js`, `styles/globals.css` | **Fontes: um só caminho (`next/font`).** `_app.js` expõe `--font-display`/`--font-body` em `:root` (via `<style jsx global>`); `--serif`/`--sans` usam essas variáveis com fallback. Removidos os `<link>` do Google Fonts de `_document.js` e a IBM Plex Mono (não era usada). Playfair agora inclui itálico (usado na citação da leitura). |
+| `public/og.png`, `public/og-image.png` | Regeneradas (1200×630): fundo `#FDFCF9`, tinta `#141413`, Playfair, selo terracota com o domínio. Os dois arquivos são idênticos (o código usa `/og.png`). |
+| `styles/globals.css` | Bloco "ETAPA 4" no fim: `.pagehead.esq`, `.acao`, `.apoio-form`, `.about.texto`, `.home-sec.estreita`, rodapé enxuto. |
+
+### Decisões
+- `.pagehead` continua centralizado ≥820px em /assinar, /confirmado e /404; páginas de texto corrido (sobre, termos, privacidade) usam `.pagehead.esq` (sempre à esquerda, na largura de leitura de 40rem) para alinhar com o texto.
+- Nenhuma página de apoio tem mais as etiquetas em caixa-alta acima do título (exceto os rótulos de seção `.kicker` já usados na home).
+- Não foram tocados `pages/api/*`, `lib/*` (exceto `lib/fonts.js`), `pages/admin/*`, `supabase/*`, `EditionView`.
+
+### Verificado
+- `next build` OK (mesmos avisos de import legados de `pages/api/newsletter/*`).
+- Rotas: `/assinar`, `/sobre`, `/termos-de-uso`, `/privacidade`, `/confirmado`, `/confirmado?erro=1`, `/arquivo`, `/edicoes/001` → 200; rota inexistente → 404; `/politica-de-privacidade` e `/edicoes` → 308.
+- Capturas em 390px e 1280px de assinar, sobre, privacidade, confirmado (erro) e 404: sem rolagem horizontal. O HTML final não referencia mais `fonts.googleapis.com`.
+- **Ressalva:** o sandbox onde a etapa foi feita não alcança o Google Fonts, então o build foi validado com `NEXT_FONT_GOOGLE_MOCKED_RESPONSES` (respostas simuladas do próprio Next) e as capturas mostram a fonte de reserva (Georgia) no lugar da Playfair. Na Vercel/máquina com internet o `next/font` baixa as fontes reais. **Confira Playfair e Inter reais no primeiro deploy.**
+
 ## 2. O que falta fazer
 
-### Etapa 2 — Arquivo de edições no site (`/arquivo`, `/tema/[id]`)
-- Redesenhar cartões (`EditionCard` em `components/EditionView.js`): máx. 2–3 linhas de resumo, tema, data, tempo de leitura.
-- Filtro por tema (`Chips` em `pages/arquivo.js`) com visual leve e rolagem horizontal no mobile.
-- Decidir/remover a página legada `pages/edicoes/index.js` (duplica `/arquivo` e lê uma tabela `newsletters` antiga).
-- Estado vazio elegante quando não houver edições.
-
-### Etapa 3 — Página de leitura da edição (`/edicoes/[numero]`)
-- Reescrever `EditionView` com foco em leitura: coluna única estreita (~40rem), tipografia de ótima leitura, respiro.
-- Hoje o layout é em 2 colunas (história + "No Radar" lateral): no mobile virar blocos curtos e escaneáveis; revisar Fora de Série e A Pausa.
-- Barra de ações mais discreta (copiar ideia, WhatsApp, link), assinatura no fim (não 3 caixas repetidas), navegação edição anterior/próxima.
-
-### Etapa 4 — Páginas de apoio e acabamento
-- `/assinar`, `/sobre`, `/termos-de-uso`, `/privacidade`: aplicar o mesmo sistema visual e enxugar texto.
-- `/confirmado` e `/404`.
-- Rodapé: enxugar links.
-- Revisar `public/og.png` / `og-image.png` com a nova identidade.
-- Fontes: `_document.js` carrega Google Fonts por `<link>`; `lib/fonts.js` (next/font) existe mas não é usado. Escolher um só caminho (recomendado: `next/font`).
+Nada pendente do redesign. Sugestões para depois (opcionais):
+- Rodar `npm run build` e abrir as telas em 390px/1280px numa máquina com internet (fontes reais).
+- Testar `/admin/*` com `.env` real: o admin herda `--serif`/`--sans`, então a troca de fontes também o afeta (só o carregamento mudou, não os estilos).
 
 ### Pendências técnicas conhecidas (já existiam antes da Etapa 1)
 - Build emite avisos de import (`emailProvider`, `dispatchNewsletterNow`, `scheduleNewsletter`, `buildNewsletterEmailHtml/Text`) vindos de `pages/api/newsletter/*` (rotas legadas). Não bloqueiam o build, mas convém limpar ou apontar para `pages/api/admin/*`.
 - `SubscribeForm.js` (com campo nome) não é usado pelas páginas atuais; usado só `SubscribeBox`.
 - `/admin/login` retorna 500 localmente sem as variáveis do Supabase (esperado sem `.env`); testar com `.env` real.
+- `SubscribeBox` variantes `final`/`compact` agora só servem a quem as chamar de novo (nenhuma página atual usa `final`); pode ser enxugado.
 - Linhas de `PROGRESSO.md` são do projeto base anterior; este arquivo é a referência atual.
-- A home agora mostra um cartão da edição mais recente em vez da edição inteira; a leitura completa está em `/edicoes/[numero]` (até a Etapa 3 ainda usa o layout antigo, já com as cores novas).
+- A home e o arquivo mostram só cartões; a leitura completa está em `/edicoes/[numero]` (layout novo da Etapa 3).
 
 ---
 
 ## 3. Como continuar daqui
 
 1. Descompacte o projeto, rode `npm install` e `npm run dev`. Sem `.env` o site usa a edição piloto (`data/edicao-001.json`); para usar o banco, copie `.env.example` para `.env.local` e preencha Supabase e Brevo.
-2. Abra `/`, `/arquivo` e `/edicoes/001` em largura de 390px e de 1280px para ver o estado atual.
+2. Abra `/`, `/arquivo`, `/tema/politica` e `/edicoes/001` em largura de 390px e de 1280px para ver o estado atual.
 3. Leia `styles/globals.css` (tokens no topo; bloco "ETAPA 1" no fim), `components/SiteLayout.js`, `components/SubscribeBox.js` e `pages/index.js`.
-4. Faça **uma etapa por vez** (2 → 3 → 4), rodando `npm run build` ao fim de cada uma. Não altere `pages/api/*`, `lib/*`, `pages/admin/*` nem `supabase/*` sem necessidade.
+4. Redesign concluído; qualquer ajuste novo, rode `npm run build` ao fim. Não altere `pages/api/*`, `lib/*`, `pages/admin/*` nem `supabase/*` sem necessidade.
 
 ### Prompt pronto para colar em uma nova conversa (qualquer IA)
 
@@ -76,7 +135,7 @@ REGRAS: faça APENAS a etapa que eu indicar, sem fazer tudo de uma vez. Preserve
 
 DIRETRIZES VISUAIS: editorial moderno, limpo, leve, minimalista e mobile-first (nunca cara de documento bruto ou muralha de texto). Respiro generoso, tipografia de ótima leitura, alto contraste, fundo claro, texto escuro e UMA única cor de destaque (terracota #B84A27) só no botão principal. No mobile: blocos curtos (resumos/cards de no máximo 2–3 linhas), títulos curtos, listas objetivas, zero explicação técnica sobre como o sistema ou e-mail funciona. Referências editoriais: inversão do óbvio e "ponto cego" (Levitt & Dubner, Tim Harford, Morgan Housel), escala histórica e sistemas (Harari, Jared Diamond, Charles C. Mann), cenas concretas e ideias que grudam (Chip & Dan Heath, Mary Roach, Michael Lewis, Kahneman).
 
-ESTADO: a Etapa 1 (tokens visuais, header enxuto, home com hero + assinatura) está concluída.
+ESTADO: as Etapas 1 (tokens, header, home), 2 (arquivo e temas) 3 (página de leitura da edição em coluna única, prev/next) e 4 (páginas de apoio, rodapé, OG, fontes via next/font) estão concluídas.
 
-AGORA FAÇA A ETAPA 2: redesenhar a seção de edições/arquivo no site (/arquivo e /tema/[id]): cartões com resumo de no máximo 2–3 linhas, filtro por tema leve (rolagem horizontal no mobile), estado vazio elegante, e resolver a página legada pages/edicoes/index.js. Rode npm run build ao final, confira em 390px e 1280px e atualize CONTINUIDADE_PONTO_CEGO.md. (Etapa 3 será a página de leitura da edição, /edicoes/[numero].)
+AS ETAPAS 1 A 4 ESTÃO CONCLUÍDAS. (O texto abaixo é histórico da Etapa 4; só reutilize se precisar refazê-la.) ETAPA 4: páginas de apoio e acabamento. Aplique o mesmo sistema visual e enxugue o texto em /assinar, /sobre, /termos-de-uso e /privacidade; revise /confirmado e /404; enxugue o rodapé; revise public/og.png e og-image.png com a nova identidade; unifique as fontes em um só caminho (recomendado next/font, hoje _document.js usa <link> do Google Fonts). Lembre que .pagehead é compartilhado por essas páginas. Rode npm run build ao final, confira em 390px e 1280px e atualize CONTINUIDADE_PONTO_CEGO.md. 
 ```
