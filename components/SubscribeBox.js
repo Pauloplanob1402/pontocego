@@ -4,6 +4,7 @@ import { site as S } from "../lib/site";
 import { useSite } from "./SiteLayout";
 
 export default function SubscribeBox({ variant = "final" }) {
+  const hero = variant === "hero";
   const id = useId();
   const { sub, setSub, showToast } = useSite();
   const [err, setErr] = useState("");
@@ -30,6 +31,30 @@ export default function SubscribeBox({ variant = "final" }) {
     setBusy(false);
   }
 
+  if (sub.done && hero) {
+    return (
+      <div className="hero-ok" aria-live="polite">
+        <h2>{sub.pending ? "Confirme no seu e-mail" : "Você está na lista"}</h2>
+        <p>{sub.pending ? `Enviamos um e-mail para ${sub.email}. Clique em “Confirmar minha inscrição”.` : `A próxima edição chega amanhã de manhã em ${sub.email}.`}</p>
+      </div>
+    );
+  }
+
+  if (hero) {
+    return (
+      <div className="hero-form">
+        <form className="subform" onSubmit={onSubmit} noValidate>
+          <label className="sr" htmlFor={id}>Seu e-mail</label>
+          <input id={id} name="email" type="email" inputMode="email" autoComplete="email" placeholder="seu@email.com" required />
+          <input className="hp" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+          <button className="btn" type="submit" disabled={busy}>{busy ? "Enviando…" : "Quero receber"}</button>
+        </form>
+        {err && <p className="err" role="alert">{err}</p>}
+        <p className="hero-meta">Grátis · toda manhã · cancele quando quiser</p>
+      </div>
+    );
+  }
+
   if (sub.done) {
     return (
       <section className={`subbox ok ${variant}`} aria-live="polite">
@@ -37,7 +62,7 @@ export default function SubscribeBox({ variant = "final" }) {
         <h2>{sub.pending ? "Confirme no seu e-mail" : "Você está na lista"}</h2>
         <p className="lead">
           {sub.pending
-            ? <>Enviamos um e-mail para {sub.email}. Abra e clique em “Confirmar minha inscrição” para ativar. Se não achar, olhe o spam.</>
+            ? <>Enviamos um e-mail para {sub.email}. Clique em “Confirmar minha inscrição”. Se não achar, olhe o spam.</>
             : <>Confirmamos {sub.email}. A próxima edição chega amanhã de manhã.</>}
         </p>
       </section>
@@ -48,7 +73,7 @@ export default function SubscribeBox({ variant = "final" }) {
     <section className={`subbox ${variant}`} aria-labelledby={id + "h"}>
       <span className="kicker">Newsletter diária</span>
       <h2 id={id + "h"}>Receba o Ponto Cego todas as manhãs</h2>
-      <p className="lead">O detalhe psicológico por trás do que está nas notícias, num e-mail que você lê em cinco minutos.</p>
+      <p className="lead">O que está por trás das notícias, em 5 minutos.</p>
       <form className="subform" onSubmit={onSubmit} noValidate>
         <label className="sr" htmlFor={id}>Seu e-mail</label>
         <input id={id} name="email" type="email" inputMode="email" autoComplete="email" placeholder="voce@exemplo.com" required />
@@ -57,7 +82,7 @@ export default function SubscribeBox({ variant = "final" }) {
         {err && <p className="err" role="alert">{err}</p>}
       </form>
       <ul className="promise">{S.promessa.map((p) => <li key={p}>{p}</li>)}</ul>
-      <p className="dom">Enviado por {S.emailEdicao}. Adicione o endereço aos seus contatos para a edição não cair no spam. Ao se inscrever, você concorda com os <Link href="/termos-de-uso">Termos</Link> e a <Link href="/privacidade">Política de Privacidade</Link>.</p>
+      <p className="dom">Grátis. Cancele quando quiser. Ao assinar, você aceita os <Link href="/termos-de-uso">Termos</Link> e a <Link href="/privacidade">Privacidade</Link>.</p>
     </section>
   );
 }

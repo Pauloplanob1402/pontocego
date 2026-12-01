@@ -2,17 +2,19 @@ import { useEffect } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import SiteLayout from "../components/SiteLayout";
-import EditionView from "../components/EditionView";
 import SubscribeBox from "../components/SubscribeBox";
-import { getPublished, cacheHeaders } from "../lib/editions";
+import { longDate, shortDate } from "../components/EditionView";
+import { getPublished, toCard, cacheHeaders } from "../lib/editions";
+import { secoes } from "../lib/site";
 
 export async function getServerSideProps({ res }) {
   cacheHeaders(res);
   const all = await getPublished();
-  return { props: { edition: all[0] || null } };
+  // Home só precisa dos cartões (sem o texto completo). A leitura completa fica em /edicoes/[numero].
+  return { props: { cards: all.slice(0, 4).map(toCard) } };
 }
 
-export default function Home({ edition }) {
+export default function Home({ cards }) {
   const router = useRouter();
 
   // Links antigos do site estático (e e-mails já enviados) usavam "#edicao-001", "#assinar"...
@@ -24,19 +26,52 @@ export default function Home({ edition }) {
     else if (["arquivo", "sobre", "assinar"].includes(h)) router.replace(`/${h}`);
   }, [router]);
 
-  if (!edition) {
-    return (
-      <SiteLayout current="hoje" path="/">
-        <div className="wrap">
-          <div className="pagehead"><span className="kicker">Em breve</span><h1 tabIndex={-1}>A primeira edição está a caminho</h1><p className="muted">Deixe seu e-mail e receba assim que sair.</p></div>
-          <div style={{ maxWidth: "44rem", margin: "0 auto" }}><SubscribeBox variant="final" /></div>
-        </div>
-      </SiteLayout>
-    );
-  }
+  const [latest, ...older] = cards;
+
   return (
-    <SiteLayout title={edition.angulo.titulo} description={edition.pontoCego} current="hoje" editionNumber={edition.id} path="/">
-      <EditionView e={edition} />
+    <SiteLayout current="hoje" path="/">
+      <div className="wrap">
+        <section className="hero" aria-labelledby="hero-t">
+          <span className="kicker">Newsletter diária</span>
+          <h1 id="hero-t" tabIndex={-1}>O que todo mundo vê. E o que ninguém notou.</h1>
+          <p className="sub">Todo dia, uma notícia vista por um ângulo que você ainda não tinha. Cinco minutos, de graça.</p>
+          <SubscribeBox variant="hero" />
+        </section>
+
+        {latest && (
+          <section className="home-sec" aria-label="Edição mais recente">
+            <span className="kicker">Leia agora</span>
+            <Link className="today" href={`/edicoes/${latest.id}`}>
+              <span className="meta">Edição nº {latest.id} · {longDate(latest.date)} · {latest.readMin} min</span>
+              <h2>{latest.title}</h2>
+              <p>{latest.pontoCego}</p>
+              <span className="go">Ler a edição →</span>
+            </Link>
+            {older.length > 0 && (
+              <>
+                <ul className="lista">
+                  {older.map((e) => (
+                    <li key={e.id}>
+                      <Link href={`/edicoes/${e.id}`}>
+                        <span className="meta">nº {e.id} · {shortDate(e.date)} · {e.readMin} min</span>
+                        <h3>{e.title}</h3>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <Link className="mais" href="/arquivo">Ver todas as edições →</Link>
+          </section>
+        )}
+
+        <section className="home-sec" aria-label="O que chega na sua caixa de entrada">
+          <span className="kicker">Em cada edição</span>
+          <ol className="passos">
+            {secoes.map((s) => <li key={s.nome}><b>{s.nome}</b><span>{s.texto}</span></li>)}
+          </ol>
+        </section>
+      </div>
     </SiteLayout>
   );
 }

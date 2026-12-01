@@ -6,19 +6,16 @@ import { site as S, temas } from "../lib/site";
 const Ctx = createContext(null);
 export const useSite = () => useContext(Ctx);
 
-const longToday = () => new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-
 export default function SiteLayout({ children, title, description, current, editionNumber, path = "/", noindex = false }) {
   const [menu, setMenu] = useState(false);
-  const [today, setToday] = useState("");
+  const [mobile, setMobile] = useState(false);
   const [toast, setToastText] = useState("");
   const [sub, setSub] = useState({ done: false, email: "", pending: false });
   const timer = useRef(null);
 
-  useEffect(() => setToday(longToday()), []);
-  useEffect(() => { setMenu(false); }, [path]);
+  useEffect(() => { setMenu(false); setMobile(false); }, [path]);
   useEffect(() => {
-    const onKey = (e) => { if (e.key === "Escape") setMenu(false); };
+    const onKey = (e) => { if (e.key === "Escape") { setMenu(false); setMobile(false); } };
     const onClick = (e) => { if (!e.target.closest(".dd")) setMenu(false); };
     document.addEventListener("keydown", onKey); document.addEventListener("click", onClick);
     return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("click", onClick); };
@@ -59,28 +56,35 @@ export default function SiteLayout({ children, title, description, current, edit
         <meta name="twitter:card" content="summary_large_image" />
       </Head>
       <a className="skip" href="#app">Ir para o conteúdo</a>
-      <div id="masthead">
+      <header className="site-header">
         <div className="wrap">
-          <div className="topbar">
-            <span suppressHydrationWarning>{today}</span>
-            <span className="mid">{editionNumber ? `Edição nº ${editionNumber}` : S.nome}</span>
-            <Link className="btn sm" href="/assinar">Assinar</Link>
-          </div>
-          <header className="brand">
-            <Link className="logo" href="/" aria-label={`${S.nome}, edição de hoje`}>{S.nome}</Link>
-            <p className="tagline">{S.tagline}</p>
-          </header>
-          <nav className="nav" aria-label="Principal">
-            {A("/", "Edição de hoje", "hoje")}
-            {A("/arquivo", "Arquivo", "arquivo")}
-            <div className="dd">
-              <button onClick={(e) => { e.stopPropagation(); setMenu((m) => !m); }} aria-expanded={menu} aria-haspopup="true" aria-current={current === "tema" ? "page" : undefined}>Temas ▾</button>
-              {menu && <div className="menu">{temas.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}</div>}
+          <div className="hbar">
+            <Link className="logo" href="/" aria-label={`${S.nome}, início`}>{S.nome}</Link>
+            <nav className="nav" aria-label="Principal">
+              {A("/", "Hoje", "hoje")}
+              {A("/arquivo", "Arquivo", "arquivo")}
+              <div className="dd">
+                <button onClick={(e) => { e.stopPropagation(); setMenu((m) => !m); }} aria-expanded={menu} aria-haspopup="true" aria-current={current === "tema" ? "page" : undefined}>Temas ▾</button>
+                {menu && <div className="menu">{temas.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}</div>}
+              </div>
+              {A("/sobre", "Sobre", "sobre")}
+            </nav>
+            <div className="hright">
+              <Link className="btn sm" href="/assinar">Assinar</Link>
+              <button className="menu-btn" onClick={(e) => { e.stopPropagation(); setMobile((m) => !m); }} aria-expanded={mobile} aria-controls="mnav">{mobile ? "Fechar" : "Menu"}</button>
             </div>
-            {A("/sobre", "Sobre", "sobre")}
-          </nav>
+          </div>
+          {mobile && (
+            <nav className="mnav" id="mnav" aria-label="Principal (mobile)">
+              {A("/", "Edição de hoje", "hoje")}
+              {A("/arquivo", "Arquivo", "arquivo")}
+              {A("/sobre", "Sobre", "sobre")}
+              <span className="mlabel">Temas</span>
+              <div className="temas">{temas.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}</div>
+            </nav>
+          )}
         </div>
-      </div>
+      </header>
       <main id="app" tabIndex={-1}><div className="view">{children}</div></main>
       <footer id="footer">
         <div className="wrap">
