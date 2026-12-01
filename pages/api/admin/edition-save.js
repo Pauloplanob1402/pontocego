@@ -1,7 +1,7 @@
 // Cria ou atualiza uma edição (rascunho). POST { id?, number, edition_date, subject, preheader, content, is_pilot? }
 import { createAdminClient } from "../../../lib/supabase/adminClient";
 import { requireAdminApi } from "../../../lib/supabase/requireAdminApi";
-import { normalizeContent } from "../../../lib/newsletter/edition";
+import { normalizeContent, finalizeLivre } from "../../../lib/newsletter/edition";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Método não permitido." });
@@ -13,7 +13,8 @@ export default async function handler(req, res) {
   if (!/^\d{3,5}$/.test(number)) return res.status(400).json({ error: "O número da edição precisa ter 3 a 5 dígitos (ex.: 002)." });
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.edition_date || ""))) return res.status(400).json({ error: "Data inválida." });
 
-  const content = normalizeContent(b.content);
+  let content = normalizeContent(b.content);
+  if (content.format === "livre") content = finalizeLivre(content); // limpa o HTML (sem scripts/estilos) antes de gravar
   const subject = String(b.subject || "").trim() || content.title.trim();
   if (!subject) return res.status(400).json({ error: "Preencha o título da edição (ou o assunto do e-mail)." });
 

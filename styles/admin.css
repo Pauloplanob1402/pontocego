@@ -99,3 +99,20 @@
 .adm-summary dt{font-weight:700}
 .adm-summary dd{margin:0;color:var(--ink-2);overflow-wrap:anywhere}
 .adm-summary em{color:#a33}
+
+/* Editor livre */
+.lv-toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:1px solid var(--rule);border-bottom:0;background:var(--paper-2);position:sticky;top:0;z-index:5}
+.lv-toolbar button{font:600 .8rem var(--sans);background:#fff;border:1px solid var(--rule);padding:6px 10px;cursor:pointer;border-radius:2px}
+.lv-toolbar button:hover{border-color:var(--ink)}
+.lv-editor{min-height:420px;padding:22px 24px;border:1px solid var(--rule);background:#fff;font:18px/1.75 Georgia,serif;margin-bottom:18px;outline:none}
+.lv-editor:focus{border-color:var(--ink)}
+.lv-editor:empty:before{content:attr(data-placeholder);color:#9a968a;pointer-events:none}
+.lv-editor p{margin:0 0 1.2em}
+.lv-editor h2{font:700 1.7rem/1.2 Georgia,serif;margin:1.6em 0 .5em;padding-top:.5em;border-top:3px solid var(--ink)}
+.lv-editor h3{font:700 1.25rem/1.25 Georgia,serif;color:#B84A27;margin:1.4em 0 .4em}
+.lv-editor blockquote{margin:1.6em 0;padding:.8em 0;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);text-align:center;font-style:italic;font-weight:700;font-size:1.35rem}
+.lv-editor blockquote p{margin:0}
+.lv-editor .box{background:var(--paper-2);border-left:6px solid #B84A27;padding:.8em 1.1em;margin:1.4em 0;font:16px/1.6 Helvetica,Arial,sans-serif}
+.lv-editor a{color:#B84A27}
+.lv-editor hr{border:0;text-align:center;margin:1.6em 0}
+.lv-editor hr::before{content:"• • •";color:#B84A27;letter-spacing:.5em}

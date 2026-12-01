@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import AdminLayout from "../../../components/AdminLayout";
 import { requireAdmin } from "../../../lib/supabase/requireAdmin";
 import { createAdminClient } from "../../../lib/supabase/adminClient";
 import { adminFetch } from "../../../lib/adminFetch";
-import { EMPTY_CONTENT, normalizeContent, missingFields, estimateReadMin } from "../../../lib/newsletter/edition";
+import { EMPTY_CONTENT, EMPTY_LIVRE, isLivre, finalizeLivre, normalizeContent, missingFields, estimateReadMin } from "../../../lib/newsletter/edition";
+import { sanitizeHtml, markdownToHtml, parseLivre } from "../../../lib/newsletter/html";
+import { LIVRE_PROMPT, LIVRE_TEMPLATE } from "../../../lib/newsletter/prompt";
 import { temas } from "../../../lib/site";
 import { parseEdition, applyOps, TEMPLATE, AI_PROMPT } from "../../../lib/newsletter/paste";
 
@@ -20,7 +22,7 @@ export async function getServerSideProps(context) {
     const { data: last } = await admin.from("editions").select("number").order("number", { ascending: false }).limit(1);
     const next = String((last && last[0] ? parseInt(last[0].number, 10) : 0) + 1).padStart(3, "0");
     const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); // horário de Brasília
-    return { props: { ...base, edition: { id: null, number: next, edition_date: hoje, subject: "", preheader: "", content: EMPTY_CONTENT(), is_pilot: false, published: false, status: "draft", scheduled_at: null } } };
+    return { props: { ...base, edition: { id: null, number: next, edition_date: hoje, subject: "", preheader: "", content: EMPTY_LIVRE(), is_pilot: false, published: false, status: "draft", scheduled_at: null } } };
   }
   const { data } = await admin.from("editions").select("*").eq("id", context.params.id).maybeSingle();
   if (!data) return { notFound: true };
@@ -44,16 +46,28 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
   const [pasteInfo, setPasteInfo] = useState(null);
   const [showFields, setShowFields] = useState(!!edition.id);
   const c = ed.content;
+  const isL = isLivre(c);
+  const editorRef = useRef(null);
+  const [, setTick] = useState(0);
+  const bump = () => setTick((n) => n + 1);
+  useEffect(() => {
+    if (!isL || !editorRef.current) return;
+    editorRef.current.innerHTML = c.html || "";
+    try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch (_) {}
+    bump();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const contentNow = () => (isL ? { ...c, html: sanitizeHtml(editorRef.current ? editorRef.current.innerHTML : c.html) } : c);
   const locked = ed.status === "sending";
 
   const upd = (fn) => { const next = JSON.parse(JSON.stringify(ed.content)); fn(next); setEd((e) => ({ ...e, content: next })); };
   const setF = (k, v) => setEd((e) => ({ ...e, [k]: v }));
-  const derived = { ...c, title: c.angulo.titulo };
+  const derived = isL ? finalizeLivre(contentNow()) : { ...c, title: c.angulo.titulo };
   const faltando = missingFields(derived);
 
   const payload = () => ({
-    id: ed.id, number: ed.number, edition_date: ed.edition_date, subject: ed.subject || c.angulo.titulo, preheader: ed.preheader || c.pontoCego,
-    is_pilot: ed.is_pilot, content: { ...c, title: c.angulo.titulo, readMin: Number(c.readMin) > 0 ? Number(c.readMin) : estimateReadMin(c) },
+    id: ed.id, number: ed.number, edition_date: ed.edition_date, subject: ed.subject || derived.title, preheader: ed.preheader || derived.pontoCego,
+    is_pilot: ed.is_pilot, content: isL ? derived : { ...c, title: c.angulo.titulo, readMin: Number(c.readMin) > 0 ? Number(c.readMin) : estimateReadMin(c) },
   });
 
   async function salvar(silencioso) {
@@ -148,6 +162,60 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
     try { await navigator.clipboard.writeText(texto); setPasteInfo({ t: ok }); } catch { setPasteInfo({ erro: true, t: "Não consegui copiar. Selecione e copie manualmente." }); }
   }
 
+  // ---------- Editor livre ----------
+  const run = (cmd, val = null) => { if (editorRef.current) editorRef.current.focus(); document.execCommand(cmd, false, val); bump(); };
+  const fmt = (tag) => run("formatBlock", tag);
+  const addLink = () => {
+    const u = window.prompt("Endereço do link (ex.: https://...)");
+    if (!u) return;
+    run("createLink", /^(https?:\/\/|mailto:)/i.test(u.trim()) ? u.trim() : "https://" + u.trim());
+  };
+  const addBox = () => {
+    const t = (window.getSelection() ? window.getSelection().toString() : "").trim() || "Escreva aqui o destaque";
+    run("insertHTML", `<div class="box"><p>${t.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p></div><p><br></p>`);
+  };
+  function cleanClipboardHtml(html) {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    doc.querySelectorAll("b").forEach((b) => { if (/font-weight\s*:\s*normal/i.test(b.getAttribute("style") || "")) { b.replaceWith(...b.childNodes); } });
+    doc.querySelectorAll("span").forEach((sp) => {
+      const st = sp.getAttribute("style") || "";
+      let inner = sp.innerHTML;
+      if (/font-weight\s*:\s*(bold|[6-9]00)/i.test(st)) inner = `<strong>${inner}</strong>`;
+      if (/font-style\s*:\s*italic/i.test(st)) inner = `<em>${inner}</em>`;
+      sp.outerHTML = inner;
+    });
+    return doc.body.innerHTML;
+  }
+  function onPasteLivre(e) {
+    const html = e.clipboardData.getData("text/html") || "";
+    const text = e.clipboardData.getData("text/plain") || "";
+    if (!html && !text) return;
+    e.preventDefault();
+    const structural = /<(p|h[1-6]|ul|ol|li|blockquote|strong|em|a)\b/i.test(html);
+    const out = structural ? sanitizeHtml(cleanClipboardHtml(html)) : sanitizeHtml(markdownToHtml(text));
+    run("insertHTML", out || text);
+  }
+  function preencherLivre() {
+    if (!colado.trim()) return setPasteInfo({ erro: true, t: "Cole o texto da edição na caixa primeiro." });
+    if (colado.trim() === LIVRE_TEMPLATE.trim()) return setPasteInfo({ erro: true, t: "Isso ainda é o modelo de exemplo. Troque pelo texto da sua edição." });
+    const r = parseLivre(colado, temas);
+    const tagId = r.tag ? (temas.find((t) => t.nome === r.tag) || {}).id : null;
+    upd((x) => {
+      if (r.title) x.title = r.title;
+      if (r.dek) x.dek = r.dek;
+      if (r.tag) x.tag = r.tag;
+      if (tagId) x.tags = [tagId];
+      if (r.autor) x.autor = r.autor;
+      if (r.pontoCego) x.pontoCego = r.pontoCego;
+      if (r.ideia) x.ideia = r.ideia;
+      if (r.fontes.length) x.fontes = r.fontes;
+    });
+    if (r.subject) setF("subject", r.subject);
+    if (r.bodyMd && editorRef.current) editorRef.current.innerHTML = sanitizeHtml(markdownToHtml(r.bodyMd));
+    bump();
+    setPasteInfo({ t: "Pronto: campos e texto preenchidos. Ajuste o que quiser abaixo e clique em Salvar." });
+  }
+
   const statusTxt = { draft: "Rascunho", scheduled: "Agendada", sending: "Enviando…", sent: "Enviada", failed: "Falhou" }[ed.status] || ed.status;
 
   return (
@@ -155,6 +223,48 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
       {msg && <div className={`admin-alert ${msg.erro ? "error" : "ok"}`}>{msg.t}</div>}
       {locked && <div className="admin-alert">Esta edição está sendo enviada agora. Espere terminar para editar.</div>}
       <div className="adm-editor">
+        {isL ? (
+        <div>
+          <details className="adm-paste" open={!ed.id}>
+            <summary>Colar a edição inteira (texto da IA)</summary>
+            <p className="sub">Cole o texto completo: título, linha fina, tema, ponto cego, a história e a ideia que fica. O sistema separa tudo sozinho. Se o texto não tiver esses marcadores, ele vira só o corpo da história.</p>
+            <textarea className="adm-paste-box" placeholder={"# Título da edição\nLinha fina: ...\nTema: Comportamento\nPonto cego: ...\n\nO texto da história, um parágrafo por linha.\n\n## Subtítulo\n\n> Frase em destaque\n\nIdeia que fica: ..."} value={colado} onChange={(e) => setColado(e.target.value)} disabled={locked} />
+            <div className="adm-actions">
+              <button type="button" className="admin-btn" onClick={preencherLivre} disabled={locked}>Preencher tudo</button>
+              <button type="button" className="admin-btn secondary" onClick={() => setColado(LIVRE_TEMPLATE)}>Inserir modelo</button>
+              <button type="button" className="admin-btn secondary" onClick={() => copiar(LIVRE_PROMPT, "Prompt copiado. Cole numa IA, informe o tema do dia e traga a resposta para cá.")}>Copiar prompt para IA</button>
+            </div>
+            {pasteInfo && <div className={`admin-alert ${pasteInfo.erro ? "error" : "ok"}`} style={{ marginTop: 12 }}>{pasteInfo.t}</div>}
+          </details>
+
+          <section className="adm-sec">
+            <h2>A história</h2>
+            <F label="Título"><input className="adm-in" value={c.title} onChange={(e) => upd((x) => { x.title = e.target.value; })} /></F>
+            <F label="Linha fina" hint="Uma frase que completa o título e dá vontade de ler."><textarea style={{ minHeight: 60 }} value={c.dek} onChange={(e) => upd((x) => { x.dek = e.target.value; })} /></F>
+            <div className="adm-grid2">
+              <F label="Tema">{tagSel(c.tag, (v) => upd((x) => { x.tag = v; }))}</F>
+              <F label="Autor"><input className="adm-in" value={c.autor} onChange={(e) => upd((x) => { x.autor = e.target.value; })} /></F>
+            </div>
+            <label className="adm-label">Texto</label>
+            <div className="lv-toolbar" onMouseDown={(e) => e.preventDefault()}>
+              <button type="button" onClick={() => run("bold")}><b>N</b></button>
+              <button type="button" onClick={() => run("italic")}><i>I</i></button>
+              <button type="button" onClick={() => fmt("h2")}>Título</button>
+              <button type="button" onClick={() => fmt("h3")}>Subtítulo</button>
+              <button type="button" onClick={() => fmt("p")}>Texto normal</button>
+              <button type="button" onClick={() => run("insertUnorderedList")}>• Lista</button>
+              <button type="button" onClick={() => run("insertOrderedList")}>1. Lista</button>
+              <button type="button" onClick={() => fmt("blockquote")}>“ Frase em destaque</button>
+              <button type="button" onClick={addBox}>▣ Caixa</button>
+              <button type="button" onClick={() => run("insertHorizontalRule")}>••• Separador</button>
+              <button type="button" onClick={addLink}>🔗 Link</button>
+            </div>
+            <div ref={editorRef} className="lv-editor" contentEditable suppressContentEditableWarning data-placeholder="Clique aqui e escreva, ou cole o texto. Para formatar, selecione e use os botões acima." onInput={bump} onPaste={onPasteLivre} />
+            <F label="A ideia que fica" hint="Aparece em destaque no fim, com botão de WhatsApp. É a frase que a pessoa vai querer mandar."><textarea style={{ minHeight: 70 }} value={c.ideia} onChange={(e) => upd((x) => { x.ideia = e.target.value; })} /></F>
+            <F label="Fontes (uma por linha)"><textarea value={(c.fontes || []).join("\n")} onChange={(e) => upd((x) => { x.fontes = e.target.value.split("\n"); })} /></F>
+          </section>
+        </div>
+        ) : (
         <div>
           <details className="adm-paste" open={!ed.id}>
             <summary>Colar edição inteira</summary>
@@ -266,6 +376,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
             </>
           )}
         </div>
+        )}
 
         <div className="adm-side">
           <section className="adm-sec" style={{ marginBottom: 0 }}>
@@ -275,9 +386,9 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
               <F label="Número"><input className="adm-in" value={ed.number} onChange={(e) => setF("number", e.target.value)} /></F>
               <F label="Data"><input className="adm-in" type="date" value={String(ed.edition_date).slice(0, 10)} onChange={(e) => setF("edition_date", e.target.value)} /></F>
             </div>
-            <F label="Frase do ponto cego" hint="Resumo em uma frase: aparece no arquivo, no pré-cabeçalho do e-mail e no Google."><textarea style={{ minHeight: 70 }} value={c.pontoCego} onChange={(e) => upd((x) => { x.pontoCego = e.target.value; })} /></F>
-            <F label="Assunto do e-mail" hint="Vazio = usa o título do Ângulo Morto."><input className="adm-in" value={ed.subject} onChange={(e) => setF("subject", e.target.value)} /></F>
-            <F label="Minutos de leitura" hint={`Sugestão pelo texto: ${estimateReadMin(c)}`}><input className="adm-in" type="number" min="1" value={c.readMin} onChange={(e) => upd((x) => { x.readMin = e.target.value; })} /></F>
+            <F label={isL ? "O ponto cego (a descoberta em uma frase)" : "Frase do ponto cego"} hint={isL ? "Aparece num bloco de destaque no topo do e-mail, no arquivo e no Google. Vazio = usa a linha fina." : "Resumo em uma frase: aparece no arquivo, no pré-cabeçalho do e-mail e no Google."}><textarea style={{ minHeight: 70 }} value={c.pontoCego} onChange={(e) => upd((x) => { x.pontoCego = e.target.value; })} /></F>
+            <F label="Assunto do e-mail" hint={isL ? "Vazio = usa o título." : "Vazio = usa o título do Ângulo Morto."}><input className="adm-in" value={ed.subject} onChange={(e) => setF("subject", e.target.value)} /></F>
+            <F label="Minutos de leitura" hint={`Automático pelo texto: ${estimateReadMin(derived)}. Deixe vazio para usar.`}><input className="adm-in" type="number" min="1" placeholder={String(estimateReadMin(derived))} value={c.readMin} onChange={(e) => upd((x) => { x.readMin = e.target.value; })} /></F>
             <F label="Temas da edição"><div className="adm-chk">{temas.map((t) => (
               <label key={t.id}><input type="checkbox" checked={c.tags.includes(t.id)} onChange={(e) => upd((x) => { x.tags = e.target.checked ? [...x.tags, t.id] : x.tags.filter((y) => y !== t.id); })} />{t.nome}</label>
             ))}</div></F>

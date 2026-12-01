@@ -2,6 +2,7 @@ import Link from "next/link";
 import { site as S, temas } from "../lib/site";
 import { useSite } from "./SiteLayout";
 import SubscribeBox from "./SubscribeBox";
+import { sanitizeHtml } from "../lib/newsletter/html";
 
 const dt = (iso, o) => new Date(String(iso).slice(0, 10) + "T12:00:00").toLocaleDateString("pt-BR", o);
 export const longDate = (iso) => dt(iso, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -11,6 +12,61 @@ export const temaNome = (id) => (temas.find((t) => t.id === id) || {}).nome || i
 const appUrl = () => (process.env.NEXT_PUBLIC_APP_URL || S.url).replace(/\/$/, "");
 
 export default function EditionView({ e, prev = null, next = null }) {
+  if (e.format === "livre") return <LivreView e={e} prev={prev} next={next} />;
+  return <LegacyView e={e} prev={prev} next={next} />;
+}
+
+function LivreView({ e, prev, next }) {
+  const { copy } = useSite();
+  const permalink = `${appUrl()}/edicoes/${e.id}`;
+  const wa = (t) => window.open("https://wa.me/?text=" + encodeURIComponent(`${t}\n\n${S.nome} · ${permalink}`), "_blank", "noopener");
+  const fontes = (e.fontes || []).filter(Boolean);
+  return (
+    <article className="leitura lv" data-ed={e.id}>
+      <div className="lt-meta">
+        <b>Edição nº {e.id}</b><span>{longDate(e.date)}</span><span>{e.readMin} min de leitura</span>
+        {e.piloto && <span className="pilot">Piloto · conteúdo ilustrativo</span>}
+      </div>
+      <header className="lv-head">
+        <span className="lv-tag">{e.tag || "Ponto Cego"}</span>
+        <h1 tabIndex={-1}>{e.title}</h1>
+        {e.dek && <p className="dek">{e.dek}</p>}
+        <div className="lt-byline">Por {e.autor || S.nome}</div>
+      </header>
+      {e.pontoCego && (
+        <aside className="lv-pc" aria-label="O ponto cego">
+          <span className="lv-pc-label">● O ponto cego</span>
+          <p>{e.pontoCego}</p>
+        </aside>
+      )}
+      <div className="lv-body" dangerouslySetInnerHTML={{ __html: sanitizeHtml(e.html) }} />
+      {e.ideia && (
+        <aside className="lv-ideia" aria-label="A ideia que fica">
+          <span className="lv-ideia-label">A ideia que fica</span>
+          <p>{e.ideia}</p>
+          <div className="lt-acts">
+            <button type="button" className="lt-act" onClick={() => wa(e.ideia)}>Mandar no WhatsApp</button>
+            <button type="button" className="lt-act" onClick={() => copy(`${e.ideia} — ${S.nome} · ${permalink}`, "Trecho copiado.")}>Copiar</button>
+            <button type="button" className="lt-act" onClick={() => copy(permalink, "Link copiado.")}>Copiar link</button>
+          </div>
+        </aside>
+      )}
+      {fontes.length > 0 && <details className="lt-src"><summary>Fontes e contexto</summary><ul>{fontes.map((x, n) => <li key={n}>{x}</li>)}</ul></details>}
+      <section className="lt-assina" aria-label="Assinar">
+        <span className="kicker">Newsletter diária</span>
+        <h2>Receba a próxima amanhã de manhã</h2>
+        <SubscribeBox variant="hero" />
+      </section>
+      <nav className="lt-nav" aria-label="Outras edições">
+        {prev && (<Link className="pv" href={`/edicoes/${prev.id}`}><span className="dir">← Edição anterior</span><span className="tt">{prev.title}</span><span className="dt">nº {prev.id} · {shortDate(prev.date)}</span></Link>)}
+        {next && (<Link className="nx" href={`/edicoes/${next.id}`}><span className="dir">Próxima edição →</span><span className="tt">{next.title}</span><span className="dt">nº {next.id} · {shortDate(next.date)}</span></Link>)}
+      </nav>
+      <Link className="mais lt-all" href="/arquivo">Ver todas as edições →</Link>
+    </article>
+  );
+}
+
+function LegacyView({ e, prev = null, next = null }) {
   const { copy } = useSite();
   const permalink = `${appUrl()}/edicoes/${e.id}`;
   const quote = (t) => `“${t}” — ${S.nome} · ${S.dominio}`;
