@@ -21,7 +21,7 @@ create table if not exists profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text unique not null,
   nome text,
-  role text not null default admin check (role in (admin)),
+  role text not null default 'admin' check (role in ('admin')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -41,7 +41,7 @@ create table if not exists subscribers (
   id uuid primary key default gen_random_uuid(),
   email text not null unique,
   nome text,
-  status text not null default pending check (status in (pending,active,unsubscribed,bounced)),
+  status text not null default 'pending' check (status in ('pending','active','unsubscribed','bounced')),
   token uuid not null unique default gen_random_uuid(),
   source text,                       -- de onde veio (site, admin, importação)
   consent_at timestamptz,            -- LGPD: quando aceitou receber
@@ -71,7 +71,7 @@ create table if not exists editions (
   content jsonb not null,
   is_pilot boolean not null default false,
   published boolean not null default false,
-  status text not null default draft check (status in (draft,scheduled,sending,sent,failed)),
+  status text not null default 'draft' check (status in ('draft','scheduled','sending','sent','failed')),
   scheduled_at timestamptz,
   sending_started_at timestamptz,
   sent_at timestamptz,
@@ -93,7 +93,7 @@ create trigger trg_editions_updated_at before update on editions
 create table if not exists edition_sends (
   id uuid primary key default gen_random_uuid(),
   edition_id uuid references editions(id) on delete cascade,
-  status text not null check (status in (sent,failed)),
+  status text not null check (status in ('sent','failed')),
   recipient_count int,
   campaign_id text,
   error_message text,
@@ -108,7 +108,7 @@ create table if not exists edition_feedback (
   id uuid primary key default gen_random_uuid(),
   edition_id uuid references editions(id) on delete cascade,
   subscriber_id uuid references subscribers(id) on delete cascade,
-  rating text not null check (rating in (excelente,boa,pode_melhorar)),
+  rating text not null check (rating in ('excelente','boa','pode_melhorar')),
   created_at timestamptz not null default now(),
   unique (edition_id, subscriber_id)
 );
@@ -118,7 +118,7 @@ create index if not exists idx_edition_feedback_edition_id on edition_feedback(e
 -- keep_alive: o GitHub consulta esta tabela a cada 3 dias para o plano gratuito não pausar
 -- ------------------------------------------------------------
 create table if not exists public.keep_alive (id int primary key, nota text);
-insert into public.keep_alive (id, nota) values (1, ping) on conflict (id) do nothing;
+insert into public.keep_alive (id, nota) values (1, 'ping') on conflict (id) do nothing;
 
 -- ============================================================
 -- ROW LEVEL SECURITY
@@ -134,7 +134,7 @@ alter table public.keep_alive enable row level security;
 
 create or replace function is_admin()
 returns boolean as $$
-  select exists (select 1 from profiles where id = auth.uid() and role = admin);
+  select exists (select 1 from profiles where id = auth.uid() and role = 'admin');
 $$ language sql stable security definer;
 
 drop policy if exists "profiles_select_own_or_admin" on profiles;

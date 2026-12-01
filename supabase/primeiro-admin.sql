@@ -7,8 +7,8 @@
 --
 -- Para dar acesso a outra pessoa no futuro, repita os dois passos com o e-mail e o nome dela.
 -- ============================================================
-insert into profiles (id, email, nome, role, status)
-select id, email, 'Paulo Nascimento', 'admin', 'active'
+insert into profiles (id, email, nome, role)
+select id, email, 'Paulo Nascimento', 'admin'
 from auth.users
-where email = 'COLOQUE_AQUI_O_EMAIL_DO_PAULO'
-on conflict (id) do update set role = 'admin', nome = 'Paulo Nascimento', status = 'active';
+where email = 'paulonascimento@feevale.br'
+on conflict (id) do update set role = 'admin', nome = 'Paulo Nascimento';

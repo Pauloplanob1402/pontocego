@@ -89,3 +89,9 @@
   .admin-table td{display:flex;justify-content:space-between;gap:12px;border:0;padding:5px 12px}
   .admin-table td::before{content:attr(data-label);font:700 .7rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);flex:0 0 38%}
 }
+
+/* Colar edição inteira */
+.adm-paste{background:#fff;border:1px solid var(--rule);border-top:3px solid var(--navy);padding:14px 20px;margin-bottom:18px}
+.adm-paste>summary{font:700 1.1rem var(--serif);cursor:pointer}
+.adm-paste>.sub{font-size:.85rem;color:var(--ink-2);margin:10px 0 12px}
+.adm-paste-box{width:100%;min-height:260px;font:.9rem/1.5 ui-monospace,Menlo,Consolas,monospace;padding:12px;border:1px solid var(--rule);background:var(--paper);margin-bottom:12px;resize:vertical;box-sizing:border-box}

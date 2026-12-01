@@ -7,6 +7,7 @@ import { createAdminClient } from "../../../lib/supabase/adminClient";
 import { adminFetch } from "../../../lib/adminFetch";
 import { EMPTY_CONTENT, normalizeContent, missingFields, estimateReadMin } from "../../../lib/newsletter/edition";
 import { temas } from "../../../lib/site";
+import { parseEdition, applyOps, TEMPLATE, AI_PROMPT } from "../../../lib/newsletter/paste";
 
 export async function getServerSideProps(context) {
   const auth = await requireAdmin(context);
@@ -39,6 +40,8 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
   const [html, setHtml] = useState(null);
   const [testTo, setTestTo] = useState(adminEmail || "");
   const [quando, setQuando] = useState(toLocalInput(edition.scheduled_at));
+  const [colado, setColado] = useState("");
+  const [pasteInfo, setPasteInfo] = useState(null);
   const c = ed.content;
   const locked = ed.status === "sending";
 
@@ -125,6 +128,18 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
 
   const moveBloco = (i, d) => upd((x) => { const j = i + d; if (j < 0 || j >= x.angulo.corpo.length) return; const t = x.angulo.corpo[i]; x.angulo.corpo[i] = x.angulo.corpo[j]; x.angulo.corpo[j] = t; });
 
+
+  function preencher() {
+    if (!colado.trim()) return setPasteInfo({ erro: true, t: "Cole o texto da edição na caixa primeiro." });
+    const r = parseEdition(colado, temas);
+    if (!r.filled) return setPasteInfo({ erro: true, t: "Não encontrei nenhum campo no texto. Use o botão \"Inserir modelo\" para ver o formato." });
+    setEd((e) => ({ ...e, ...r.ed, content: applyOps(e.content, r.ops) }));
+    setPasteInfo({ t: `Preenchi ${r.filled} campo(s). Revise abaixo e ajuste o que quiser.`, ignored: r.ignored });
+  }
+  async function copiar(texto, ok) {
+    try { await navigator.clipboard.writeText(texto); setPasteInfo({ t: ok }); } catch { setPasteInfo({ erro: true, t: "Não consegui copiar. Selecione e copie manualmente." }); }
+  }
+
   const statusTxt = { draft: "Rascunho", scheduled: "Agendada", sending: "Enviando…", sent: "Enviada", failed: "Falhou" }[ed.status] || ed.status;
 
   return (
@@ -133,6 +148,22 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
       {locked && <div className="admin-alert">Esta edição está sendo enviada agora. Espere terminar para editar.</div>}
       <div className="adm-editor">
         <div>
+          <details className="adm-paste" open={!ed.id}>
+            <summary>Colar edição inteira</summary>
+            <p className="sub">Cole aqui o texto completo da edição e clique em <b>Preencher campos</b>. Os campos abaixo são preenchidos de uma vez e você ajusta o que quiser. Só mexe no que estiver no texto colado.</p>
+            <textarea className="adm-paste-box" placeholder={"Ponto cego: ...\n\n# ESPELHO DO DIA\nPergunta: ...\n\n# ÂNGULO MORTO\nTítulo: ...\nTexto:\nParágrafo 1\nParágrafo 2\n..."} value={colado} onChange={(e) => setColado(e.target.value)} disabled={locked} />
+            <div className="adm-actions">
+              <button type="button" className="admin-btn" onClick={preencher} disabled={locked}>Preencher campos</button>
+              <button type="button" className="admin-btn secondary" onClick={() => setColado(TEMPLATE)}>Inserir modelo</button>
+              <button type="button" className="admin-btn secondary" onClick={() => copiar(AI_PROMPT, "Instruções copiadas. Cole numa IA, complete o assunto no final e traga a resposta para cá.")}>Copiar instruções para IA</button>
+            </div>
+            {pasteInfo && (
+              <div className={`admin-alert ${pasteInfo.erro ? "error" : "ok"}`} style={{ marginTop: 12 }}>
+                {pasteInfo.t}
+                {pasteInfo.ignored && pasteInfo.ignored.length > 0 && <div style={{ marginTop: 6, fontSize: ".82rem" }}>Linhas que não consegui encaixar em nenhum campo: {pasteInfo.ignored.map((l) => `"${l.slice(0, 50)}"`).join(" · ")}</div>}
+              </div>
+            )}
+          </details>
           <section className="adm-sec">
             <h2>Espelho do Dia</h2><p className="sub">Um gancho curto e psicológico para abrir a manhã.</p>
             <F label="Pergunta de abertura"><textarea value={c.espelho.texto} onChange={(e) => upd((x) => { x.espelho.texto = e.target.value; })} /></F>
