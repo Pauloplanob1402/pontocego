@@ -42,6 +42,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
   const [quando, setQuando] = useState(toLocalInput(edition.scheduled_at));
   const [colado, setColado] = useState("");
   const [pasteInfo, setPasteInfo] = useState(null);
+  const [showFields, setShowFields] = useState(!!edition.id);
   const c = ed.content;
   const locked = ed.status === "sending";
 
@@ -131,10 +132,17 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
 
   function preencher() {
     if (!colado.trim()) return setPasteInfo({ erro: true, t: "Cole o texto da edição na caixa primeiro." });
+    if (colado.trim() === TEMPLATE.trim()) return setPasteInfo({ erro: true, t: "Isso ainda é o modelo de exemplo. Troque pelo texto da sua edição (ou use o modelo só para ver o formato)." });
     const r = parseEdition(colado, temas);
-    if (!r.filled) return setPasteInfo({ erro: true, t: "Não encontrei nenhum campo no texto. Use o botão \"Inserir modelo\" para ver o formato." });
+    if (!r.filled) return setPasteInfo({ erro: true, t: "Não encontrei nada para preencher nesse texto." });
     setEd((e) => ({ ...e, ...r.ed, content: applyOps(e.content, r.ops) }));
-    setPasteInfo({ t: `Preenchi ${r.filled} campo(s). Revise abaixo e ajuste o que quiser.`, ignored: r.ignored });
+    setShowFields(false);
+    setPasteInfo({
+      t: r.fallback
+        ? "Não achei marcadores (Título:, # ÂNGULO MORTO…), então coloquei o texto inteiro no Ângulo Morto. Use \"Revisar campos\" para ajustar ou complete as outras seções."
+        : `Preenchi ${r.filled} campo(s). Veja o resumo abaixo e use "Revisar campos" se quiser ajustar.`,
+      ignored: r.ignored,
+    });
   }
   async function copiar(texto, ok) {
     try { await navigator.clipboard.writeText(texto); setPasteInfo({ t: ok }); } catch { setPasteInfo({ erro: true, t: "Não consegui copiar. Selecione e copie manualmente." }); }
@@ -164,6 +172,25 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
               </div>
             )}
           </details>
+          <div className="adm-actions" style={{ marginBottom: 16 }}>
+            <button type="button" className="admin-btn secondary" onClick={() => setShowFields((v) => !v)}>{showFields ? "Esconder campos" : "Revisar campos"}</button>
+          </div>
+          {!showFields && (
+          <section className="adm-sec adm-summary">
+            <h2>Resumo da edição</h2>
+            <dl>
+              <dt>Título</dt><dd>{c.angulo.titulo || <em>vazio</em>}</dd>
+              <dt>Ponto cego</dt><dd>{c.pontoCego || <em>vazio</em>}</dd>
+              <dt>Espelho do Dia</dt><dd>{c.espelho.texto || <em>vazio</em>}</dd>
+              <dt>Ângulo Morto</dt><dd>{c.angulo.corpo.filter((b) => b.x.trim()).length} bloco(s) de texto</dd>
+              <dt>No Radar</dt><dd>{c.radar.filter((r) => r.titulo.trim()).length} de 3 notas</dd>
+              <dt>Fora de Série</dt><dd>{c.foraDeSerie.titulo || <em>vazio</em>}</dd>
+              <dt>A Pausa</dt><dd>{c.pausa.indicacao.titulo || <em>vazio</em>}</dd>
+            </dl>
+          </section>
+          )}
+          {showFields && (
+            <>
           <section className="adm-sec">
             <h2>Espelho do Dia</h2><p className="sub">Um gancho curto e psicológico para abrir a manhã.</p>
             <F label="Pergunta de abertura"><textarea value={c.espelho.texto} onChange={(e) => upd((x) => { x.espelho.texto = e.target.value; })} /></F>
@@ -236,6 +263,8 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
             <F label="Por que indicar"><textarea style={{ minHeight: 60 }} value={c.pausa.indicacao.porque} onChange={(e) => upd((x) => { x.pausa.indicacao.porque = e.target.value; })} /></F>
             <F label="Pergunta para o leitor responder"><textarea style={{ minHeight: 60 }} value={c.pausa.pergunta} onChange={(e) => upd((x) => { x.pausa.pergunta = e.target.value; })} /></F>
           </section>
+            </>
+          )}
         </div>
 
         <div className="adm-side">
