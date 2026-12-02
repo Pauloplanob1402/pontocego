@@ -22,7 +22,7 @@ export async function getServerSideProps(context) {
     const { data: last } = await admin.from("editions").select("number").order("number", { ascending: false }).limit(1);
     const next = String((last && last[0] ? parseInt(last[0].number, 10) : 0) + 1).padStart(3, "0");
     const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); // horário de Brasília
-    return { props: { ...base, edition: { id: null, number: next, edition_date: hoje, subject: "", preheader: "", content: EMPTY_LIVRE(), is_pilot: false, published: false, status: "draft", scheduled_at: null } } };
+    return { props: { ...base, edition: { id: null, number: next, edition_date: hoje, subject: "", preheader: "", content: context.query.formato === "livre" ? EMPTY_LIVRE() : EMPTY_CONTENT(), is_pilot: false, published: false, status: "draft", scheduled_at: null } } };
   }
   const { data } = await admin.from("editions").select("*").eq("id", context.params.id).maybeSingle();
   if (!data) return { notFound: true };
@@ -43,6 +43,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
   const [testTo, setTestTo] = useState(adminEmail || "");
   const [quando, setQuando] = useState(toLocalInput(edition.scheduled_at));
   const [colado, setColado] = useState("");
+  const [limpar, setLimpar] = useState(true);
   const [pasteInfo, setPasteInfo] = useState(null);
   const [showFields, setShowFields] = useState(!!edition.id);
   const c = ed.content;
@@ -149,7 +150,8 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
     if (colado.trim() === TEMPLATE.trim()) return setPasteInfo({ erro: true, t: "Isso ainda é o modelo de exemplo. Troque pelo texto da sua edição (ou use o modelo só para ver o formato)." });
     const r = parseEdition(colado, temas);
     if (!r.filled) return setPasteInfo({ erro: true, t: "Não encontrei nada para preencher nesse texto." });
-    setEd((e) => ({ ...e, ...r.ed, content: applyOps(e.content, r.ops) }));
+    if (limpar && ed.id && !window.confirm("Isto vai SUBSTITUIR todo o conteúdo atual desta edição pelo texto colado. Continuar?")) return;
+    setEd((e) => ({ ...e, subject: limpar ? "" : e.subject, ...r.ed, content: applyOps(limpar ? EMPTY_CONTENT() : e.content, r.ops) }));
     setShowFields(false);
     setPasteInfo({
       t: r.fallback
@@ -213,7 +215,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
     if (r.subject) setF("subject", r.subject);
     if (r.bodyMd && editorRef.current) editorRef.current.innerHTML = sanitizeHtml(markdownToHtml(r.bodyMd));
     bump();
-    setPasteInfo({ t: "Pronto: campos e texto preenchidos. Ajuste o que quiser abaixo e clique em Salvar." });
+    setPasteInfo({ t: "Pronto: campos e texto preenchidos. Ajuste o que quiser abaixo e clique em Salvar." + (r.nota ? ` Critério da escolha do assunto: ${r.nota}` : "") });
   }
 
   const statusTxt = { draft: "Rascunho", scheduled: "Agendada", sending: "Enviando…", sent: "Enviada", failed: "Falhou" }[ed.status] || ed.status;
@@ -261,16 +263,17 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
             </div>
             <div ref={editorRef} className="lv-editor" contentEditable suppressContentEditableWarning data-placeholder="Clique aqui e escreva, ou cole o texto. Para formatar, selecione e use os botões acima." onInput={bump} onPaste={onPasteLivre} />
             <F label="A ideia que fica" hint="Aparece em destaque no fim, com botão de WhatsApp. É a frase que a pessoa vai querer mandar."><textarea style={{ minHeight: 70 }} value={c.ideia} onChange={(e) => upd((x) => { x.ideia = e.target.value; })} /></F>
-            <F label="Fontes (uma por linha)"><textarea value={(c.fontes || []).join("\n")} onChange={(e) => upd((x) => { x.fontes = e.target.value.split("\n"); })} /></F>
+            <F label="Fontes (uma por linha)" hint="Cole o link na mesma linha. Ex.: Título, Veículo (2015) https://... O link chega clicável no e-mail e no site."><textarea value={(c.fontes || []).join("\n")} onChange={(e) => upd((x) => { x.fontes = e.target.value.split("\n"); })} /></F>
           </section>
         </div>
         ) : (
         <div>
           <details className="adm-paste" open={!ed.id}>
             <summary>Colar edição inteira</summary>
-            <p className="sub">Cole aqui o texto completo da edição e clique em <b>Preencher campos</b>. Os campos abaixo são preenchidos de uma vez e você ajusta o que quiser. Só mexe no que estiver no texto colado.</p>
+            <p className="sub">Cole aqui o texto completo da edição e clique em <b>Preencher campos</b>. Os campos abaixo são preenchidos de uma vez e você ajusta o que quiser. Com \"Substituir tudo\" marcado, o que não vier no texto é limpo; desmarcado, só muda o que estiver no texto colado.</p>
             <textarea className="adm-paste-box" placeholder={"Ponto cego: ...\n\n# ESPELHO DO DIA\nPergunta: ...\n\n# ÂNGULO MORTO\nTítulo: ...\nTexto:\nParágrafo 1\nParágrafo 2\n..."} value={colado} onChange={(e) => setColado(e.target.value)} disabled={locked} />
             <div className="adm-actions">
+              <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: ".88rem", margin: "0 0 12px" }}><input type="checkbox" checked={limpar} onChange={(e) => setLimpar(e.target.checked)} /> Substituir tudo: limpar os campos que não vieram no texto colado</label>
               <button type="button" className="admin-btn" onClick={preencher} disabled={locked}>Preencher campos</button>
               <button type="button" className="admin-btn secondary" onClick={() => setColado(TEMPLATE)}>Inserir modelo</button>
               <button type="button" className="admin-btn secondary" onClick={() => copiar(AI_PROMPT, "Instruções copiadas. Cole numa IA, complete o assunto no final e traga a resposta para cá.")}>Copiar instruções para IA</button>
@@ -332,7 +335,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
             </div>
             <F label="A ideia-chave" hint="A frase que a pessoa vai querer copiar e mandar no WhatsApp."><textarea style={{ minHeight: 60 }} value={c.angulo.ideiaChave} onChange={(e) => upd((x) => { x.angulo.ideiaChave = e.target.value; })} /></F>
             <F label="Para levar hoje"><textarea style={{ minHeight: 60 }} value={c.angulo.paraLevar} onChange={(e) => upd((x) => { x.angulo.paraLevar = e.target.value; })} /></F>
-            <F label="Fontes (uma por linha)"><textarea value={c.angulo.fontes.join("\n")} onChange={(e) => upd((x) => { x.angulo.fontes = e.target.value.split("\n"); })} /></F>
+            <F label="Fontes (uma por linha)" hint="Cole o link na mesma linha. Ex.: Título, Veículo (2015) https://... O link chega clicável no e-mail e no site."><textarea value={c.angulo.fontes.join("\n")} onChange={(e) => upd((x) => { x.angulo.fontes = e.target.value.split("\n"); })} /></F>
           </section>
 
           <section className="adm-sec">

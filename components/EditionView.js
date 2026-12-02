@@ -2,7 +2,7 @@ import Link from "next/link";
 import { site as S, temas } from "../lib/site";
 import { useSite } from "./SiteLayout";
 import SubscribeBox from "./SubscribeBox";
-import { sanitizeHtml } from "../lib/newsletter/html";
+import { sanitizeHtml, sourceToHtml } from "../lib/newsletter/html";
 
 const dt = (iso, o) => new Date(String(iso).slice(0, 10) + "T12:00:00").toLocaleDateString("pt-BR", o);
 export const longDate = (iso) => dt(iso, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -51,7 +51,7 @@ function LivreView({ e, prev, next }) {
           </div>
         </aside>
       )}
-      {fontes.length > 0 && <details className="lt-src"><summary>Fontes e contexto</summary><ul>{fontes.map((x, n) => <li key={n}>{x}</li>)}</ul></details>}
+      {fontes.length > 0 && <details className="lt-src"><summary>Fontes e contexto</summary><ul>{fontes.map((x, n) => <li key={n} dangerouslySetInnerHTML={{ __html: sourceToHtml(x) }} />)}</ul></details>}
       <section className="lt-assina" aria-label="Assinar">
         <span className="kicker">Newsletter diária</span>
         <h2>Receba a próxima amanhã de manhã</h2>
@@ -118,7 +118,7 @@ function LegacyView({ e, prev = null, next = null }) {
 
         <div className="lt-take"><span className="kicker">Para levar hoje</span><p>{a.paraLevar}</p></div>
         {fontes.length > 0 && (
-          <details className="lt-src"><summary>Fontes e contexto</summary><ul>{fontes.map((x, n) => <li key={n}>{x}</li>)}</ul></details>
+          <details className="lt-src"><summary>Fontes e contexto</summary><ul>{fontes.map((x, n) => <li key={n} dangerouslySetInnerHTML={{ __html: sourceToHtml(x) }} />)}</ul></details>
         )}
       </section>
 
@@ -141,7 +141,7 @@ function LegacyView({ e, prev = null, next = null }) {
         <h2>{f.titulo}</h2>
         <p>{f.texto}</p>
         {f.conversa && <p className="talk">{f.conversa}</p>}
-        {f.fonte && <p className="fonte">Fonte: {f.fonte}</p>}
+        {f.fonte && <p className="fonte">Fonte: <span dangerouslySetInnerHTML={{ __html: sourceToHtml(f.fonte) }} /></p>}
       </section>
 
       <section className="lt-sec lt-pausa" aria-label="A Pausa">
