@@ -33,8 +33,8 @@ create trigger trg_profiles_updated_at before update on profiles
 -- subscribers: leitores da newsletter
 --   pending      = cadastrou, ainda não confirmou o e-mail (DOUBLE_OPTIN=true)
 --   active       = recebe a edição
---   unsubscribed = saiu (link do e-mail, Brevo ou admin)
---   bounced      = e-mail inválido / marcou spam (vindo do webhook do Brevo)
+--   unsubscribed = saiu (link do e-mail, Sender ou admin)
+--   bounced      = e-mail inválido / marcou spam (lido da Sender antes do envio)
 -- token: identifica o leitor nos links do e-mail (confirmar, descadastrar, enquete)
 -- ------------------------------------------------------------
 create table if not exists subscribers (
@@ -75,7 +75,7 @@ create table if not exists editions (
   scheduled_at timestamptz,
   sending_started_at timestamptz,
   sent_at timestamptz,
-  campaign_id text,                   -- id da campanha no Brevo (grava na hora do envio)
+  campaign_id text,                   -- id da campanha na Sender (grava na hora do envio)
   created_by uuid references profiles(id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()

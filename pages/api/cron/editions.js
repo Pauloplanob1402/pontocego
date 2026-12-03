@@ -38,7 +38,8 @@ export default async function handler(req, res) {
 /**
  * Edição presa em "sending" há mais de 15 min (a função morreu no meio):
  *  - sem campaign_id gravado -> nada saiu: volta para "scheduled";
- *  - com campaign_id         -> já saiu: marca "sent" (NUNCA reenvia, senão sai em dobro).
+ *  - com campaign_id         -> já saiu: marca "sent" (NUNCA reenvia, senão sai em dobro);
+ *  - campaign_id "partial:"  -> (modo both) só um provedor enviou: marca "failed" para o admin reenviar; o reenvio pula a parte que já saiu.
  */
 async function recoverStuck(admin) {
   const cutoff = new Date(Date.now() - STUCK_AFTER_MINUTES * 60 * 1000).toISOString();
@@ -48,7 +49,8 @@ async function recoverStuck(admin) {
   if (error) throw new Error(error.message);
   const out = [];
   for (const ed of stuck || []) {
-    const patch = ed.campaign_id ? { status: "sent", sent_at: new Date().toISOString(), published: true } : { status: "scheduled", sending_started_at: null };
+    const partial = String(ed.campaign_id || "").startsWith("partial:");
+    const patch = partial ? { status: "failed" } : ed.campaign_id ? { status: "sent", sent_at: new Date().toISOString(), published: true } : { status: "scheduled", sending_started_at: null };
     const { data: changed } = await admin.from("editions").update(patch).eq("id", ed.id).eq("status", "sending").select("id");
     if (changed && changed.length) out.push({ number: ed.number, movedTo: patch.status });
   }

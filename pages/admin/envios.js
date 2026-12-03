@@ -18,9 +18,9 @@ const fmt = (iso) => (iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "
 export default function Envios({ adminUser, envios, votos }) {
   return (
     <AdminLayout title="Envios" adminUser={adminUser}>
-      <p style={{ fontSize: ".9rem", marginTop: 0 }}>Aberturas e cliques ficam no painel do Brevo (Campanhas). Aqui você vê cada disparo e a enquete de 1 clique do fim do e-mail.</p>
+      <p style={{ fontSize: ".9rem", marginTop: 0 }}>Aberturas e cliques ficam no painel do provedor (Sender: Campaigns / Brevo: Campanhas). Aqui você vê cada disparo e a enquete de 1 clique do fim do e-mail.</p>
       <div className="admin-table-wrap"><table className="admin-table">
-        <thead><tr><th>Edição</th><th>Resultado</th><th>Destinatários</th><th>Campanha (Brevo)</th><th>Enquete</th><th>Quando</th></tr></thead>
+        <thead><tr><th>Edição</th><th>Resultado</th><th>Destinatários</th><th>Campanha</th><th>Enquete</th><th>Quando</th></tr></thead>
         <tbody>
           {envios.map((e) => { const v = votos[e.edition_id]; return (
             <tr key={e.id}>

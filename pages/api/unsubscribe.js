@@ -1,8 +1,8 @@
-// Descadastro pelo link do site (usado fora das campanhas; nas campanhas vale o link nativo do Brevo).
+// Descadastro pelo link do site (usado fora das campanhas; nas campanhas vale o link nativo do provedor).
 // GET mostra um botão de confirmação (assim leitores automáticos de e-mail não descadastram sem querer);
 // POST executa.
 import { createAdminClient } from "../../lib/supabase/adminClient";
-import { pullFromBrevo } from "../../lib/subscribers";
+import { pullFromProvider } from "../../lib/subscribers";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const page = (inner) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Ponto Cego</title></head>
@@ -19,6 +19,6 @@ export default async function handler(req, res) {
 
   const admin = createAdminClient();
   const { data } = await admin.from("subscribers").update({ status: "unsubscribed", unsubscribed_at: new Date().toISOString() }).eq("token", t).select("email").maybeSingle();
-  if (data?.email) await pullFromBrevo(data.email);
+  if (data?.email) await pullFromProvider(data.email);
   return res.status(200).send(page(`<h1 style="font:700 24px Georgia,serif">Inscrição cancelada</h1><p>Você não vai mais receber o Ponto Cego. Se foi sem querer, é só se inscrever de novo.</p><p><a href="/assinar" style="color:#B84A27">Voltar a assinar</a></p>`));
 }

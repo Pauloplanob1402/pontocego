@@ -1,6 +1,6 @@
-// Link "Confirmar minha inscrição" do e-mail de confirmação: ativa o leitor e o coloca na lista do Brevo.
+// Link "Confirmar minha inscrição" do e-mail de confirmação: ativa o leitor e o coloca na lista do provedor.
 import { createAdminClient } from "../../lib/supabase/adminClient";
-import { pushToBrevo } from "../../lib/subscribers";
+import { pushToProvider } from "../../lib/subscribers";
 import { sendWelcomeEmail } from "../../lib/email/transactional";
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -20,7 +20,7 @@ export default async function handler(req, res) {
     .update({ status: "active", confirmed_at: nowIso, unsubscribed_at: null }).eq("id", sub.id).select("*").single();
   if (error) { console.error("Erro ao confirmar:", error.message); return res.redirect(302, "/confirmado?erro=1"); }
 
-  await pushToBrevo(active);
+  await pushToProvider(active);
   try { await sendWelcomeEmail({ email: active.email, nome: active.nome }); } catch (err) { console.error("Boas-vindas falhou:", err.message); }
   return res.redirect(302, "/confirmado");
 }

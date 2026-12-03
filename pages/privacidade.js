@@ -14,7 +14,7 @@ export default function Privacidade() {
           <h2>Mensagens que você nos envia</h2>
           <p>Ao responder uma edição, você concorda que sua mensagem pode ser lida e, se for o caso, citada em edições futuras, identificada apenas pelo primeiro nome. Escreva “não publicar” se preferir que fique só entre nós.</p>
           <h2>Com quem os dados são tratados</h2>
-          <p>Usamos prestadores para operar o site: hospedagem (Vercel), banco de dados (Supabase) e envio de e-mails (Brevo). Eles tratam os dados em nosso nome e só para essa finalidade.</p>
+          <p>Usamos prestadores para operar o site: hospedagem (Vercel), banco de dados (Supabase) e envio de e-mails (Sender ou Brevo). Eles tratam os dados em nosso nome e só para essa finalidade.</p>
           <h2>Base legal</h2>
           <p>O seu consentimento, dado ao se inscrever e confirmado pelo link enviado ao seu e-mail.</p>
           <h2>Por quanto tempo guardamos</h2>

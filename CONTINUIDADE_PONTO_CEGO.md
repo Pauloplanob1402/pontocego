@@ -1,7 +1,7 @@
 # CONTINUIDADE — Ponto Cego
 
 > Projeto: newsletter diária editorial (estilo *The New York Times*) com edições selecionadas abertas no site.
-> Stack: Next.js 14 (pages router) + Supabase + Brevo, deploy na Vercel. Site público em PT-BR, gratuito.
+> Stack: Next.js 14 (pages router) + Supabase + Sender, deploy na Vercel. Site público em PT-BR, gratuito.
 > Última atualização: Etapa 4 concluída (01/12/2026) — **todas as etapas do redesign estão feitas**. `next build` passou (ver "Verificado" da Etapa 4 e a ressalva sobre Google Fonts).
 
 ---

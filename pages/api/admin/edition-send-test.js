@@ -2,7 +2,7 @@
 import { createAdminClient } from "../../../lib/supabase/adminClient";
 import { requireAdminApi } from "../../../lib/supabase/requireAdminApi";
 import { buildEditionEmailHtml } from "../../../lib/newsletter/emailTemplate";
-import { sendTransactionalEmail } from "../../../lib/email/brevo";
+import { sendTransactionalEmail } from "../../../lib/email/provider";
 import { EMAIL_RE, cleanEmail } from "../../../lib/subscribers";
 
 export default async function handler(req, res) {
@@ -23,6 +23,6 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, toEmail });
   } catch (err) {
     console.error("Erro no envio de teste:", err.message);
-    return res.status(502).json({ error: "O Brevo recusou o envio: " + err.message });
+    return res.status(502).json({ error: "O provedor de e-mail recusou o envio: " + err.message });
   }
 }

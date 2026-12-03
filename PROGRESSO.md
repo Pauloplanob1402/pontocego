@@ -20,3 +20,25 @@ Decisão: Ponto Cego é GRATUITO (newsletter diária). Pagamentos/Pix/cupom/pres
 - "Colar a edição inteira (texto da IA)" preenche tudo de uma vez. O prompt para IA está em PROMPT-PONTO-CEGO.md (botão "Copiar prompt para IA").
 - Novo layout do e-mail e da página pública (lib/newsletter/emailTemplate.js, components/EditionView.js, styles/globals.css).
 - Edições antigas (5 seções) continuam abrindo e enviando como antes.
+
+## Etapa 6 — Troca do Brevo pela Sender (02/12/2026)
+- Decisão do Paulo: usar a Sender (já usada no Sem Mimimi). Motivo: Brevo grátis limita 300 e-mails/dia; Sender grátis dá 2.500 assinantes e 15.000 e-mails/mês.
+- `lib/email/brevo.js` -> `lib/email/sender.js` (contatos, grupo, campanha, e-mail avulso). Removidos: `lib/sender/client.js` (cópia do Sem Mimimi), `pages/api/brevo/webhook.js`.
+- Webhook da Sender é só de plano pago: cancelamentos/bounces são lidos do grupo antes de cada envio (`syncSubscribers` -> `applyBlocked` em `dispatch.js`) e por `/api/cron/sync-sender` (10:00 UTC, vercel.json).
+- Variáveis de ambiente novas: SENDER_API_KEY, SENDER_GROUP_ID, SENDER_FROM_EMAIL, SENDER_FROM_NAME, SENDER_SYNC_REMOVE (opcionais: SENDER_TOKEN_TAG, SENDER_UNSUB_TAG). Removidas as BREVO_*. APP_URL/NEXT_PUBLIC_APP_URL iguais.
+- Merge tags centralizadas em `lib/email/mergeTags.js`.
+- A CONFERIR no primeiro envio real: tags `{{ token }}` e `{$unsubscribe_link}`; paginação do `GET /groups/{id}/subscribers`; criação do campo `token`.
+- Próximo: Paulo cria conta/grupo/chave na Sender, preenche variáveis na Vercel, Redeploy, "Enviar teste" e depois um envio real para o próprio e-mail.
+
+## Etapa 6b — Dois provedores ao mesmo tempo (02/12/2026)
+- `lib/email/provider.js` agora escolhe por `EMAIL_PROVIDER` (`sender` padrão | `brevo`). Todo o código importa só dele. `brevo.js` e `/api/brevo/webhook` voltaram.
+- Para trocar: mudar `EMAIL_PROVIDER` na Vercel e fazer Redeploy. Chaves dos dois podem ficar cadastradas.
+- Merge tags por provedor em `lib/email/mergeTags.js` (lidas na hora do uso).
+- `findBlocked` (cron sync-sender e envio) lê cancelamentos da Sender mesmo com Brevo ativo, se a chave da Sender existir.
+
+## Etapa 6c — Modo "both" (somar limites grátis) (02/12/2026)
+- `EMAIL_PROVIDER=both`: `planParts` em `dispatch.js` divide a lista por ordem de cadastro: Sender até SENDER_DAILY_LIMIT (450), excedente no Brevo até BREVO_DAILY_LIMIT (280); acima de 730 bloqueia antes de enviar.
+- Cada provedor recebe o HTML com as próprias merge tags (`buildEditionEmailHtml(ed, { provider })`).
+- Envio parcial: `campaign_id = "partial:sender=ID,..."`; cron marca "failed" (não "sent"); reenvio pula a parte já enviada.
+- Cancelamentos: Sender lida do grupo (`findBlocked`, agora também antes de envios no modo brevo/both); Brevo via webhook.
+- Não testado com contas reais.

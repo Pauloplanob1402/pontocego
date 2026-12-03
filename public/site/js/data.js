@@ -10,10 +10,10 @@ window.PONTO_CEGO = {
     dominio: "ptcego.com.br",
     url: "https://ptcego.com.br",
     emailContato: "oi@ptcego.com.br",             // contato geral e respostas dos leitores
-    emailEdicao: "edicao@ptcego.com.br",          // remetente da newsletter diária (configurado no Brevo)
+    emailEdicao: "edicao@ptcego.com.br",          // remetente da newsletter diária (configurado na Sender)
     emailResposta: "oi@ptcego.com.br",            // para onde vai o botão "Responder esta edição"
-    subscribeEndpoint: "/api/subscribe",           // função na Vercel que cadastra o leitor no Brevo (ver README)
-    duploOptin: false,                             // true se ativar confirmação por e-mail no Brevo (ver README)
+    subscribeEndpoint: "/api/subscribe",           // função na Vercel que cadastra o leitor na Sender (ver README)
+    duploOptin: false,                             // true se ativar confirmação por e-mail (ver README)
     promessa: [
       "Uma edição por dia, na sua caixa de entrada, de manhã.",
       "Cinco seções, 5 a 6 minutos de leitura.",

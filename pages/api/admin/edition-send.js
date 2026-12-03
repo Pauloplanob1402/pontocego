@@ -1,4 +1,4 @@
-// Dispara a edição AGORA para todos os assinantes ativos (campanha no Brevo).
+// Dispara a edição AGORA para todos os assinantes ativos (campanha no provedor de e-mail).
 import { createAdminClient } from "../../../lib/supabase/adminClient";
 import { requireAdminApi } from "../../../lib/supabase/requireAdminApi";
 import { dispatchEditionNow } from "../../../lib/newsletter/dispatch";

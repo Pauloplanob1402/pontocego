@@ -4,7 +4,7 @@ import { requireAdminApi } from '../../../lib/supabase/requireAdminApi';
 import { renderNewsletter } from '../../../lib/newsletter/render';
 import { estimateReadingMinutes } from '../../../lib/newsletter/readingTime';
 import { buildNewsletterEmailHtml, buildNewsletterEmailText } from '../../../lib/newsletter/emailTemplate';
-import { emailProvider } from '../../../lib/email/provider';
+import { emailProvider, providerName } from '../../../lib/email/provider';
 import { createAdminClient } from '../../../lib/supabase/adminClient';
 
 export default async function handler(req, res) {
@@ -53,7 +53,7 @@ export default async function handler(req, res) {
   const text = buildNewsletterEmailText({ title, bodyHtml: personalized, unsubscribeUrl });
 
   try {
-    const providerName = 'brevo'.trim().toLowerCase();
+    const providerName = providerName();
     const result = await emailProvider.sendTest({ toEmail, subject, htmlContent: html, textContent: text });
     console.log('[send-test]', providerName, toEmail, JSON.stringify(result));
     return res.status(200).json({ ok: true, provider: providerName });
