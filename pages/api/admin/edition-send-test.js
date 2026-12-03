@@ -4,6 +4,7 @@ import { requireAdminApi } from "../../../lib/supabase/requireAdminApi";
 import { buildEditionEmailHtml } from "../../../lib/newsletter/emailTemplate";
 import { sendTransactionalEmail } from "../../../lib/email/provider";
 import { EMAIL_RE, cleanEmail } from "../../../lib/subscribers";
+import { explainEmailError } from "../../../lib/email/diagnose";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Método não permitido." });
@@ -23,6 +24,6 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, toEmail });
   } catch (err) {
     console.error("Erro no envio de teste:", err.message);
-    return res.status(502).json({ error: "O provedor de e-mail recusou o envio: " + err.message });
+    return res.status(502).json({ error: (explainEmailError(err.message) || "O provedor de e-mail recusou o envio.") + " [" + err.message.slice(0, 300) + "]" });
   }
 }

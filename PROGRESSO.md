@@ -49,3 +49,11 @@ Decisão: Ponto Cego é GRATUITO (newsletter diária). Pagamentos/Pix/cupom/pres
 - Adaptado ao provedor escolhido: `referral/*` usam `lib/email/provider`; `emailTemplate.js`, `subscribers.js`, `confirm.js` mantêm as trocas Brevo/Sender (pushToProvider, tokenTag/unsubTag por provedor).
 - Verificado: build OK (rotas /indicar, /api/referral/create, /admin/indicacoes); render do e-mail: tags corretas em sender e brevo, link /indicar com token, e-mail de cortesia sem tags cruas.
 - Fazer: rodar migration_003 no Supabase; testar na prática (indicar o próprio e-mail secundário).
+
+## Etapa 8 — Diagnóstico do e-mail (03/12/2026)
+- Paulo configurou Sender, ImprovMX (aliases *, comercial, contato, edicao, oi -> newspontocego@gmail.com), Vercel e Supabase; e-mails não saíam.
+- Código da Sender conferido com a documentação oficial (POST /message/send, POST /campaigns, /campaigns/{id}/send): formato correto. Causa provável: remetente/domínio não verificado na Sender, SPF duplicado (ImprovMX + Sender) ou variável faltando na Vercel.
+- NOVO: `/admin/diagnostico` (menu "Diagnóstico e-mail") + `/api/admin/email-check` + `lib/email/diagnose.js`: confere variáveis, chave/grupo da Sender, MX/SPF/DMARC e faz envio de teste real, com instrução do que corrigir.
+- "Enviar teste" na edição agora explica o erro em português (explainEmailError).
+- O erro 400 em /api/admin/edition-action visto no console é o botão Publicar numa edição incompleta (esperado), não é e-mail.
+- Próximo: Paulo abre /admin/diagnostico, corrige o que marcar "Corrigir", roda o teste, depois envio real.

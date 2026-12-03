@@ -11,6 +11,7 @@ const MENU = [
   { href: "/admin/envios", label: "Envios" },
   { href: "/admin/indicacoes", label: "Indicações" },
   { href: "/admin/administradores", label: "Administradores" },
+  { href: "/admin/diagnostico", label: "Diagnóstico e-mail" },
 ];
 
 export default function AdminLayout({ title, adminUser, children, actions }) {
