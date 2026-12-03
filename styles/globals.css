@@ -303,3 +303,15 @@ footer .logo{font-size:1.45rem}
 .lv-ideia-label{display:block;font:700 .7rem var(--sans);letter-spacing:.2em;text-transform:uppercase;opacity:.9}
 .lv-ideia p{font-family:var(--serif);font-weight:900;font-size:clamp(1.4rem,5.5vw,1.8rem);line-height:1.3;margin:12px 0 20px}
 .lv-ideia .lt-act{background:#fff;color:var(--ink);border-color:#fff}
+
+/* INDICAÇÃO — página /indicar (edição de cortesia enviada por um leitor) */
+.ind{max-width:var(--read);margin:0 auto;padding-bottom:clamp(32px,8vw,72px)}
+.ind-field{margin-bottom:16px;text-align:left}
+.ind-field label{display:block;font:600 .85rem var(--sans);margin-bottom:6px;color:var(--ink)}
+.ind-field input{width:100%;padding:.75em 1em;border:1px solid var(--ink-2);background:#fff;border-radius:2px;font:inherit;font-size:1rem;min-height:2.9rem}
+.ind-hint{color:var(--ink-2);font-size:.85rem;margin-top:12px;text-align:left}
+.ind-err{color:var(--terra-dk);font-weight:600;font-size:.9rem;margin:0 0 14px;text-align:left}
+.ind .btn{width:100%;border:0}
+.ind-ok{background:var(--paper-2);border-radius:4px;padding:22px;text-align:left}
+.ind-ok h2{font-size:1.3rem;margin-bottom:8px}
+.ind-ok p{color:var(--ink-2);margin-bottom:16px}

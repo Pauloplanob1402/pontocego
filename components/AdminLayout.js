@@ -9,6 +9,7 @@ const MENU = [
   { href: "/admin/assinantes", label: "Leitores" },
   { href: "/admin/edicoes", label: "Edições" },
   { href: "/admin/envios", label: "Envios" },
+  { href: "/admin/indicacoes", label: "Indicações" },
   { href: "/admin/administradores", label: "Administradores" },
 ];
 

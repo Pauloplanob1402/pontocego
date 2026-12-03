@@ -42,3 +42,10 @@ Decisão: Ponto Cego é GRATUITO (newsletter diária). Pagamentos/Pix/cupom/pres
 - Envio parcial: `campaign_id = "partial:sender=ID,..."`; cron marca "failed" (não "sent"); reenvio pula a parte já enviada.
 - Cancelamentos: Sender lida do grupo (`findBlocked`, agora também antes de envios no modo brevo/both); Brevo via webhook.
 - Não testado com contas reais.
+- Etapa 6d: SENDER_GROUP_ID opcional; sender.js acha o grupo pelo nome "Ponto Cego" (GET /groups). Formato da resposta a confirmar no 1º uso.
+
+## Etapa 7 — Sistema de indicação (02/12/2026)
+- Integrado o pacote ponto-cego-indicacao.zip: `lib/referral/{send,convert}.js`, `pages/indicar.js`, `pages/api/referral/create.js`, `pages/admin/indicacoes.js`, `supabase/migration_003_referrals.sql`, bloco no e-mail e estilos.
+- Adaptado ao provedor escolhido: `referral/*` usam `lib/email/provider`; `emailTemplate.js`, `subscribers.js`, `confirm.js` mantêm as trocas Brevo/Sender (pushToProvider, tokenTag/unsubTag por provedor).
+- Verificado: build OK (rotas /indicar, /api/referral/create, /admin/indicacoes); render do e-mail: tags corretas em sender e brevo, link /indicar com token, e-mail de cortesia sem tags cruas.
+- Fazer: rodar migration_003 no Supabase; testar na prática (indicar o próprio e-mail secundário).

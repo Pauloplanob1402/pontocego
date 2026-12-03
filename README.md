@@ -35,6 +35,9 @@ on conflict (id) do update set role = 'admin', nome = excluded.nome;
 ```
 Depois, outros administradores podem ser adicionados pelo próprio painel (Administradores > Adicionar).
 
+### 2b. Indicação de leitores ("Lembrou de alguém?")
+Rode `supabase/migration_003_referrals.sql` no SQL Editor do Supabase (uma vez; só cria uma tabela nova). Todo e-mail de edição enviado depois do deploy ganha o botão "Mandar uma cortesia" (`/indicar?t=TOKEN`). O amigo recebe a última edição enviada, por e-mail avulso (pelo provedor ativo), e quem indicou ganha um agradecimento quando o amigo confirma. Painel em Admin > Indicações. Limites: 5 indicações por leitor e 10 por IP em 24 h.
+
 ### 3. E-mails do domínio (ImprovMX), antes da Sender
 `oi@` e `edicao@ptcego.com.br` precisam chegar na sua caixa (a Sender manda um e-mail de confirmação para o remetente). Crie os aliases e os 2 registros MX no DNS.
 
@@ -45,7 +48,7 @@ Cuidado ao trocar: quem cancelou pelo rodapé de um provedor só é descoberto e
 
 #### 4a. Sender
 1. Crie a conta em sender.net (plano grátis: 2.500 assinantes e 15.000 e-mails por mês; a Sender põe a marca dela no rodapé).
-2. Subscribers > Groups: crie o grupo "Ponto Cego" e anote o ID (código curto, ex.: `eZVD4w`) em `SENDER_GROUP_ID`.
+2. Subscribers > Groups: crie o grupo "Ponto Cego" e não precisa anotar o ID: o sistema encontra o grupo pelo nome (`SENDER_GROUP_ID` é opcional).
 3. Settings > API access tokens: gere uma chave e copie na hora (`SENDER_API_KEY`).
 4. Settings > Domains / Sender: cadastre o remetente (para o teste, um Gmail que você abra; depois `edicao@ptcego.com.br`) e autentique `ptcego.com.br` (DKIM e DMARC; deixe um único SPF no domínio). Coloque o e-mail confirmado em `SENDER_FROM_EMAIL`.
 5. O campo personalizado `token` é criado sozinho no primeiro cadastro. Ele identifica o leitor nos links da enquete.
