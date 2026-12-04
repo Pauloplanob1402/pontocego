@@ -57,3 +57,6 @@ Decisão: Ponto Cego é GRATUITO (newsletter diária). Pagamentos/Pix/cupom/pres
 - "Enviar teste" na edição agora explica o erro em português (explainEmailError).
 - O erro 400 em /api/admin/edition-action visto no console é o botão Publicar numa edição incompleta (esperado), não é e-mail.
 - Próximo: Paulo abre /admin/diagnostico, corrige o que marcar "Corrigir", roda o teste, depois envio real.
+- 04/12/2026: teste real OK pela Sender (e-mail chegou). Bug corrigido: `listGroup` (sender.js) tratava grupo vazio (400 "no active subscribers") como erro, o que derrubaria o 1º envio real e o diagnóstico. Agora grupo vazio = lista vazia.
+- Brevo: domínio ptcego.com.br autenticado; webhook de saída (E-mail de marketing: inscrição cancelada, hard bounce, reclamação) criado apontando para /api/brevo/webhook?secret=...
+- Vercel: EMAIL_PROVIDER=both desejado; CRON_SECRET e BREVO_WEBHOOK_SECRET regenerados (sem espaços).
