@@ -78,3 +78,12 @@ Decisão: Ponto Cego é GRATUITO (newsletter diária). Pagamentos/Pix/cupom/pres
 - A tela mostrava "O convite está a caminho", frase que só saía do campo-isca (ou de versão antiga publicada). O campo se chamava `website`, nome que preenchimento automático pode completar.
 - Campo renomeado para `pc_isca` (readOnly + ignorar gerenciadores de senha) em /indicar e no cadastro; isca preenchida agora devolve erro, nunca sucesso.
 - `supabase/diagnostico_indicacao.sql`: relatório somente leitura das indicações.
+
+## Entregabilidade Gmail — Etapa 1 + convite mínimo (04/12/2026)
+- Causa do spam no screenshot: o convite de /indicar ia como e-mail frio com a EDIÇÃO INTEIRA em HTML pesado, dezenas de links (wa.me, feedback, utm), assunto "Nome, X lembrou de você: <título>", sem List-Unsubscribe e sem texto puro bom.
+- `lib/email/text.js` (HTML -> text/plain), `lib/email/deliverability.js` (Reply-To real, List-Unsubscribe + One-Click).
+- `sender.js`/`brevo.js`: e-mail avulso sempre multipart (html + text), Reply-To = oi@ptcego.com.br (env EMAIL_REPLY_TO), aceita `headers` e `fromName`; Sender: se recusar headers extras, reenvia sem eles e loga. Campanhas: reply_to unificado.
+- `lib/referral/inviteEmail.js`: convite curto (1 botão, sem UTM, sem imagem, ~2,7 KB), "Fulano via Ponto Cego", convite a responder. `send.js` usa ele.
+- `/descadastrar` (rewrite em next.config.js): `?t=`/`?token=` -> /api/unsubscribe; `?r=` -> /api/referral/optout. GET confirma, POST executa e atende o One-Click do Gmail.
+- A CONFERIR: "Mostrar original" no Gmail do convite: List-Unsubscribe, List-Unsubscribe-Post, Reply-To, SPF/DKIM/DMARC = PASS. A Sender documenta `headers` só como X-/charset; se ignorar List-Unsubscribe, enviar o convite pelo Brevo.
+- Campanhas da edição: cabeçalhos de descadastro e texto puro são do provedor (API de campanha não expõe). Template da edição ainda não foi enxugado (Etapa 2 restante).

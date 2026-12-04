@@ -1,4 +1,5 @@
-// "Não quero receber mais": link no rodapé do convite enviado por indicação.
+// "Não quero receber mais": link no rodapé do convite enviado por indicação (/descadastrar?r=<id>).
+// O POST também atende o One-Click do Gmail (List-Unsubscribe-Post), que envia para a própria URL do cabeçalho.
 // GET mostra um botão de confirmação (leitores automáticos de e-mail não podem cancelar sem querer); POST grava.
 // O id da indicação (uuid) é o token. A indicação continua registrada (o índice único segue barrando novos
 // convites para este e-mail) e fica marcada como "pediu para não receber mais".
@@ -15,7 +16,7 @@ export default async function handler(req, res) {
   if (!UUID.test(r)) return res.status(400).send(page("<h1>Link inválido</h1>"));
 
   if (req.method !== "POST") {
-    return res.status(200).send(page(`<h1 style="font:700 24px Georgia,serif">Não quer receber mais nada?</h1><p>Sem problema. Confirme e a gente não manda mais nenhum convite para este e-mail.</p><form method="post" action="/api/referral/optout"><input type="hidden" name="r" value="${r}"><button style="background:#B84A27;color:#fff;border:0;padding:13px 26px;font:700 15px Helvetica,Arial,sans-serif;border-radius:2px;cursor:pointer">Sim, não quero receber mais</button></form>`));
+    return res.status(200).send(page(`<h1 style="font:700 24px Georgia,serif">Não quer receber mais nada?</h1><p>Sem problema. Confirme e a gente não manda mais nenhum convite para este e-mail.</p><form method="post" action="/descadastrar?r=${r}"><input type="hidden" name="r" value="${r}"><button style="background:#B84A27;color:#fff;border:0;padding:13px 26px;font:700 15px Helvetica,Arial,sans-serif;border-radius:2px;cursor:pointer">Sim, não quero receber mais</button></form>`));
   }
 
   const { data, error } = await createAdminClient().from("newsletter_referrals")
