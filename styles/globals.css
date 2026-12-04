@@ -304,11 +304,7 @@ footer .logo{font-size:1.45rem}
 .lv-ideia p{font-family:var(--serif);font-weight:900;font-size:clamp(1.4rem,5.5vw,1.8rem);line-height:1.3;margin:12px 0 20px}
 .lv-ideia .lt-act{background:#fff;color:var(--ink);border-color:#fff}
 
-/* INDICAÇÃO — página /indicar (convite enviado por um leitor) */
-.ind-choice{border:0;padding:0;margin:0 0 18px;text-align:left}
-.ind-choice legend{font:600 .85rem var(--sans);margin-bottom:8px;padding:0}
-.ind-choice label{display:flex;gap:10px;align-items:flex-start;font:.95rem/1.45 var(--sans);margin-bottom:8px;cursor:pointer}
-.ind-choice input{margin-top:.25em}
+/* INDICAÇÃO — página /indicar (edição de cortesia enviada por um leitor) */
 .ind{max-width:var(--read);margin:0 auto;padding-bottom:clamp(32px,8vw,72px)}
 .ind-field{margin-bottom:16px;text-align:left}
 .ind-field label{display:block;font:600 .85rem var(--sans);margin-bottom:6px;color:var(--ink)}
@@ -319,59 +315,3 @@ footer .logo{font-size:1.45rem}
 .ind-ok{background:var(--paper-2);border-radius:4px;padding:22px;text-align:left}
 .ind-ok h2{font-size:1.3rem;margin-bottom:8px}
 .ind-ok p{color:var(--ink-2);margin-bottom:16px}
-
-/* ETAPA 1 (evolução) — nome do leitor, saudação e compartilhar */
-.hero-form{max-width:42rem}
-.hero-form .subform .f-nome{flex:.75 1 0}
-.subform .f-nome{min-width:9rem}
-.reader-hi{font:500 1rem var(--sans);color:var(--ink-2);margin:0 0 14px}
-.reader-hi b{color:var(--ink);font-weight:700}
-.hero .reader-hi{margin:0 0 10px}
-a.lt-act{text-decoration:underline}
-.lt-share{margin-top:34px;padding:22px;border:1px solid var(--ink);border-radius:4px;background:var(--paper-2)}
-.lt-share p{margin:6px 0 14px;color:var(--ink-2);font-size:.98rem}
-.lt-share-acts{display:flex;flex-wrap:wrap;gap:10px}
-.btn.btn-wa{background:#1FA855}
-.btn.btn-wa:hover{background:#178a45}
-.btn.btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--ink)}
-.btn.btn-ghost:hover{background:var(--paper)}
-
-/* ===== Responsividade garantida (celular) ===== */
-html,body{overflow-x:hidden;max-width:100%}
-.leitura{width:100%;min-width:0}
-.leitura img,.leitura video,.leitura iframe,.leitura table,.leitura pre{max-width:100%;height:auto}
-.leitura table{display:block;overflow-x:auto}
-.leitura h1,.leitura h2,.leitura h3,.leitura p,.leitura li,.leitura blockquote,.leitura a{overflow-wrap:anywhere;word-break:break-word}
-@media (max-width:480px){
-  .lv-pc{padding:18px 18px}
-  .lv-ideia{padding:26px 18px}
-  .lt-share{padding:18px}
-  .lt-share-acts .btn{flex:1 1 100%;width:100%}
-  .lt-reply .ghost{width:100%;justify-content:center}
-}
-
-/* ===== Títulos chamativos (home, arquivo, temas) ===== */
-/* Destaque da edição do dia: faixa de tinta, título grande em branco, botão terracota. */
-.today{background:var(--ink);color:#fff;padding:clamp(22px,5vw,38px);margin-top:14px;border:0;border-left:8px solid var(--terra);transition:transform .15s ease,box-shadow .15s ease}
-.today:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(20,20,19,.22)}
-.today .meta{color:#D9D3C3;font:700 .72rem var(--sans);letter-spacing:.12em;text-transform:uppercase}
-.today h2{font-weight:900;font-size:clamp(1.9rem,7vw,3rem);line-height:1.08;letter-spacing:-.015em;margin:12px 0 14px;color:#fff}
-.today:hover h2{text-decoration:none;color:#fff}
-.today p{color:#E7E2D5;font-size:1.05rem}
-.today .go{background:var(--terra);color:#fff;border:0;padding:.8em 1.5em;border-radius:2px;font:700 .9rem var(--sans);margin-top:18px}
-.today:hover .go{background:var(--terra-dk)}
-
-/* Edições anteriores (home): barra terracota à esquerda e título forte */
-.lista a{padding:18px 0 18px 16px;border-left:4px solid var(--rule);transition:border-color .15s ease,background .15s ease}
-.lista a:hover{border-left-color:var(--terra);background:var(--paper-2)}
-.lista .meta{font:700 .7rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--terra)}
-.lista h3{font-weight:900;font-size:clamp(1.25rem,4.4vw,1.55rem);line-height:1.18;margin-top:6px}
-.lista a:hover h3{text-decoration:none;color:var(--terra-dk)}
-
-/* Cartões do arquivo e dos temas */
-.ed-card{padding:22px 0 22px 18px;border-left:5px solid var(--rule);transition:border-color .15s ease,background .15s ease}
-.ed-card:hover{border-left-color:var(--terra);background:var(--paper-2)}
-.ed-card h2{font-weight:900;font-size:clamp(1.45rem,5.4vw,2rem);line-height:1.12;letter-spacing:-.01em;margin:10px 0}
-.ed-card:hover h2{text-decoration:none;color:var(--terra-dk)}
-.ed-tema{background:var(--terra);color:#fff;padding:.28em .65em}
-.ed-go{color:var(--terra-dk);border-bottom:2px solid var(--terra);font-weight:700}

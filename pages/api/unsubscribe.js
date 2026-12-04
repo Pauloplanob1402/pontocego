@@ -1,8 +1,6 @@
-// Descadastro pelo link do site: /descadastrar?t=<token do leitor> (reescrito para cá em next.config.js).
+// Descadastro pelo link do site (usado fora das campanhas; nas campanhas vale o link nativo do provedor).
 // GET mostra um botão de confirmação (assim leitores automáticos de e-mail não descadastram sem querer);
-// POST executa. O POST também atende o "One-Click" do Gmail (RFC 8058): ele envia `List-Unsubscribe=One-Click`
-// para a própria URL do cabeçalho List-Unsubscribe, com o token na query. Aceita `t` ou `token`.
-// (Convidados por indicação usam /descadastrar?r=<id>, que next.config.js entrega a /api/referral/optout.)
+// POST executa.
 import { createAdminClient } from "../../lib/supabase/adminClient";
 import { pullFromProvider } from "../../lib/subscribers";
 
@@ -12,11 +10,11 @@ const page = (inner) => `<!doctype html><html lang="pt-BR"><head><meta charset="
 
 export default async function handler(req, res) {
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  const t = String((req.method === "POST" ? req.body?.t || req.query.t || req.query.token : req.query.t || req.query.token) || "");
+  const t = String((req.method === "POST" ? req.body?.t || req.query.t : req.query.t) || "");
   if (!UUID.test(t)) return res.status(400).send(page("<h1>Link inválido</h1>"));
 
   if (req.method !== "POST") {
-    return res.status(200).send(page(`<h1 style="font:700 24px Georgia,serif">Cancelar inscrição?</h1><p>Você deixará de receber o Ponto Cego.</p><form method="post" action="/descadastrar?t=${t}"><input type="hidden" name="t" value="${t}"><button style="background:#B84A27;color:#fff;border:0;padding:13px 26px;font:700 15px Helvetica,Arial,sans-serif;border-radius:2px;cursor:pointer">Sim, cancelar</button></form>`));
+    return res.status(200).send(page(`<h1 style="font:700 24px Georgia,serif">Cancelar inscrição?</h1><p>Você deixará de receber o Ponto Cego.</p><form method="post" action="/api/unsubscribe"><input type="hidden" name="t" value="${t}"><button style="background:#B84A27;color:#fff;border:0;padding:13px 26px;font:700 15px Helvetica,Arial,sans-serif;border-radius:2px;cursor:pointer">Sim, cancelar</button></form>`));
   }
 
   const admin = createAdminClient();

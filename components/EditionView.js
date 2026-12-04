@@ -2,9 +2,6 @@ import Link from "next/link";
 import { site as S, temas } from "../lib/site";
 import { useSite } from "./SiteLayout";
 import SubscribeBox from "./SubscribeBox";
-import ReaderGreeting from "./ReaderGreeting";
-import ShareBar from "./ShareBar";
-import { waUrl, quoteShareText } from "../lib/share";
 import { sanitizeHtml, sourceToHtml } from "../lib/newsletter/html";
 
 const dt = (iso, o) => new Date(String(iso).slice(0, 10) + "T12:00:00").toLocaleDateString("pt-BR", o);
@@ -22,11 +19,10 @@ export default function EditionView({ e, prev = null, next = null }) {
 function LivreView({ e, prev, next }) {
   const { copy } = useSite();
   const permalink = `${appUrl()}/edicoes/${e.id}`;
-  const wa = (t) => waUrl(quoteShareText({ text: t, permalink }));
+  const wa = (t) => window.open("https://wa.me/?text=" + encodeURIComponent(`${t}\n\n${S.nome} · ${permalink}`), "_blank", "noopener");
   const fontes = (e.fontes || []).filter(Boolean);
   return (
     <article className="leitura lv" data-ed={e.id}>
-      <ReaderGreeting min={e.readMin} />
       <div className="lt-meta">
         <b>Edição nº {e.id}</b><span>{longDate(e.date)}</span><span>{e.readMin} min de leitura</span>
         {e.piloto && <span className="pilot">Piloto · conteúdo ilustrativo</span>}
@@ -49,14 +45,13 @@ function LivreView({ e, prev, next }) {
           <span className="lv-ideia-label">A ideia que fica</span>
           <p>{e.ideia}</p>
           <div className="lt-acts">
-            <a className="lt-act" href={wa(e.ideia)} target="_blank" rel="noopener noreferrer">Mandar no WhatsApp</a>
+            <button type="button" className="lt-act" onClick={() => wa(e.ideia)}>Mandar no WhatsApp</button>
             <button type="button" className="lt-act" onClick={() => copy(`${e.ideia} — ${S.nome} · ${permalink}`, "Trecho copiado.")}>Copiar</button>
             <button type="button" className="lt-act" onClick={() => copy(permalink, "Link copiado.")}>Copiar link</button>
           </div>
         </aside>
       )}
       {fontes.length > 0 && <details className="lt-src"><summary>Fontes e contexto</summary><ul>{fontes.map((x, n) => <li key={n} dangerouslySetInnerHTML={{ __html: sourceToHtml(x) }} />)}</ul></details>}
-      <ShareBar title={e.title} pontoCego={e.pontoCego} permalink={permalink} min={e.readMin} />
       <section className="lt-assina" aria-label="Assinar">
         <span className="kicker">Newsletter diária</span>
         <h2>Receba a próxima amanhã de manhã</h2>
@@ -75,13 +70,12 @@ function LegacyView({ e, prev = null, next = null }) {
   const { copy } = useSite();
   const permalink = `${appUrl()}/edicoes/${e.id}`;
   const quote = (t) => `“${t}” — ${S.nome} · ${S.dominio}`;
-  const wa = (t) => waUrl(quoteShareText({ text: t, permalink }));
+  const wa = (t) => window.open("https://wa.me/?text=" + encodeURIComponent(`“${t}” — ${S.nome} · ${permalink}`), "_blank", "noopener");
   const a = e.angulo, f = e.foraDeSerie, p = e.pausa, i = p.indicacao;
   const fontes = (a.fontes || []).filter(Boolean);
 
   return (
     <article className="leitura" data-ed={e.id}>
-      <ReaderGreeting min={e.readMin} />
       <div className="lt-meta">
         <b>Edição nº {e.id}</b><span>{longDate(e.date)}</span><span>{e.readMin} min de leitura</span>
         {e.piloto && <span className="pilot">Piloto · conteúdo ilustrativo</span>}
@@ -106,7 +100,7 @@ function LegacyView({ e, prev = null, next = null }) {
                 <p>“{b.x}”</p>
                 <div className="lt-acts">
                   <button type="button" className="lt-act" onClick={() => copy(quote(b.x), "Trecho copiado.")}>Copiar trecho</button>
-                  <a className="lt-act" href={wa(b.x)} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                  <button type="button" className="lt-act" onClick={() => wa(b.x)}>WhatsApp</button>
                 </div>
               </blockquote>
             ) : <p key={n}>{b.x}</p>)}
@@ -117,7 +111,7 @@ function LegacyView({ e, prev = null, next = null }) {
           <p className="q">{a.ideiaChave}</p>
           <div className="lt-acts">
             <button type="button" className="lt-act" onClick={() => copy(quote(a.ideiaChave), "Trecho copiado.")}>Copiar ideia</button>
-            <a className="lt-act" href={wa(a.ideiaChave)} target="_blank" rel="noopener noreferrer" aria-label="Enviar a ideia-chave no WhatsApp">WhatsApp</a>
+            <button type="button" className="lt-act" onClick={() => wa(a.ideiaChave)} aria-label="Enviar a ideia-chave no WhatsApp">WhatsApp</button>
             <button type="button" className="lt-act" onClick={() => copy(permalink, "Link copiado.")}>Copiar link</button>
           </div>
         </aside>
@@ -166,7 +160,6 @@ function LegacyView({ e, prev = null, next = null }) {
         </div>
       </section>
 
-      <ShareBar title={e.title || a.titulo} pontoCego={e.pontoCego} permalink={permalink} min={e.readMin} />
       <section className="lt-assina" aria-label="Assinar">
         <span className="kicker">Newsletter diária</span>
         <h2>Receba a próxima amanhã de manhã</h2>

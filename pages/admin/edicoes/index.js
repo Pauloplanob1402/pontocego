@@ -27,13 +27,12 @@ export default function Edicoes({ adminUser, editions }) {
     const { ok, json } = await adminFetch("/api/admin/edition-action", { id, action });
     setBusy("");
     if (!ok) return setMsg(json.error || "Não foi possível.");
-    if (json.renumbered) setMsg(`Pronto. ${json.renumbered} edição(ões) seguinte(s) foram renumeradas para fechar o buraco.`);
     router.replace(router.asPath);
   }
 
   return (
     <AdminLayout title="Edições" adminUser={adminUser} actions={<Link className="admin-btn" href="/admin/edicoes/nova">+ Nova edição</Link>}>
-      {msg && <div className={`admin-alert ${msg.startsWith("Pronto") ? "ok" : "error"}`}>{msg}</div>}
+      {msg && <div className="admin-alert error">{msg}</div>}
       <div className="admin-table-wrap"><table className="admin-table">
         <thead><tr><th>Nº</th><th>Título</th><th>Data</th><th>E-mail</th><th>No site</th><th>Ações</th></tr></thead>
         <tbody>

@@ -10,13 +10,6 @@ module.exports = {
       { source: "/politica-de-privacidade", destination: "/privacidade", permanent: true },
     ];
   },
-  async rewrites() {
-    return [
-      // Convidado por indicação (?r=id) -> opt-out da indicação; leitor da lista (?t= ou ?token=) -> descadastro.
-      { source: "/descadastrar", has: [{ type: "query", key: "r" }], destination: "/api/referral/optout" },
-      { source: "/descadastrar", destination: "/api/unsubscribe" },
-    ];
-  },
   async headers() {
     return [{
       source: "/(.*)",

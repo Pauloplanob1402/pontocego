@@ -26,7 +26,6 @@ export default function Assinantes({ adminUser, rows, total }) {
   const [msg, setMsg] = useState(null);
   const [novo, setNovo] = useState({ email: "", nome: "" });
   const [busy, setBusy] = useState("");
-  const [edit, setEdit] = useState({ id: "", nome: "" }); // edição de nome em linha
 
   const lista = useMemo(() => rows.filter((r) => (filtro === "todos" || r.status === filtro) && (!busca || (r.email + " " + (r.nome || "")).toLowerCase().includes(busca.toLowerCase()))), [rows, busca, filtro]);
 
@@ -37,13 +36,6 @@ export default function Assinantes({ adminUser, rows, total }) {
     setBusy("");
     if (!ok) return setMsg({ erro: true, t: json.error || "Não foi possível." });
     router.replace(router.asPath);
-  }
-  async function salvarNome(r) {
-    setBusy(r.id); setMsg(null);
-    const { ok, json } = await adminFetch("/api/admin/subscriber-action", { action: "rename", id: r.id, nome: edit.nome });
-    setBusy("");
-    if (!ok) return setMsg({ erro: true, t: json.error || "Não foi possível salvar o nome." });
-    setEdit({ id: "", nome: "" }); setMsg({ t: "Nome atualizado." }); router.replace(router.asPath);
   }
   async function adicionar(e) {
     e.preventDefault(); setBusy("add"); setMsg(null);
@@ -68,7 +60,7 @@ export default function Assinantes({ adminUser, rows, total }) {
         <p style={{ fontSize: ".85rem", marginTop: 0 }}>Só adicione quem pediu para receber (LGPD). O leitor entra direto como ativo, sem e-mail de confirmação.</p>
         <form onSubmit={adicionar} className="admin-toolbar">
           <input type="email" required placeholder="e-mail" value={novo.email} onChange={(e) => setNovo({ ...novo, email: e.target.value })} style={{ minWidth: 240 }} />
-          <input required placeholder="nome do leitor" value={novo.nome} onChange={(e) => setNovo({ ...novo, nome: e.target.value })} />
+          <input placeholder="nome (opcional)" value={novo.nome} onChange={(e) => setNovo({ ...novo, nome: e.target.value })} />
           <button className="admin-btn" disabled={busy === "add"}>{busy === "add" ? "Adicionando…" : "Adicionar"}</button>
         </form>
       </div>
@@ -84,11 +76,8 @@ export default function Assinantes({ adminUser, rows, total }) {
         <tbody>
           {lista.map((r) => { const [t, c] = ROTULO[r.status] || [r.status, ""]; return (
             <tr key={r.id}>
-              <td className="strong">{r.email}</td><td>{edit.id === r.id
-                ? <span className="adm-actions"><input autoFocus value={edit.nome} onChange={(e) => setEdit({ ...edit, nome: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") salvarNome(r); if (e.key === "Escape") setEdit({ id: "", nome: "" }); }} style={{ minWidth: 140 }} /><button className="admin-btn sm" disabled={busy === r.id} onClick={() => salvarNome(r)}>Salvar</button><button className="admin-btn secondary sm" onClick={() => setEdit({ id: "", nome: "" })}>Cancelar</button></span>
-                : (r.nome || <span style={{ opacity: .6 }}>sem nome (saudação: “leitor”)</span>)}</td><td><span className={`adm-badge ${c}`}>{t}</span></td><td>{r.source || "—"}</td><td>{fmt(r.created_at)}</td>
+              <td className="strong">{r.email}</td><td>{r.nome || "—"}</td><td><span className={`adm-badge ${c}`}>{t}</span></td><td>{r.source || "—"}</td><td>{fmt(r.created_at)}</td>
               <td><div className="adm-actions">
-                <button className="admin-btn secondary sm" disabled={busy === r.id} onClick={() => setEdit({ id: r.id, nome: r.nome || "" })}>Editar nome</button>
                 {r.status === "active" && <button className="admin-btn secondary sm" disabled={busy === r.id} onClick={() => acao("exclude", r, `Cancelar a inscrição de ${r.email}?`)}>Cancelar</button>}
                 {(r.status === "unsubscribed" || r.status === "pending") && <button className="admin-btn secondary sm" disabled={busy === r.id} onClick={() => acao("activate", r, `Ativar ${r.email} sem pedir confirmação? Só faça isso se a pessoa pediu para receber.`)}>Ativar</button>}
                 <button className="admin-btn danger sm" disabled={busy === r.id} onClick={() => acao("delete", r, `Apagar ${r.email} de vez? Isso não pode ser desfeito.`)}>Apagar</button>

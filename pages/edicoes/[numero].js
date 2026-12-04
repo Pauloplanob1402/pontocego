@@ -16,9 +16,7 @@ export async function getServerSideProps({ params, res }) {
 export default function EdicaoPage({ edition, prev, next }) {
   return (
     <SiteLayout title={edition.angulo.titulo} description={edition.pontoCego} current="arquivo" editionNumber={edition.id} path={`/edicoes/${edition.id}`}>
-      <div className="wrap">
-        <EditionView e={edition} prev={prev} next={next} />
-      </div>
+      <EditionView e={edition} prev={prev} next={next} />
     </SiteLayout>
   );
 }
