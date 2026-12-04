@@ -304,7 +304,11 @@ footer .logo{font-size:1.45rem}
 .lv-ideia p{font-family:var(--serif);font-weight:900;font-size:clamp(1.4rem,5.5vw,1.8rem);line-height:1.3;margin:12px 0 20px}
 .lv-ideia .lt-act{background:#fff;color:var(--ink);border-color:#fff}
 
-/* INDICAÇÃO — página /indicar (edição de cortesia enviada por um leitor) */
+/* INDICAÇÃO — página /indicar (convite enviado por um leitor) */
+.ind-choice{border:0;padding:0;margin:0 0 18px;text-align:left}
+.ind-choice legend{font:600 .85rem var(--sans);margin-bottom:8px;padding:0}
+.ind-choice label{display:flex;gap:10px;align-items:flex-start;font:.95rem/1.45 var(--sans);margin-bottom:8px;cursor:pointer}
+.ind-choice input{margin-top:.25em}
 .ind{max-width:var(--read);margin:0 auto;padding-bottom:clamp(32px,8vw,72px)}
 .ind-field{margin-bottom:16px;text-align:left}
 .ind-field label{display:block;font:600 .85rem var(--sans);margin-bottom:6px;color:var(--ink)}
