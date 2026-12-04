@@ -335,3 +335,17 @@ a.lt-act{text-decoration:underline}
 .btn.btn-wa:hover{background:#178a45}
 .btn.btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--ink)}
 .btn.btn-ghost:hover{background:var(--paper)}
+
+/* ===== Responsividade garantida (celular) ===== */
+html,body{overflow-x:hidden;max-width:100%}
+.leitura{width:100%;min-width:0}
+.leitura img,.leitura video,.leitura iframe,.leitura table,.leitura pre{max-width:100%;height:auto}
+.leitura table{display:block;overflow-x:auto}
+.leitura h1,.leitura h2,.leitura h3,.leitura p,.leitura li,.leitura blockquote,.leitura a{overflow-wrap:anywhere;word-break:break-word}
+@media (max-width:480px){
+  .lv-pc{padding:18px 18px}
+  .lv-ideia{padding:26px 18px}
+  .lt-share{padding:18px}
+  .lt-share-acts .btn{flex:1 1 100%;width:100%}
+  .lt-reply .ghost{width:100%;justify-content:center}
+}
