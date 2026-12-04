@@ -23,7 +23,7 @@ export default function SubscribeBox({ variant = "final" }) {
     try {
       const r = await fetch("/api/subscribe", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nome, email, website: f.elements.website ? f.elements.website.value : "" }),
+        body: JSON.stringify({ nome, email, pc_isca: f.elements.pc_isca ? f.elements.pc_isca.value : "" }),
       });
       const j = await r.json().catch(() => ({}));
       if (r.status === 400 && j.erro === "nome_invalido") { setErr("Esse nome não parece certo. Use só letras, por favor."); setBusy(false); return; }
@@ -57,7 +57,7 @@ export default function SubscribeBox({ variant = "final" }) {
       <input id={id + "n"} name="nome" type="text" className="f-nome" autoComplete="given-name" maxLength={80} placeholder="Seu nome" required />
       <label className="sr" htmlFor={id}>Seu e-mail</label>
       <input id={id} name="email" type="email" inputMode="email" autoComplete="email" placeholder={hero ? "seu@email.com" : "voce@exemplo.com"} required />
-      <input className="hp" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+      <input className="hp" type="text" name="pc_isca" tabIndex={-1} autoComplete="off" aria-hidden="true" readOnly data-lpignore="true" data-1p-ignore="true" data-bwignore="true" />
     </>
   );
 

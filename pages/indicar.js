@@ -27,7 +27,7 @@ export default function Indicar({ modo, t, nome }) {
   const [meuNome, setMeuNome] = useState("");
   const [amigoNome, setAmigoNome] = useState("");
   const [amigoEmail, setAmigoEmail] = useState("");
-  const [website, setWebsite] = useState(""); // isca anti-robô
+  const [isca, setIsca] = useState(""); // isca anti-robô (nome neutro: o navegador não preenche sozinho)
   const [misterio, setMisterio] = useState(false);
   const [busy, setBusy] = useState(false);
   const [erro, setErro] = useState("");
@@ -39,11 +39,11 @@ export default function Indicar({ modo, t, nome }) {
     try {
       const r = await fetch("/api/referral/create", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ t, nome: meuNome, friendNome: amigoNome, friendEmail: amigoEmail, anonymous: misterio, website }),
+        body: JSON.stringify({ t, nome: meuNome, friendNome: amigoNome, friendEmail: amigoEmail, anonymous: misterio, pc_isca: isca }),
       });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.ok) throw new Error(j.error || "Não foi possível enviar agora.");
-      setFeito(j.message || "Pronto! O convite está a caminho.");
+      if (!r.ok || !j.ok || !j.message) throw new Error(j.error || "Não foi possível enviar agora.");
+      setFeito(j.message);
       setAmigoNome(""); setAmigoEmail("");
     } catch (err) {
       setErro(err.message);
@@ -103,7 +103,7 @@ export default function Indicar({ modo, t, nome }) {
                 <label htmlFor="ind-amigo-email">E-mail dessa pessoa</label>
                 <input id="ind-amigo-email" type="email" inputMode="email" value={amigoEmail} onChange={(e) => setAmigoEmail(e.target.value)} autoComplete="off" placeholder="email@da-pessoa.com" required />
               </div>
-              <input className="hp" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)} />
+              <input className="hp" type="text" name="pc_isca" tabIndex={-1} autoComplete="off" aria-hidden="true" readOnly data-lpignore="true" data-1p-ignore="true" data-bwignore="true" value={isca} onChange={(e) => setIsca(e.target.value)} />
               {erro && <p className="ind-err" role="alert">{erro}</p>}
               <button className="btn" type="submit" disabled={busy}>{busy ? "Enviando…" : "Convidar para essa conversa"}</button>
               <p className="ind-hint">A pessoa recebe um único e-mail, avisando que o Ponto Cego está em fase beta, e só entra na lista se ela mesma decidir se inscrever. Se não quiser receber mais nada, sai com um clique. Convide só quem você conhece e que ia gostar.</p>

@@ -73,3 +73,8 @@ Decisão: Ponto Cego é GRATUITO (newsletter diária). Pagamentos/Pix/cupom/pres
 - Verificado: build OK (com fontes locais, pois o sandbox não alcança o Google Fonts); render do e-mail (sender, brevo, teste, cortesia) sem tag crua fora das esperadas; cadastro recusa sem nome / nome com @ ou link / e-mail inválido; honeypot segue ok.
 - A CONFERIR no 1º envio real: se `{$firstname}` (Sender) vira o nome no e-mail da campanha; se não, ajustar SENDER_NAME_TAG na Vercel.
 - Próximo (Etapa 2, só com OK): Sugerir assunto e Sugerir livro.
+
+## Correção — convite dizia "Pronto!" sem enviar (04/12/2026)
+- A tela mostrava "O convite está a caminho", frase que só saía do campo-isca (ou de versão antiga publicada). O campo se chamava `website`, nome que preenchimento automático pode completar.
+- Campo renomeado para `pc_isca` (readOnly + ignorar gerenciadores de senha) em /indicar e no cadastro; isca preenchida agora devolve erro, nunca sucesso.
+- `supabase/diagnostico_indicacao.sql`: relatório somente leitura das indicações.

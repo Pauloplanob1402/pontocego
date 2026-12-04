@@ -15,7 +15,6 @@ import { getLatestSentEdition, sendReferralInvite } from "../../../lib/referral/
 const UUID = /^[0-9a-f-]{36}$/i;
 const MAX_POR_LEITOR_24H = 5;
 const MAX_POR_IP_24H = 10;
-const HONEYPOT_MESSAGE = "Pronto! O convite está a caminho.";
 const STALE_PENDING_MS = 2 * 60 * 1000; // indicação "pending" há mais que isso = envio que morreu no meio
 const primeiro = (n) => String(n || "").trim().split(/\s+/)[0] || "essa pessoa";
 
@@ -28,7 +27,10 @@ export default async function handler(req, res) {
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return res.status(405).json({ ok: false, error: "Método não permitido." }); }
 
   const body = req.body && typeof req.body === "object" ? req.body : {};
-  if (body.website) return res.status(200).json({ ok: true, message: HONEYPOT_MESSAGE }); // honeypot: só robô cai aqui
+  if (body.pc_isca) { // honeypot: só robô deveria cair aqui. Nunca responde sucesso sem ter enviado.
+    console.warn("[referral] campo-isca preenchido: nada enviado.");
+    return res.status(400).json({ ok: false, error: "Nada foi enviado. Recarregue a página e tente de novo." });
+  }
 
   const t = String(body.t || "");
   if (t === "teste") return res.status(400).json({ ok: false, error: "Este é o e-mail de teste: a indicação não foi enviada." });

@@ -17,7 +17,7 @@ export default function SubscribeForm({ id = 'assine', final = false }) {
       const res = await fetch('/api/subscribe', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email, nome, website: hp }),
+        body: JSON.stringify({ email, nome, pc_isca: hp }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.erro === 'nome_invalido' ? 'Escreva seu nome, só com letras.' : 'Não foi possível concluir agora.');
@@ -45,7 +45,7 @@ export default function SubscribeForm({ id = 'assine', final = false }) {
       <form className="subform" onSubmit={onSubmit}>
         <input type="text" name="nome" placeholder="Seu nome" required autoComplete="given-name" value={nome} onChange={(e) => setNome(e.target.value)} aria-label="Seu nome" />
         <input type="email" name="email" required placeholder="seu@email.com" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Seu e-mail" />
-        <input className="hp" tabIndex={-1} autoComplete="off" name="website" value={hp} onChange={(e) => setHp(e.target.value)} aria-hidden="true" />
+        <input className="hp" tabIndex={-1} autoComplete="off" readOnly data-lpignore="true" data-1p-ignore="true" data-bwignore="true" name="pc_isca" value={hp} onChange={(e) => setHp(e.target.value)} aria-hidden="true" />
         <button className="btn" type="submit" disabled={state === 'loading'}>{state === 'loading' ? 'Enviando…' : 'Quero receber'}</button>
         {state === 'error' && <p className="err" role="alert">{msg}</p>}
       </form>

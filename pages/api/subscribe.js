@@ -1,4 +1,4 @@
-// Cadastro de leitores (formulário do site). POST { email, nome, website } — nome é obrigatório; "website" é a isca anti-robô.
+// Cadastro de leitores (formulário do site). POST { email, nome, pc_isca } — nome é obrigatório; "pc_isca" é a isca anti-robô.
 import { subscribeFromSite, cleanEmail, cleanName, isValidName, firstName, EMAIL_RE } from "../../lib/subscribers";
 
 export default async function handler(req, res) {
@@ -6,7 +6,10 @@ export default async function handler(req, res) {
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return res.status(405).json({ ok: false }); }
 
   const body = req.body && typeof req.body === "object" ? req.body : {};
-  if (body.website) return res.status(200).json({ ok: true, pending: true }); // robôs preenchem, pessoas não
+  if (body.pc_isca) { // robôs preenchem, pessoas não. Nunca diz que cadastrou sem ter cadastrado.
+    console.warn("[subscribe] campo-isca preenchido: cadastro ignorado.");
+    return res.status(400).json({ ok: false, erro: "falha_no_cadastro" });
+  }
 
   const email = cleanEmail(body.email);
   if (email.length > 254 || !EMAIL_RE.test(email)) return res.status(400).json({ ok: false, erro: "email_invalido" });
