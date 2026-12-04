@@ -60,3 +60,16 @@ Decisão: Ponto Cego é GRATUITO (newsletter diária). Pagamentos/Pix/cupom/pres
 - 04/12/2026: teste real OK pela Sender (e-mail chegou). Bug corrigido: `listGroup` (sender.js) tratava grupo vazio (400 "no active subscribers") como erro, o que derrubaria o 1º envio real e o diagnóstico. Agora grupo vazio = lista vazia.
 - Brevo: domínio ptcego.com.br autenticado; webhook de saída (E-mail de marketing: inscrição cancelada, hard bounce, reclamação) criado apontando para /api/brevo/webhook?secret=...
 - Vercel: EMAIL_PROVIDER=both desejado; CRON_SECRET e BREVO_WEBHOOK_SECRET regenerados (sem espaços).
+
+## Evolução — Etapa 1 (04/12/2026): nome do leitor + WhatsApp de verdade
+- **Nome obrigatório no cadastro**: `SubscribeBox` (home, /assinar, fim de cada edição) agora tem o campo "Seu nome" e envia `nome` ao `/api/subscribe`. Antes ele nunca era enviado. A API recusa nome vazio/inválido (`nome_invalido`); regras em `lib/names.js` (`cleanName`, `isValidName`, `firstName`).
+- **Chamar pelo nome no e-mail**: toda edição abre com "Bom dia, {primeiro nome}. ☕ Sua leitura de hoje leva N min." e fecha com "Até amanhã, {primeiro nome}." Merge tag em `lib/email/mergeTags.js` (`nomeTag`: Sender `{$firstname}`, Brevo `{{ contact.FIRSTNAME }}`; ajustáveis por SENDER_NAME_TAG / BREVO_NAME_TAG). Leitor sem nome entra no provedor como "leitor" (nunca "Bom dia, ."). Cortesia de indicação usa o nome do amigo; e-mail de teste usa "leitor".
+- **Provedores**: Sender e Brevo recebem só o primeiro nome. A sincronização antes do envio corrige nomes novos/editados (Brevo sempre; Sender se a API devolver `firstname`).
+- **Site**: o nome fica no aparelho (localStorage `pc_nome`) e a home e as edições mostram "Bom dia, Paulo." O link "Ler no site" do e-mail leva `?n=Nome`; o site guarda e limpa o endereço. Links de compartilhar nunca levam nome.
+- **WhatsApp**: `lib/share.js` monta a mensagem (codificada) e o link real da edição com utm_source=whatsapp. No e-mail: botão "Compartilhar no WhatsApp" na edição inteira e na ideia que fica. No site: botões viraram links reais (`<a href="https://wa.me/?text=...">`), mais o bloco "Gostou?" (`ShareBar`) em toda edição.
+- **Admin**: "Adicionar leitor" exige nome; botão "Editar nome" por leitor (`action: rename`); leitores antigos aparecem como "sem nome".
+- **E-mails de confirmação e boas-vindas** chamam pelo nome; a boas-vindas pede 1 resposta ("qual assunto você quer ver por outro ângulo?").
+- **Prompt dos Textos v1**: `PROMPT-TEXTOS-v1.md` = o botão "Copiar instruções para IA" (`AI_PROMPT` em `lib/newsletter/paste.js`). Mesmos marcadores; o "Preencher campos" continua igual.
+- Verificado: build OK (com fontes locais, pois o sandbox não alcança o Google Fonts); render do e-mail (sender, brevo, teste, cortesia) sem tag crua fora das esperadas; cadastro recusa sem nome / nome com @ ou link / e-mail inválido; honeypot segue ok.
+- A CONFERIR no 1º envio real: se `{$firstname}` (Sender) vira o nome no e-mail da campanha; se não, ajustar SENDER_NAME_TAG na Vercel.
+- Próximo (Etapa 2, só com OK): Sugerir assunto e Sugerir livro.

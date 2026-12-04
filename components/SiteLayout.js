@@ -10,7 +10,7 @@ export default function SiteLayout({ children, title, description, current, edit
   const [menu, setMenu] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [toast, setToastText] = useState("");
-  const [sub, setSub] = useState({ done: false, email: "", pending: false });
+  const [sub, setSub] = useState({ done: false, email: "", nome: "", pending: false });
   const timer = useRef(null);
 
   useEffect(() => { setMenu(false); setMobile(false); }, [path]);

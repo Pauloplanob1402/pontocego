@@ -1,5 +1,5 @@
-// Cadastro de leitores (formulário do site). POST { email, nome?, website } — "website" é a isca anti-robô.
-import { subscribeFromSite, cleanEmail, cleanName, EMAIL_RE } from "../../lib/subscribers";
+// Cadastro de leitores (formulário do site). POST { email, nome, website } — nome é obrigatório; "website" é a isca anti-robô.
+import { subscribeFromSite, cleanEmail, cleanName, isValidName, firstName, EMAIL_RE } from "../../lib/subscribers";
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -11,9 +11,12 @@ export default async function handler(req, res) {
   const email = cleanEmail(body.email);
   if (email.length > 254 || !EMAIL_RE.test(email)) return res.status(400).json({ ok: false, erro: "email_invalido" });
 
+  const nome = cleanName(body.nome);
+  if (!isValidName(nome)) return res.status(400).json({ ok: false, erro: "nome_invalido" });
+
   try {
-    const r = await subscribeFromSite({ email, nome: cleanName(body.nome) });
-    return res.status(200).json({ ok: true, pending: r.pending });
+    const r = await subscribeFromSite({ email, nome });
+    return res.status(200).json({ ok: true, pending: r.pending, nome: firstName(nome) });
   } catch (err) {
     console.error("Erro em /api/subscribe:", err.message);
     return res.status(500).json({ ok: false, erro: "falha_no_cadastro" });

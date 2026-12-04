@@ -315,3 +315,19 @@ footer .logo{font-size:1.45rem}
 .ind-ok{background:var(--paper-2);border-radius:4px;padding:22px;text-align:left}
 .ind-ok h2{font-size:1.3rem;margin-bottom:8px}
 .ind-ok p{color:var(--ink-2);margin-bottom:16px}
+
+/* ETAPA 1 (evolução) — nome do leitor, saudação e compartilhar */
+.hero-form{max-width:42rem}
+.hero-form .subform .f-nome{flex:.75 1 0}
+.subform .f-nome{min-width:9rem}
+.reader-hi{font:500 1rem var(--sans);color:var(--ink-2);margin:0 0 14px}
+.reader-hi b{color:var(--ink);font-weight:700}
+.hero .reader-hi{margin:0 0 10px}
+a.lt-act{text-decoration:underline}
+.lt-share{margin-top:34px;padding:22px;border:1px solid var(--ink);border-radius:4px;background:var(--paper-2)}
+.lt-share p{margin:6px 0 14px;color:var(--ink-2);font-size:.98rem}
+.lt-share-acts{display:flex;flex-wrap:wrap;gap:10px}
+.btn.btn-wa{background:#1FA855}
+.btn.btn-wa:hover{background:#178a45}
+.btn.btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+.btn.btn-ghost:hover{background:var(--paper)}

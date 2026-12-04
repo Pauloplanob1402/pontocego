@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import Link from "next/link";
 import SiteLayout from "../components/SiteLayout";
 import SubscribeBox from "../components/SubscribeBox";
+import ReaderGreeting from "../components/ReaderGreeting";
 import { longDate, shortDate } from "../components/EditionView";
 import { getPublished, toCard, cacheHeaders } from "../lib/editions";
 import { secoes } from "../lib/site";
@@ -32,6 +33,7 @@ export default function Home({ cards }) {
     <SiteLayout current="hoje" path="/">
       <div className="wrap">
         <section className="hero" aria-labelledby="hero-t">
+          <ReaderGreeting />
           <span className="kicker">Newsletter diária</span>
           <h1 id="hero-t" tabIndex={-1}>O que todo mundo vê. E o que ninguém notou.</h1>
           <p className="sub">Todo dia, uma notícia vista por um ângulo que você ainda não tinha. Cinco minutos, de graça.</p>
