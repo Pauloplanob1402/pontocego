@@ -3,6 +3,7 @@ import { createAdminClient } from "../../lib/supabase/adminClient";
 import { pushToProvider } from "../../lib/subscribers";
 import { sendWelcomeEmail } from "../../lib/email/transactional";
 import { markReferralConverted } from "../../lib/referral/convert";
+import { gravarAcesso, caminhoSeguro } from "../../lib/leitor";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -10,10 +11,12 @@ export default async function handler(req, res) {
   const t = String(req.query.t || "");
   if (!UUID.test(t)) return res.redirect(302, "/confirmado?erro=1");
 
+  const dest = caminhoSeguro(req.query.next);
+  const volta = dest ? `${dest}?c=1` : "/confirmado"; // edição que a pessoa lia, já aberta por inteiro
   const admin = createAdminClient();
   const { data: sub } = await admin.from("subscribers").select("*").eq("token", t).maybeSingle();
   if (!sub) return res.redirect(302, "/confirmado?erro=1");
-  if (sub.status === "active") return res.redirect(302, "/confirmado");
+  if (sub.status === "active") { gravarAcesso(req, res, sub.token); return res.redirect(302, volta); }
   if (sub.status === "bounced") return res.redirect(302, "/confirmado?erro=1");
 
   const nowIso = new Date().toISOString();
@@ -24,5 +27,6 @@ export default async function handler(req, res) {
   await pushToProvider(active);
   try { await markReferralConverted(admin, active.email); } catch (err) { console.error("Conversão de indicação falhou:", err.message); }
   try { await sendWelcomeEmail({ email: active.email, nome: active.nome }); } catch (err) { console.error("Boas-vindas falhou:", err.message); }
-  return res.redirect(302, "/confirmado");
+  gravarAcesso(req, res, active.token); // confirmou: este aparelho passa a abrir as edições completas
+  return res.redirect(302, volta);
 }

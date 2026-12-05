@@ -1,7 +1,7 @@
-// Ações do admin sobre leitores: add (manual), exclude (cancelar), activate (reativar), delete (apagar de vez, LGPD).
+// Ações do admin sobre leitores: add (manual), rename (corrigir nome), exclude (cancelar), activate (reativar), delete (apagar de vez, LGPD).
 import { createAdminClient } from "../../../lib/supabase/adminClient";
 import { requireAdminApi } from "../../../lib/supabase/requireAdminApi";
-import { EMAIL_RE, cleanEmail, cleanName, pushToProvider, pullFromProvider } from "../../../lib/subscribers";
+import { EMAIL_RE, cleanEmail, cleanName, isValidName, pushToProvider, pullFromProvider } from "../../../lib/subscribers";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Método não permitido." });
@@ -16,7 +16,9 @@ export default async function handler(req, res) {
     const email = cleanEmail(req.body.email);
     if (!EMAIL_RE.test(email)) return res.status(400).json({ error: "E-mail inválido." });
     const { data: ex } = await admin.from("subscribers").select("id").eq("email", email).maybeSingle();
-    const patch = { status: "active", nome: cleanName(req.body.nome), source: "admin", consent_at: nowIso, confirmed_at: nowIso, unsubscribed_at: null };
+    const nome = cleanName(req.body.nome);
+    if (!isValidName(nome)) return res.status(400).json({ error: "Informe o nome do leitor (só letras, mínimo 2)." });
+    const patch = { status: "active", nome, source: "admin", consent_at: nowIso, confirmed_at: nowIso, unsubscribed_at: null };
     const q = ex ? admin.from("subscribers").update(patch).eq("id", ex.id) : admin.from("subscribers").insert({ email, ...patch });
     const { data, error } = await q.select("*").single();
     if (error) return res.status(500).json({ error: error.message });
@@ -27,7 +29,13 @@ export default async function handler(req, res) {
   const { data: sub } = await admin.from("subscribers").select("*").eq("id", id || "").maybeSingle();
   if (!sub) return res.status(404).json({ error: "Leitor não encontrado." });
 
-  if (action === "exclude") {
+  if (action === "rename") {
+    const nome = cleanName(req.body.nome);
+    if (!isValidName(nome)) return res.status(400).json({ error: "Nome inválido: use só letras, mínimo 2." });
+    const { data, error } = await admin.from("subscribers").update({ nome }).eq("id", id).select("*").single();
+    if (error) return res.status(500).json({ error: error.message });
+    if (data.status === "active") await pushToProvider(data); // a Sender/Brevo passam a chamar pelo nome novo
+  } else if (action === "exclude") {
     await admin.from("subscribers").update({ status: "unsubscribed", unsubscribed_at: nowIso }).eq("id", id);
     await pullFromProvider(sub.email);
   } else if (action === "activate") {

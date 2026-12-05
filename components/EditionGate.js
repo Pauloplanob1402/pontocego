@@ -1,0 +1,136 @@
+import { useEffect, useState } from "react";
+import { useRouter } from "next/router";
+import SubscribeBox from "./SubscribeBox";
+import { useSite } from "./SiteLayout";
+
+const temFlag = () => /(?:^|;\s*)pc_ok=1/.test(document.cookie);
+
+/**
+ * Edição cortada (e.locked): se este aparelho já é de um assinante (cookie pc_ok), busca a edição completa em
+ * /api/leitura e troca o texto na tela. Quem não assina nunca recebe o resto: ele não está na página, no JSON
+ * nem no cache da CDN. A página não pisca o convite para o assinante: o script do _document marca <html class="pc-ok">
+ * antes de pintar e o CSS troca o convite por "Abrindo a edição completa…".
+ */
+export function useFullEdition(e) {
+  const { showToast } = useSite();
+  const [full, setFull] = useState(null);
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => { setFull(null); }, [e.id]);
+  useEffect(() => { // cadastro sem confirmação por e-mail: o SubscribeBox avisa que o acesso foi liberado
+    const on = () => setTick((t) => t + 1);
+    window.addEventListener("pc-acesso", on);
+    return () => window.removeEventListener("pc-acesso", on);
+  }, []);
+  useEffect(() => { // voltou do link do e-mail (?c=1): avisa e limpa o endereço
+    try {
+      const u = new URL(window.location.href);
+      if (u.searchParams.get("c") === "1") {
+        u.searchParams.delete("c");
+        window.history.replaceState(null, "", u.pathname + (u.search || "") + u.hash);
+        showToast("Acesso liberado. Boa leitura!");
+      }
+    } catch (_) { /* sem URL API: segue */ }
+  }, [showToast]);
+
+  useEffect(() => {
+    if (!e.locked || !temFlag()) return undefined;
+    let vivo = true;
+    document.documentElement.classList.add("pc-ok");
+    fetch(`/api/leitura?n=${encodeURIComponent(e.id)}`, { credentials: "same-origin", cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((j) => { if (vivo && j && j.ok) setFull(j.edition); else throw new Error("sem acesso"); })
+      .catch(() => { if (vivo) document.documentElement.classList.remove("pc-ok"); }); // acesso vencido ou erro: volta o convite
+    return () => { vivo = false; };
+  }, [e.id, e.locked, tick]);
+
+  return { edition: full || e };
+}
+
+const Lock = () => (
+  <svg className="gate-lock" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+    <path fill="currentColor" d="M8 1a4 4 0 0 0-4 4v2H3v8h10V7h-1V5a4 4 0 0 0-4-4Zm-2.5 4a2.5 2.5 0 0 1 5 0v2h-5V5Z" />
+  </svg>
+);
+
+/** "Também na edição de hoje": aperitivos do que está trancado (títulos do Radar, o número do Fora de Série, a Pausa). */
+export function LockedTeasers({ e }) {
+  const radar = (e.radar || []).filter((r) => r.titulo);
+  const f = e.foraDeSerie || {};
+  const tipo = e.pausa && e.pausa.indicacao && e.pausa.indicacao.tipo;
+  if (!radar.length && !f.numero && !tipo) return null;
+  return (
+    <section className="lt-sec gate-teasers" aria-label="Também na edição de hoje">
+      <header><span className="kicker">Também na edição de hoje</span></header>
+      <ul>
+        {radar.map((r, n) => (
+          <li key={n}><Lock /><span className="gt-k">No Radar{r.tag ? ` · ${r.tag}` : ""}</span><span className="gt-t">{r.titulo}</span></li>
+        ))}
+        {f.numero && <li><Lock /><span className="gt-k">Fora de Série</span><span className="gt-t"><b className="gt-num">{f.numero}</b> {f.legenda}</span></li>}
+        {tipo && <li><Lock /><span className="gt-k">A Pausa</span><span className="gt-t">{tipo === "Para ler" ? "O livro do dia e uma pergunta só para você" : "A indicação do dia e uma pergunta só para você"}</span></li>}
+      </ul>
+    </section>
+  );
+}
+
+/** Convite no ponto do corte. A classe .gate-card é o cssSelector do JSON-LD de conteúdo com cadastro (Google). */
+export function GateCard({ e }) {
+  const livre = e.format === "livre";
+  const itens = livre
+    ? ["O resto do texto, até o fim", "A ideia que fica", "Fontes e contexto", "Uma edição nova toda manhã, no seu e-mail"]
+    : [
+      "O resto da história e a ideia-chave",
+      (e.radar || []).length ? `No Radar: ${e.radar.length} notas, cada uma com seu ponto cego` : null,
+      e.foraDeSerie && e.foraDeSerie.numero ? "Fora de Série: o número que ninguém espera" : null,
+      "A Pausa: a indicação do dia e uma pergunta para você",
+      "Uma edição nova toda manhã, no seu e-mail",
+    ].filter(Boolean);
+
+  return (
+    <>
+      <div className="gate-loading" role="status" aria-live="polite">Abrindo a edição completa…</div>
+      <section className="gate-card" aria-label="Continue lendo">
+        <span className="kicker">Restam {e.restamMin} min de leitura</span>
+        <h2>Falta o melhor: o ponto cego.</h2>
+        <p className="gate-sub">Continue de graça. Basta o seu e-mail e a edição abre completa.</p>
+        <ul className="gate-list">{itens.map((t) => <li key={t}>{t}</li>)}</ul>
+        <SubscribeBox variant="hero" />
+        <p className="gate-fine">Grátis, sem spam. Cancele quando quiser, com um clique.</p>
+        <JaAssino />
+      </section>
+    </>
+  );
+}
+
+/** "Já assino": manda um link de acesso para o e-mail (se ele estiver na lista). A resposta é sempre a mesma. */
+function JaAssino() {
+  const router = useRouter();
+  const [aberto, setAberto] = useState(false);
+  const [estado, setEstado] = useState("idle"); // idle | enviando | enviado | erro
+  async function enviar(ev) {
+    ev.preventDefault();
+    const email = ev.target.elements.email.value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(email)) { setEstado("erro"); return; }
+    setEstado("enviando");
+    try {
+      const r = await fetch("/api/entrar-por-email", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, next: router.asPath.split("?")[0], pc_isca: ev.target.elements.pc_isca.value }),
+      });
+      setEstado(r.ok ? "enviado" : "erro");
+    } catch (_) { setEstado("erro"); }
+  }
+  if (estado === "enviado") return <p className="gate-ja ok" role="status">Pronto. Se este e-mail estiver na lista, o link de acesso chega em instantes. Olhe também o Spam.</p>;
+  if (!aberto) return <p className="gate-ja"><button type="button" className="link" onClick={() => setAberto(true)}>Já assino. Receber link de acesso</button></p>;
+  return (
+    <form className="gate-ja-form" onSubmit={enviar} noValidate>
+      <label htmlFor="ja-email" className="kicker">Seu e-mail de assinante</label>
+      <div className="subform">
+        <input id="ja-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="voce@exemplo.com" required />
+        <input className="hp" name="pc_isca" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+        <button className="btn" type="submit" disabled={estado === "enviando"}>{estado === "enviando" ? "Enviando…" : "Enviar link"}</button>
+      </div>
+      {estado === "erro" && <p className="err" role="alert">Confira o e-mail e tente de novo.</p>}
+    </form>
+  );
+}

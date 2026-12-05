@@ -6,12 +6,12 @@ export async function getServerSideProps(context) {
   const auth = await requireAdmin(context);
   if (auth.redirect) return auth;
   const { data, error } = await createAdminClient().from("newsletter_referrals")
-    .select("id, referrer_nome, referrer_email, friend_nome, friend_email, status, error_message, created_at, converted_at")
+    .select("*")
     .order("created_at", { ascending: false }).limit(300);
   return { props: { adminUser: auth.props.adminUser, rows: data || [], semTabela: !!error } };
 }
 
-const STATUS = { pending: ["Enviando", "warn"], sent: ["Cortesia enviada", ""], converted: ["Entrou na lista", "ok"], failed: ["Falhou", "bad"] };
+const STATUS = { pending: ["Enviando", "warn"], sent: ["Convite enviado", ""], converted: ["Entrou na lista", "ok"], failed: ["Falhou", "bad"] };
 const fmt = (iso) => (iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—");
 
 export default function Indicacoes({ adminUser, rows, semTabela }) {
@@ -32,7 +32,7 @@ export default function Indicacoes({ adminUser, rows, semTabela }) {
       {semTabela && <div className="admin-alert error">A tabela de indicações ainda não existe. No Supabase, abra o SQL Editor e rode o arquivo <b>supabase/migration_003_referrals.sql</b>.</div>}
       <div className="admin-stats">
         <div className="admin-stat"><b>{rows.length}</b><span>Indicações</span></div>
-        <div className="admin-stat"><b>{enviadas}</b><span>Cortesias enviadas</span></div>
+        <div className="admin-stat"><b>{enviadas}</b><span>Convites enviados</span></div>
         <div className="admin-stat"><b>{convertidas}</b><span>Entraram na lista</span></div>
         <div className="admin-stat"><b>{taxa}%</b><span>Taxa de conversão</span></div>
       </div>
@@ -52,7 +52,7 @@ export default function Indicacoes({ adminUser, rows, semTabela }) {
               <td>{fmt(r.created_at)}</td>
               <td className="strong">{r.referrer_nome || "—"} <span className="muted" style={{ fontWeight: 400 }}>({r.referrer_email})</span></td>
               <td>{r.friend_nome} ({r.friend_email})</td>
-              <td><span className={`adm-badge ${cls}`}>{rot}</span>{r.status === "failed" && r.error_message && <div style={{ fontSize: ".78rem", color: "#9b1c1c", marginTop: 4, maxWidth: 360 }}>{r.error_message}</div>}</td>
+              <td><span className={`adm-badge ${cls}`}>{r.status === "failed" && String(r.error_message || "").startsWith("Não enviado") ? "Não enviado" : rot}</span>{r.opted_out_at && <div style={{ fontSize: ".78rem", marginTop: 4 }}>Pediu para não receber mais ({fmt(r.opted_out_at)})</div>}{r.status === "failed" && r.error_message && <div style={{ fontSize: ".78rem", color: "#9b1c1c", marginTop: 4, maxWidth: 360 }}>{r.error_message}</div>}</td>
               <td>{fmt(r.converted_at)}</td>
             </tr>); })}
           {rows.length === 0 && <tr><td colSpan={5}>Nenhuma indicação ainda.</td></tr>}

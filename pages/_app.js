@@ -1,5 +1,4 @@
 import "../styles/globals.css";
-import "../styles/admin.css";
 import { display, body } from "../lib/fonts";
 
 export default function App({ Component, pageProps }) {

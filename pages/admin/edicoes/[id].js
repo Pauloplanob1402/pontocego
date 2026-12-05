@@ -163,6 +163,17 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
   async function copiar(texto, ok) {
     try { await navigator.clipboard.writeText(texto); setPasteInfo({ t: ok }); } catch { setPasteInfo({ erro: true, t: "Não consegui copiar. Selecione e copie manualmente." }); }
   }
+  // Sugerir assunto / Sugerir livro: monta o pedido com o histórico das edições e copia para colar numa IA.
+  async function sugerir(kind) {
+    const k = ed.content || {};
+    const context = { titulo: (k.angulo && k.angulo.titulo) || k.title || "", tema: (k.angulo && k.angulo.tag) || k.tag || "", pontoCego: k.pontoCego || "", livre: isLivre(k) };
+    setPasteInfo({ t: "Montando o pedido com o histórico das suas edições…" });
+    const { ok, json } = await adminFetch("/api/admin/suggest-prompt", { kind, id: ed.id || null, context });
+    if (!ok) return setPasteInfo({ erro: true, t: json.error || "Não consegui montar o pedido." });
+    await copiar(json.prompt, kind === "livro"
+      ? (context.livre ? "Pedido copiado (já exclui os livros que você indicou antes). Cole numa IA, escolha uma opção e use a indicação no fim do texto." : `Pedido copiado (já exclui os livros que você indicou antes). Cole numa IA, escolha uma opção e traga as linhas Tipo, Título, Autor, Por que e Pergunta sob "# A PAUSA".`)
+      : `Pedido copiado (considera as ${json.total} edições já feitas). Cole numa IA, escolha uma opção e use o Tema e a Cena no campo "Tema de hoje" das instruções.`);
+  }
 
   // ---------- Editor livre ----------
   const run = (cmd, val = null) => { if (editorRef.current) editorRef.current.focus(); document.execCommand(cmd, false, val); bump(); };
@@ -235,6 +246,8 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
               <button type="button" className="admin-btn" onClick={preencherLivre} disabled={locked}>Preencher tudo</button>
               <button type="button" className="admin-btn secondary" onClick={() => setColado(LIVRE_TEMPLATE)}>Inserir modelo</button>
               <button type="button" className="admin-btn secondary" onClick={() => copiar(LIVRE_PROMPT, "Prompt copiado. Cole numa IA, informe o tema do dia e traga a resposta para cá.")}>Copiar prompt para IA</button>
+              <button type="button" className="admin-btn secondary" onClick={() => sugerir("assunto")}>Sugerir assunto</button>
+              <button type="button" className="admin-btn secondary" onClick={() => sugerir("livro")}>Sugerir livro</button>
             </div>
             {pasteInfo && <div className={`admin-alert ${pasteInfo.erro ? "error" : "ok"}`} style={{ marginTop: 12 }}>{pasteInfo.t}</div>}
           </details>
@@ -261,6 +274,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
               <button type="button" onClick={() => run("insertHorizontalRule")}>••• Separador</button>
               <button type="button" onClick={addLink}>🔗 Link</button>
             </div>
+            <p className="adm-note">Muro de cadastro: escreva <b>[corte]</b> em um parágrafo só dele, logo depois da frase mais tensa (de 110 a 180 palavras desde o início). O site mostra só até ali para quem ainda não assina; o e-mail sai completo, sem o marcador. Sem [corte], o site corta sozinho perto de 130 palavras.</p>
             <div ref={editorRef} className="lv-editor" contentEditable suppressContentEditableWarning data-placeholder="Clique aqui e escreva, ou cole o texto. Para formatar, selecione e use os botões acima." onInput={bump} onPaste={onPasteLivre} />
             <F label="A ideia que fica" hint="Aparece em destaque no fim, com botão de WhatsApp. É a frase que a pessoa vai querer mandar."><textarea style={{ minHeight: 70 }} value={c.ideia} onChange={(e) => upd((x) => { x.ideia = e.target.value; })} /></F>
             <F label="Fontes (uma por linha)" hint="Cole o link na mesma linha. Ex.: Título, Veículo (2015) https://... O link chega clicável no e-mail e no site."><textarea value={(c.fontes || []).join("\n")} onChange={(e) => upd((x) => { x.fontes = e.target.value.split("\n"); })} /></F>
@@ -277,6 +291,8 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
               <button type="button" className="admin-btn" onClick={preencher} disabled={locked}>Preencher campos</button>
               <button type="button" className="admin-btn secondary" onClick={() => setColado(TEMPLATE)}>Inserir modelo</button>
               <button type="button" className="admin-btn secondary" onClick={() => copiar(AI_PROMPT, "Instruções copiadas. Cole numa IA, complete o assunto no final e traga a resposta para cá.")}>Copiar instruções para IA</button>
+              <button type="button" className="admin-btn secondary" onClick={() => sugerir("assunto")}>Sugerir assunto</button>
+              <button type="button" className="admin-btn secondary" onClick={() => sugerir("livro")}>Sugerir livro</button>
             </div>
             {pasteInfo && (
               <div className={`admin-alert ${pasteInfo.erro ? "error" : "ok"}`} style={{ marginTop: 12 }}>
@@ -319,6 +335,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
             <F label="Título"><input className="adm-in" value={c.angulo.titulo} onChange={(e) => upd((x) => { x.angulo.titulo = e.target.value; })} /></F>
             <F label="Linha fina (dek)"><textarea style={{ minHeight: 60 }} value={c.angulo.dek} onChange={(e) => upd((x) => { x.angulo.dek = e.target.value; })} /></F>
             <label className="adm-label">Texto</label>
+            <p className="adm-note">Muro de cadastro: escreva <b>[corte]</b> sozinho em uma linha, logo depois da frase mais tensa (de 110 a 180 palavras desde o início). O site mostra só até ali para quem ainda não assina; o e-mail sai completo, sem o marcador. Sem [corte], o site corta sozinho perto de 130 palavras.</p>
             {c.angulo.corpo.map((b, i) => (
               <div className="adm-block" key={i}>
                 <select value={b.t} onChange={(e) => upd((x) => { x.angulo.corpo[i].t = e.target.value; })}>{TIPOS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>

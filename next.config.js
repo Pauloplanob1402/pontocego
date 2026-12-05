@@ -1,6 +1,7 @@
 /** @type {import("next").NextConfig} */
 module.exports = {
   reactStrictMode: true,
+  poweredByHeader: false,
   async redirects() {
     return [
       { source: "/index.html", destination: "/", permanent: true },
@@ -10,8 +11,18 @@ module.exports = {
       { source: "/politica-de-privacidade", destination: "/privacidade", permanent: true },
     ];
   },
+  async rewrites() {
+    return [
+      // Convidado por indicação (?r=id) -> opt-out da indicação; leitor da lista (?t= ou ?token=) -> descadastro.
+      { source: "/descadastrar", has: [{ type: "query", key: "r" }], destination: "/api/referral/optout" },
+      { source: "/descadastrar", destination: "/api/unsubscribe" },
+    ];
+  },
   async headers() {
-    return [{
+    return [
+      // Arquivos fixos (ícone e imagem de compartilhamento): o navegador guarda por 1 dia.
+      { source: "/(favicon.svg|og.png)", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+      {
       source: "/(.*)",
       headers: [
         { key: "X-Content-Type-Options", value: "nosniff" },

@@ -2,6 +2,10 @@ import Link from "next/link";
 import { site as S, temas } from "../lib/site";
 import { useSite } from "./SiteLayout";
 import SubscribeBox from "./SubscribeBox";
+import ReaderGreeting from "./ReaderGreeting";
+import ShareBar from "./ShareBar";
+import { useFullEdition, GateCard, LockedTeasers } from "./EditionGate";
+import { waUrl, quoteShareText } from "../lib/share";
 import { sanitizeHtml, sourceToHtml } from "../lib/newsletter/html";
 
 const dt = (iso, o) => new Date(String(iso).slice(0, 10) + "T12:00:00").toLocaleDateString("pt-BR", o);
@@ -11,7 +15,9 @@ export const temaNome = (id) => (temas.find((t) => t.id === id) || {}).nome || i
 
 const appUrl = () => (process.env.NEXT_PUBLIC_APP_URL || S.url).replace(/\/$/, "");
 
-export default function EditionView({ e, prev = null, next = null }) {
+export default function EditionView({ e: dado, prev = null, next = null }) {
+  // A página pública traz só o começo da edição (e.locked). Assinante: a edição completa chega por /api/leitura.
+  const { edition: e } = useFullEdition(dado);
   if (e.format === "livre") return <LivreView e={e} prev={prev} next={next} />;
   return <LegacyView e={e} prev={prev} next={next} />;
 }
@@ -19,10 +25,11 @@ export default function EditionView({ e, prev = null, next = null }) {
 function LivreView({ e, prev, next }) {
   const { copy } = useSite();
   const permalink = `${appUrl()}/edicoes/${e.id}`;
-  const wa = (t) => window.open("https://wa.me/?text=" + encodeURIComponent(`${t}\n\n${S.nome} · ${permalink}`), "_blank", "noopener");
+  const wa = (t) => waUrl(quoteShareText({ text: t, permalink }));
   const fontes = (e.fontes || []).filter(Boolean);
   return (
     <article className="leitura lv" data-ed={e.id}>
+      <ReaderGreeting min={e.readMin} />
       <div className="lt-meta">
         <b>Edição nº {e.id}</b><span>{longDate(e.date)}</span><span>{e.readMin} min de leitura</span>
         {e.piloto && <span className="pilot">Piloto · conteúdo ilustrativo</span>}
@@ -39,24 +46,28 @@ function LivreView({ e, prev, next }) {
           <p>{e.pontoCego}</p>
         </aside>
       )}
-      <div className="lv-body" dangerouslySetInnerHTML={{ __html: sanitizeHtml(e.html) }} />
+      <div className={`lv-body${e.locked ? " is-cut" : ""}`} dangerouslySetInnerHTML={{ __html: sanitizeHtml(e.html) }} />
+      {e.locked && <GateCard e={e} />}
       {e.ideia && (
         <aside className="lv-ideia" aria-label="A ideia que fica">
           <span className="lv-ideia-label">A ideia que fica</span>
           <p>{e.ideia}</p>
           <div className="lt-acts">
-            <button type="button" className="lt-act" onClick={() => wa(e.ideia)}>Mandar no WhatsApp</button>
+            <a className="lt-act" href={wa(e.ideia)} target="_blank" rel="noopener noreferrer">Mandar no WhatsApp</a>
             <button type="button" className="lt-act" onClick={() => copy(`${e.ideia} — ${S.nome} · ${permalink}`, "Trecho copiado.")}>Copiar</button>
             <button type="button" className="lt-act" onClick={() => copy(permalink, "Link copiado.")}>Copiar link</button>
           </div>
         </aside>
       )}
       {fontes.length > 0 && <details className="lt-src"><summary>Fontes e contexto</summary><ul>{fontes.map((x, n) => <li key={n} dangerouslySetInnerHTML={{ __html: sourceToHtml(x) }} />)}</ul></details>}
-      <section className="lt-assina" aria-label="Assinar">
-        <span className="kicker">Newsletter diária</span>
-        <h2>Receba a próxima amanhã de manhã</h2>
-        <SubscribeBox variant="hero" />
-      </section>
+      <ShareBar title={e.title} pontoCego={e.pontoCego} permalink={permalink} min={e.readMin} />
+      {!e.locked && (
+        <section className="lt-assina" aria-label="Assinar">
+          <span className="kicker">Newsletter diária</span>
+          <h2>Receba a próxima amanhã de manhã</h2>
+          <SubscribeBox variant="hero" />
+        </section>
+      )}
       <nav className="lt-nav" aria-label="Outras edições">
         {prev && (<Link className="pv" href={`/edicoes/${prev.id}`}><span className="dir">← Edição anterior</span><span className="tt">{prev.title}</span><span className="dt">nº {prev.id} · {shortDate(prev.date)}</span></Link>)}
         {next && (<Link className="nx" href={`/edicoes/${next.id}`}><span className="dir">Próxima edição →</span><span className="tt">{next.title}</span><span className="dt">nº {next.id} · {shortDate(next.date)}</span></Link>)}
@@ -70,12 +81,13 @@ function LegacyView({ e, prev = null, next = null }) {
   const { copy } = useSite();
   const permalink = `${appUrl()}/edicoes/${e.id}`;
   const quote = (t) => `“${t}” — ${S.nome} · ${S.dominio}`;
-  const wa = (t) => window.open("https://wa.me/?text=" + encodeURIComponent(`“${t}” — ${S.nome} · ${permalink}`), "_blank", "noopener");
+  const wa = (t) => waUrl(quoteShareText({ text: t, permalink }));
   const a = e.angulo, f = e.foraDeSerie, p = e.pausa, i = p.indicacao;
   const fontes = (a.fontes || []).filter(Boolean);
 
   return (
     <article className="leitura" data-ed={e.id}>
+      <ReaderGreeting min={e.readMin} />
       <div className="lt-meta">
         <b>Edição nº {e.id}</b><span>{longDate(e.date)}</span><span>{e.readMin} min de leitura</span>
         {e.piloto && <span className="pilot">Piloto · conteúdo ilustrativo</span>}
@@ -93,36 +105,40 @@ function LegacyView({ e, prev = null, next = null }) {
         <p className="dek">{a.dek}</p>
         <div className="lt-byline">Por {a.autor}</div>
 
-        <div className="lt-body">
+        <div className={`lt-body${e.locked ? " is-cut" : ""}`}>
           {a.corpo.filter((b) => String(b.x || "").trim()).map((b, n) => b.t === "h" ? <h3 key={n}>{b.x}</h3>
             : b.t === "quote" ? (
               <blockquote className="lt-pull" key={n}>
                 <p>“{b.x}”</p>
                 <div className="lt-acts">
                   <button type="button" className="lt-act" onClick={() => copy(quote(b.x), "Trecho copiado.")}>Copiar trecho</button>
-                  <button type="button" className="lt-act" onClick={() => wa(b.x)}>WhatsApp</button>
+                  <a className="lt-act" href={wa(b.x)} target="_blank" rel="noopener noreferrer">WhatsApp</a>
                 </div>
               </blockquote>
             ) : <p key={n}>{b.x}</p>)}
         </div>
 
-        <aside className="lt-key" aria-label="A ideia-chave">
+        {e.locked && <GateCard e={e} />}
+
+        {!e.locked && <aside className="lt-key" aria-label="A ideia-chave">
           <span className="pb-label">A ideia-chave</span>
           <p className="q">{a.ideiaChave}</p>
           <div className="lt-acts">
             <button type="button" className="lt-act" onClick={() => copy(quote(a.ideiaChave), "Trecho copiado.")}>Copiar ideia</button>
-            <button type="button" className="lt-act" onClick={() => wa(a.ideiaChave)} aria-label="Enviar a ideia-chave no WhatsApp">WhatsApp</button>
+            <a className="lt-act" href={wa(a.ideiaChave)} target="_blank" rel="noopener noreferrer" aria-label="Enviar a ideia-chave no WhatsApp">WhatsApp</a>
             <button type="button" className="lt-act" onClick={() => copy(permalink, "Link copiado.")}>Copiar link</button>
           </div>
-        </aside>
+        </aside>}
 
-        <div className="lt-take"><span className="kicker">Para levar hoje</span><p>{a.paraLevar}</p></div>
+        {!e.locked && <div className="lt-take"><span className="kicker">Para levar hoje</span><p>{a.paraLevar}</p></div>}
         {fontes.length > 0 && (
           <details className="lt-src"><summary>Fontes e contexto</summary><ul>{fontes.map((x, n) => <li key={n} dangerouslySetInnerHTML={{ __html: sourceToHtml(x) }} />)}</ul></details>
         )}
       </section>
 
-      <section className="lt-sec lt-radar" aria-label="No Radar">
+      {e.locked && <LockedTeasers e={e} />}
+
+      {!e.locked && <section className="lt-sec lt-radar" aria-label="No Radar">
         <header><span className="kicker">No Radar</span></header>
         <h2>Três notas, três pontos cegos</h2>
         {e.radar.map((r, n) => (
@@ -133,18 +149,18 @@ function LegacyView({ e, prev = null, next = null }) {
             {r.pontoCego && <p className="pb"><span className="pb-label">Ponto cego</span>{r.pontoCego}</p>}
           </div>
         ))}
-      </section>
+      </section>}
 
-      <section className="lt-sec lt-fora" aria-label="Fora de Série">
+      {!e.locked && <section className="lt-sec lt-fora" aria-label="Fora de Série">
         <header><span className="kicker">Fora de Série</span></header>
         <div className="stat"><span className="big">{f.numero}</span><span className="biglabel">{f.legenda}</span></div>
         <h2>{f.titulo}</h2>
         <p>{f.texto}</p>
         {f.conversa && <p className="talk">{f.conversa}</p>}
         {f.fonte && <p className="fonte">Fonte: <span dangerouslySetInnerHTML={{ __html: sourceToHtml(f.fonte) }} /></p>}
-      </section>
+      </section>}
 
-      <section className="lt-sec lt-pausa" aria-label="A Pausa">
+      {!e.locked && <section className="lt-sec lt-pausa" aria-label="A Pausa">
         <header><span className="kicker">A Pausa</span></header>
         <h2>Respire antes de fechar</h2>
         <p className="lead">{p.texto}</p>
@@ -158,14 +174,17 @@ function LegacyView({ e, prev = null, next = null }) {
           <p>{p.pergunta}</p>
           <a className="ghost" href={`mailto:${S.emailResposta}?subject=${encodeURIComponent("Re: Ponto Cego nº " + e.id)}`}>Responder esta edição</a>
         </div>
-      </section>
+      </section>}
 
-      <section className="lt-assina" aria-label="Assinar">
-        <span className="kicker">Newsletter diária</span>
-        <h2>Receba a próxima amanhã de manhã</h2>
-        <p className="muted">O ponto cego de cada dia, em 5 minutos.</p>
-        <SubscribeBox variant="hero" />
-      </section>
+      <ShareBar title={e.title || a.titulo} pontoCego={e.pontoCego} permalink={permalink} min={e.readMin} />
+      {!e.locked && (
+        <section className="lt-assina" aria-label="Assinar">
+          <span className="kicker">Newsletter diária</span>
+          <h2>Receba a próxima amanhã de manhã</h2>
+          <p className="muted">O ponto cego de cada dia, em 5 minutos.</p>
+          <SubscribeBox variant="hero" />
+        </section>
+      )}
 
       <nav className="lt-nav" aria-label="Outras edições">
         {prev && (

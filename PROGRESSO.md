@@ -60,3 +60,61 @@ Decisão: Ponto Cego é GRATUITO (newsletter diária). Pagamentos/Pix/cupom/pres
 - 04/12/2026: teste real OK pela Sender (e-mail chegou). Bug corrigido: `listGroup` (sender.js) tratava grupo vazio (400 "no active subscribers") como erro, o que derrubaria o 1º envio real e o diagnóstico. Agora grupo vazio = lista vazia.
 - Brevo: domínio ptcego.com.br autenticado; webhook de saída (E-mail de marketing: inscrição cancelada, hard bounce, reclamação) criado apontando para /api/brevo/webhook?secret=...
 - Vercel: EMAIL_PROVIDER=both desejado; CRON_SECRET e BREVO_WEBHOOK_SECRET regenerados (sem espaços).
+
+## Evolução — Etapa 1 (04/12/2026): nome do leitor + WhatsApp de verdade
+- **Nome obrigatório no cadastro**: `SubscribeBox` (home, /assinar, fim de cada edição) agora tem o campo "Seu nome" e envia `nome` ao `/api/subscribe`. Antes ele nunca era enviado. A API recusa nome vazio/inválido (`nome_invalido`); regras em `lib/names.js` (`cleanName`, `isValidName`, `firstName`).
+- **Chamar pelo nome no e-mail**: toda edição abre com "Bom dia, {primeiro nome}. ☕ Sua leitura de hoje leva N min." e fecha com "Até amanhã, {primeiro nome}." Merge tag em `lib/email/mergeTags.js` (`nomeTag`: Sender `{$firstname}`, Brevo `{{ contact.FIRSTNAME }}`; ajustáveis por SENDER_NAME_TAG / BREVO_NAME_TAG). Leitor sem nome entra no provedor como "leitor" (nunca "Bom dia, ."). Cortesia de indicação usa o nome do amigo; e-mail de teste usa "leitor".
+- **Provedores**: Sender e Brevo recebem só o primeiro nome. A sincronização antes do envio corrige nomes novos/editados (Brevo sempre; Sender se a API devolver `firstname`).
+- **Site**: o nome fica no aparelho (localStorage `pc_nome`) e a home e as edições mostram "Bom dia, Paulo." O link "Ler no site" do e-mail leva `?n=Nome`; o site guarda e limpa o endereço. Links de compartilhar nunca levam nome.
+- **WhatsApp**: `lib/share.js` monta a mensagem (codificada) e o link real da edição com utm_source=whatsapp. No e-mail: botão "Compartilhar no WhatsApp" na edição inteira e na ideia que fica. No site: botões viraram links reais (`<a href="https://wa.me/?text=...">`), mais o bloco "Gostou?" (`ShareBar`) em toda edição.
+- **Admin**: "Adicionar leitor" exige nome; botão "Editar nome" por leitor (`action: rename`); leitores antigos aparecem como "sem nome".
+- **E-mails de confirmação e boas-vindas** chamam pelo nome; a boas-vindas pede 1 resposta ("qual assunto você quer ver por outro ângulo?").
+- **Prompt dos Textos v1**: `PROMPT-TEXTOS-v1.md` = o botão "Copiar instruções para IA" (`AI_PROMPT` em `lib/newsletter/paste.js`). Mesmos marcadores; o "Preencher campos" continua igual.
+- Verificado: build OK (com fontes locais, pois o sandbox não alcança o Google Fonts); render do e-mail (sender, brevo, teste, cortesia) sem tag crua fora das esperadas; cadastro recusa sem nome / nome com @ ou link / e-mail inválido; honeypot segue ok.
+- A CONFERIR no 1º envio real: se `{$firstname}` (Sender) vira o nome no e-mail da campanha; se não, ajustar SENDER_NAME_TAG na Vercel.
+- Próximo (Etapa 2, só com OK): Sugerir assunto e Sugerir livro.
+
+## Correção — convite dizia "Pronto!" sem enviar (04/12/2026)
+- A tela mostrava "O convite está a caminho", frase que só saía do campo-isca (ou de versão antiga publicada). O campo se chamava `website`, nome que preenchimento automático pode completar.
+- Campo renomeado para `pc_isca` (readOnly + ignorar gerenciadores de senha) em /indicar e no cadastro; isca preenchida agora devolve erro, nunca sucesso.
+- `supabase/diagnostico_indicacao.sql`: relatório somente leitura das indicações.
+
+## Entregabilidade Gmail — Etapa 1 + convite mínimo (04/12/2026)
+- Causa do spam no screenshot: o convite de /indicar ia como e-mail frio com a EDIÇÃO INTEIRA em HTML pesado, dezenas de links (wa.me, feedback, utm), assunto "Nome, X lembrou de você: <título>", sem List-Unsubscribe e sem texto puro bom.
+- `lib/email/text.js` (HTML -> text/plain), `lib/email/deliverability.js` (Reply-To real, List-Unsubscribe + One-Click).
+- `sender.js`/`brevo.js`: e-mail avulso sempre multipart (html + text), Reply-To = oi@ptcego.com.br (env EMAIL_REPLY_TO), aceita `headers` e `fromName`; Sender: se recusar headers extras, reenvia sem eles e loga. Campanhas: reply_to unificado.
+- `lib/referral/inviteEmail.js`: convite curto (1 botão, sem UTM, sem imagem, ~2,7 KB), "Fulano via Ponto Cego", convite a responder. `send.js` usa ele.
+- `/descadastrar` (rewrite em next.config.js): `?t=`/`?token=` -> /api/unsubscribe; `?r=` -> /api/referral/optout. GET confirma, POST executa e atende o One-Click do Gmail.
+- A CONFERIR: "Mostrar original" no Gmail do convite: List-Unsubscribe, List-Unsubscribe-Post, Reply-To, SPF/DKIM/DMARC = PASS. A Sender documenta `headers` só como X-/charset; se ignorar List-Unsubscribe, enviar o convite pelo Brevo.
+- Campanhas da edição: cabeçalhos de descadastro e texto puro são do provedor (API de campanha não expõe). Template da edição ainda não foi enxugado (Etapa 2 restante).
+
+## 04/12/2026 (noite): saudação por horário, renumeração, títulos e entregabilidade Etapa 2
+- **Saudação**: `saudacaoEmail()` em `lib/names.js` (horário de Brasília): Bom dia (5h-12h) / Boa tarde (12h-18h) / Boa noite (18h-5h), com emoji e frase de apoio adequados. O site usa o mesmo horário.
+- **Apagar edição**: `edition-action.js` fecha o buraco (005 -> 004...) só se nenhuma edição posterior já foi enviada (número de edição enviada fica no link do e-mail, nunca se renumera).
+- **Títulos do site**: bloco "Títulos chamativos" no fim de `styles/globals.css` (edição do dia em faixa escura, cartões com barra terracota).
+- **Entregabilidade Etapa 2** (e-mail da edição enxugado): 16 -> 11 links. Fontes sem endereço ficam em texto (sem link de busca do Google), um único botão de WhatsApp (na "ideia que fica"), bloco "Gostou?" só com "Responder esta edição" (resposta é o melhor sinal para o Gmail).
+- **Aviso de spam** para o leitor: linha no topo da edição, na confirmação, nas boas-vindas, em /confirmado e na tela de sucesso do cadastro ("olhe Spam/Promoções, clique em Não é spam, salve o remetente"). Desliga o aviso do e-mail com EMAIL_AVISO_SPAM=0.
+- **Remetente real**: `remetenteEmail()` (lib/site.js) mostra ao leitor o endereço que de fato envia (EMAIL_PUBLIC_SENDER, senão SENDER_FROM_EMAIL). Antes o site pedia para salvar edicao@ enquanto o e-mail saía de oi@.
+- A CONFERIR: "Mostrar original" no Gmail (SPF/DKIM/DMARC = PASS) e se SENDER_FROM_EMAIL na Vercel é o endereço que você quer divulgar.
+
+## Evolução — Etapa 2 (04/12/2026): Sugerir assunto e Sugerir livro
+- Botões **Sugerir assunto** e **Sugerir livro** ao lado de "Copiar instruções para IA" (editor estruturado e livre). Cada um chama `POST /api/admin/suggest-prompt`, que monta um pedido pronto (`lib/newsletter/suggest.js`) com o histórico real das edições e copia para a área de transferência. Sem chave de API e sem custo: a IA continua sendo a que você já usa (colar e trazer a resposta).
+- **Assunto**: 5 opções para o Ângulo Morto (tema, título provisório, cena, versão conhecida, pergunta que ninguém fez, por que hoje, fontes), com busca na web, lista das últimas 40 edições (para não repetir) e contagem de temas das últimas 14 (para equilibrar).
+- **Livro**: 5 livros reais em português para A Pausa, no formato dos campos (Tipo, Título, Autor, Por que, Pergunta), ligados ao título e ao ponto cego da edição aberta, sem repetir livro/autor já indicado. A resposta cola direto em "# A PAUSA" no "Colar edição inteira".
+- Opcional futuro: chamar a API da Anthropic direto do painel (precisa de ANTHROPIC_API_KEY e tem custo por uso).
+
+## 04/12/2026 (noite): limpeza e desempenho
+- Ver "Atualização 04/12/2026" no CONTINUIDADE_PONTO_CEGO.md: código legado removido (~2.100 linhas), fontes de 8 para 3 arquivos, CSS do painel fora das páginas públicas, edição lida com 3 consultas pequenas em vez de baixar todas, RSS, JSON-LD, 500 amigável, polimento de CSS (toque, movimento, foco).
+- Pendente do lado do Paulo: `npm run build` no primeiro deploy e conferir visualmente home, arquivo, uma edição e o painel no celular.
+
+## 05/12/2026 — Muro de cadastro grátis (leitura completa só para assinantes)
+**Modelo** (o dos grandes veículos como degrau antes do pagamento, o "registration wall"): o leitor lê o começo, a história é cortada no ponto de maior tensão, e o resto abre com o e-mail dele. Grátis, mas só para quem está na lista.
+- **Corte** (`lib/newsletter/teaser.js`): manual com `[corte]` sozinho em uma linha (ou no meio de um parágrafo), ou automático (~130 palavras, terminando numa frase no meio de um parágrafo; texto curto é cortado em ~60%). A IA já recebe a instrução (`AI_PROMPT`, seção 3B) e o editor mostra a dica. O marcador some do e-mail e da leitura completa.
+- **O que fica aberto**: Espelho do Dia (a pergunta), título, linha fina, ponto cego, começo do texto, títulos das 3 notas do Radar, o número do Fora de Série e o tipo da indicação da Pausa. **Trancado**: resto da história, ideia-chave, Para levar, fontes, texto do Radar, Fora de Série, Pausa.
+- **Segurança**: o resto NUNCA vai para quem não assina (nem no HTML, nem no JSON da página, nem no `/_next/data`, nem no cache da CDN). `[numero].js` só põe `teaserOf(edição)` nas props; a edição completa só sai de `/api/leitura` (assinante ativo, `private, no-store`). A página pública é igual para todos, então continua cacheada.
+- **Acesso**: cookie HttpOnly `pc_leitor` = token do assinante (o mesmo uuid dos links do e-mail), conferido no banco a cada leitura (descadastrou, perdeu o acesso); cookie `pc_ok` é só uma bandeira para a página não piscar o convite (`<html class="pc-ok">`, script no `_document`). O cookie é gravado: ao confirmar o cadastro (`/api/confirm`, volta para a edição que a pessoa lia); pelo link "Ler no site" do e-mail (`/api/entrar?t=<token>`, redireciona e o token não fica no endereço); por "Já assino" (`/api/entrar-por-email`, manda um link de acesso, resposta sempre igual, com freio por IP e por e-mail, `lib/throttle.js`).
+- **E-mail**: `readUrl` (emailTemplate) agora aponta o "Ler no site" para `/api/entrar`. Os links de compartilhar NUNCA levam token. Convite por indicação (cortesia) e e-mail de teste continuam com o link comum.
+- **Google**: JSON-LD com `isAccessibleForFree: false` e `hasPart` `.gate-card` (conteúdo com cadastro, para não ser tratado como disfarce). O robô vê o começo da edição, não o texto inteiro (é o preço de não entregar o resto a ninguém). Se quiser indexar o texto todo, é preciso liberar o Googlebot verificado, o que tem risco; não foi feito.
+- **Desligar**: `LEITURA_LIVRE=1` na Vercel abre tudo. O painel "Ver no site" mostra a edição cortada para o admin também (use "Já assino" com seu e-mail de assinante, ou LEITURA_LIVRE=1 por um momento).
+- **Removido**: `pages/api/editions.js` (lia a tabela antiga `newsletters`, sem uso).
+- **Testado** (banco simulado): 20 verificações. Cookie só para assinante ativo; pendente, descadastrado, token inválido e tag não resolvida não ganham acesso; 5 formas de redirecionamento aberto bloqueadas; `/api/leitura` 401 sem acesso; props da página sem nenhum trecho trancado; `[corte]` some do e-mail e da leitura; `LEITURA_LIVRE=1` desliga o muro. NÃO testado aqui: `next build` e a tela no navegador.

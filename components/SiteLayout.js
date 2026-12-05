@@ -6,11 +6,11 @@ import { site as S, temas } from "../lib/site";
 const Ctx = createContext(null);
 export const useSite = () => useContext(Ctx);
 
-export default function SiteLayout({ children, title, description, current, editionNumber, path = "/", noindex = false }) {
+export default function SiteLayout({ children, title, description, current, editionNumber, path = "/", noindex = false, article = null }) {
   const [menu, setMenu] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [toast, setToastText] = useState("");
-  const [sub, setSub] = useState({ done: false, email: "", pending: false });
+  const [sub, setSub] = useState({ done: false, email: "", nome: "", pending: false });
   const timer = useRef(null);
 
   useEffect(() => { setMenu(false); setMobile(false); }, [path]);
@@ -47,13 +47,30 @@ export default function SiteLayout({ children, title, description, current, edit
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         <link rel="canonical" href={url + path} />
         {noindex && <meta name="robots" content="noindex, nofollow" />}
-        <meta property="og:type" content="website" />
+        <meta property="og:type" content={article ? "article" : "website"} />
+        <meta property="og:locale" content="pt_BR" />
         <meta property="og:site_name" content={S.nome} />
         <meta property="og:title" content={fullTitle} />
         <meta property="og:description" content={desc} />
         <meta property="og:url" content={url + path} />
         <meta property="og:image" content={url + "/og.png"} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={fullTitle} />
+        <meta name="twitter:description" content={desc} />
+        <meta name="twitter:image" content={url + "/og.png"} />
+        {article && <meta property="article:published_time" content={String(article.date).slice(0, 10)} />}
+        <link rel="alternate" type="application/rss+xml" title={`${S.nome} (RSS)`} href={url + "/feed.xml"} />
+        {article && (
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+            "@context": "https://schema.org", "@type": "Article", headline: article.title, description: desc,
+            datePublished: String(article.date).slice(0, 10), inLanguage: "pt-BR", mainEntityOfPage: url + path,
+            image: url + "/og.png", author: { "@type": "Organization", name: S.nome }, publisher: { "@type": "Organization", name: S.nome, url },
+            // Edição com cadastro: avisa o Google que o resto exige e-mail (o corte não é "cloaking"). cssSelector = .gate-card.
+            ...(article.gated ? { isAccessibleForFree: false, hasPart: { "@type": "WebPageElement", isAccessibleForFree: false, cssSelector: ".gate-card" } } : {}),
+          }).replace(/</g, "\\u003c") }} />
+        )}
       </Head>
       <a className="skip" href="#app">Ir para o conteúdo</a>
       <header className="site-header">

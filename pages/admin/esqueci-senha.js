@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Head from 'next/head';
+import AdminStyles from '../../components/AdminStyles';
 
 export async function getServerSideProps() {
   return { props: {} };
@@ -35,6 +36,7 @@ export default function EsqueciSenhaPage() {
         <title>Esqueci minha senha — Admin Ponto Cego</title>
         <meta name="robots" content="noindex, nofollow" />
       </Head>
+      <AdminStyles />
       <div className="login-box">
         <div className="adm-brand">
           Ponto Cego

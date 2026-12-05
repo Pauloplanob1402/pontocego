@@ -3,6 +3,7 @@ import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { createClient } from "../lib/supabase/browserClient";
+import AdminStyles from "./AdminStyles";
 
 const MENU = [
   { href: "/admin", label: "Início" },
@@ -55,6 +56,7 @@ export default function AdminLayout({ title, adminUser, children, actions }) {
         <title>{title ? `${title} — Admin Ponto Cego` : "Admin Ponto Cego"}</title>
         <meta name="robots" content="noindex, nofollow" />
       </Head>
+      <AdminStyles />
       <aside className="admin-sidebar">
         <div className="adm-brand">Ponto Cego<small>Painel</small></div>
         <nav>{MENU.map((m) => <Link key={m.href} href={m.href} className={ativo(m.href) ? "active" : ""}>{m.label}</Link>)}</nav>

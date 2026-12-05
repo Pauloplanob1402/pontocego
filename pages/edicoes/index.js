@@ -17,6 +17,7 @@ export async function getServerSideProps() {
 export default function Arquivo({ items }) {
   return (
     <SiteLayout title={`Arquivo — ${BRAND.nome}`} active="edicoes" path="/edicoes" description="Todas as edições já enviadas do Ponto Cego.">
+      <div className="wrap">
       <div className="pagehead">
         <span className="kicker">Arquivo</span>
         <h1>Todas as edições</h1>
@@ -31,6 +32,7 @@ export default function Arquivo({ items }) {
             {n.preheader && <p className="pb">{n.preheader}</p>}
           </Link>
         ))}
+      </div>
       </div>
     </SiteLayout>
   );

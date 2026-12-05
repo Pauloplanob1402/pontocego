@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
+import AdminStyles from '../../components/AdminStyles';
 import { createClient } from '../../lib/supabase/browserClient';
 
 export async function getServerSideProps() {
@@ -54,6 +55,7 @@ export default function RedefinirSenhaPage() {
         <title>Nova senha — Admin Ponto Cego</title>
         <meta name="robots" content="noindex, nofollow" />
       </Head>
+      <AdminStyles />
       <div className="login-box">
         <div className="adm-brand">
           Ponto Cego
