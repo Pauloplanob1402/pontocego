@@ -30,7 +30,7 @@ export default function Sobre() {
           <p>Sugestões, dúvidas e correções: <a href={`mailto:${S.emailContato}`}>{S.emailContato}</a>.</p>
         </div>
         <section className="home-sec estreita" aria-label="Assinar">
-          <span className="kicker">Receba toda manhã</span>
+          <span className="kicker">Receba sem hora marcada</span>
           <div className="apoio-form esq"><SubscribeBox variant="hero" /></div>
         </section>
       </div>

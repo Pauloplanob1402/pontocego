@@ -52,7 +52,7 @@ export default function SubscribeBox({ variant = "final" }) {
     return (
       <div className="hero-ok" aria-live="polite">
         <h2>{titOk}</h2>
-        <p>{msgAcesso || (sub.pending ? `Enviamos um e-mail para ${sub.email}. Clique em “Confirmar minha inscrição”. ${AVISO_CAIXA}${naEdicao ? " Depois do clique, esta edição abre completa." : ""}` : `A próxima edição chega amanhã de manhã em ${sub.email}. ${AVISO_CAIXA}`)}</p>
+        <p>{msgAcesso || (sub.pending ? `Enviamos um e-mail para ${sub.email}. Clique em “Confirmar minha inscrição”. ${AVISO_CAIXA}${naEdicao ? " Depois do clique, esta edição abre completa." : ""}` : `A próxima edição chega em ${sub.email}, sem hora marcada. ${AVISO_CAIXA}`)}</p>
       </div>
     );
   }
@@ -75,7 +75,7 @@ export default function SubscribeBox({ variant = "final" }) {
           <button className="btn" type="submit" disabled={busy}>{busy ? "Enviando…" : "Quero receber"}</button>
         </form>
         {err && <p className="err" role="alert">{err}</p>}
-        <p className="hero-meta">Grátis · toda manhã · cancele quando quiser</p>
+        <p className="hero-meta">Grátis · sem hora marcada · cancele quando quiser</p>
       </div>
     );
   }
@@ -88,7 +88,7 @@ export default function SubscribeBox({ variant = "final" }) {
         <p className="lead">
           {msgAcesso ? msgAcesso : sub.pending
             ? <>Enviamos um e-mail para {sub.email}. Clique em “Confirmar minha inscrição”. {AVISO_CAIXA}{naEdicao ? " Depois do clique, esta edição abre completa." : ""}</>
-            : <>Confirmamos {sub.email}. A próxima edição chega amanhã de manhã. {AVISO_CAIXA}</>}
+            : <>Confirmamos {sub.email}. A próxima edição chega sem hora marcada. {AVISO_CAIXA}</>}
         </p>
       </section>
     );
@@ -97,7 +97,7 @@ export default function SubscribeBox({ variant = "final" }) {
   return (
     <section className={`subbox ${variant}`} aria-labelledby={id + "h"}>
       <span className="kicker">Newsletter diária</span>
-      <h2 id={id + "h"}>Receba o Ponto Cego todas as manhãs</h2>
+      <h2 id={id + "h"}>Receba o Ponto Cego quando menos esperar</h2>
       <p className="lead">O que está por trás das notícias, em 5 minutos. Com o seu nome no topo.</p>
       <form className="subform" onSubmit={onSubmit} noValidate>
         {campos}

@@ -321,7 +321,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
           {showFields && (
             <>
           <section className="adm-sec">
-            <h2>Espelho do Dia</h2><p className="sub">Um gancho curto e psicológico para abrir a manhã.</p>
+            <h2>Espelho do Dia</h2><p className="sub">Um gancho curto e psicológico para abrir a leitura.</p>
             <F label="Pergunta de abertura"><textarea value={c.espelho.texto} onChange={(e) => upd((x) => { x.espelho.texto = e.target.value; })} /></F>
             <F label="Linha de apoio"><textarea style={{ minHeight: 60 }} value={c.espelho.sub} onChange={(e) => upd((x) => { x.espelho.sub = e.target.value; })} /></F>
           </section>

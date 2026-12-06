@@ -135,3 +135,8 @@ Opcional futuro: botões de IA direto no painel (API da Anthropic, tem custo); f
 
 ## 05/12/2026: aviso de caixa de entrada único no site
 - `AVISO_CAIXA` (lib/site.js): "Não achou na caixa de entrada? Olhe o Spam: se estiver lá, clique em “Não é spam” e salve o remetente nos contatos." Usado em SubscribeBox (4 mensagens), EditionGate ("Já assino") e /confirmado. Sem endereço fixo, para valer enquanto o remetente (Sender/Brevo) é trocado para edicao@. Os e-mails (confirmação, boas-vindas, edição) ainda mostram o endereço real lido de SENDER_FROM_EMAIL.
+
+## 05/12/2026: sem promessa de horário (gatilho da surpresa)
+- O Ponto Cego não é newsletter matinal: edições saem em qualquer hora (ex.: 09h40, 10h31, 14h58, 18h03). Todo texto que prometia "toda manhã", "amanhã de manhã", "Até amanhã" ou "newsletter matinal" foi trocado por "sem hora marcada" / "quando menos esperar" / "Até a próxima" (site, e-mails de confirmação e boas-vindas, convite, prompts da IA).
+- Mantido de propósito: "diária"/"todo dia" (frequência, não horário) na tagline, Sobre, Termos e metadados. Decisão do Paulo se a promessa de frequência fica.
+- A saudação do e-mail continua seguindo o horário do envio (Bom dia/Boa tarde/Boa noite), o que combina com envio a qualquer hora.

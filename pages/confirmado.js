@@ -12,7 +12,7 @@ export default function Confirmado({ erro }) {
       <div className="wrap">
         <div className="pagehead">
           <h1 tabIndex={-1}>{erro ? "Este link não funcionou" : "Você está na lista"}</h1>
-          <p className="muted">{erro ? "O link pode ter expirado ou já foi usado. Assine de novo para receber outro e-mail de confirmação." : `A próxima edição chega de manhã. ${AVISO_CAIXA}`}</p>
+          <p className="muted">{erro ? "O link pode ter expirado ou já foi usado. Assine de novo para receber outro e-mail de confirmação." : `A próxima edição chega sem hora marcada. ${AVISO_CAIXA}`}</p>
           <p className="acao"><Link className="btn" href={erro ? "/assinar" : "/"}>{erro ? "Assinar de novo" : "Ler a edição de hoje"}</Link></p>
         </div>
       </div>

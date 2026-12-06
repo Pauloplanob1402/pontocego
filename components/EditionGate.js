@@ -78,13 +78,13 @@ export function LockedTeasers({ e }) {
 export function GateCard({ e }) {
   const livre = e.format === "livre";
   const itens = livre
-    ? ["O resto do texto, até o fim", "A ideia que fica", "Fontes e contexto", "Uma edição nova toda manhã, no seu e-mail"]
+    ? ["O resto do texto, até o fim", "A ideia que fica", "Fontes e contexto", "As próximas edições, sem hora marcada, no seu e-mail"]
     : [
       "O resto da história e a ideia-chave",
       (e.radar || []).length ? `No Radar: ${e.radar.length} notas, cada uma com seu ponto cego` : null,
       e.foraDeSerie && e.foraDeSerie.numero ? "Fora de Série: o número que ninguém espera" : null,
       "A Pausa: a indicação do dia e uma pergunta para você",
-      "Uma edição nova toda manhã, no seu e-mail",
+      "As próximas edições, sem hora marcada, no seu e-mail",
     ].filter(Boolean);
 
   return (

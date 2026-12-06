@@ -64,7 +64,7 @@ function LivreView({ e, prev, next }) {
       {!e.locked && (
         <section className="lt-assina" aria-label="Assinar">
           <span className="kicker">Newsletter diária</span>
-          <h2>Receba a próxima amanhã de manhã</h2>
+          <h2>A próxima chega quando você menos esperar</h2>
           <SubscribeBox variant="hero" />
         </section>
       )}
@@ -180,7 +180,7 @@ function LegacyView({ e, prev = null, next = null }) {
       {!e.locked && (
         <section className="lt-assina" aria-label="Assinar">
           <span className="kicker">Newsletter diária</span>
-          <h2>Receba a próxima amanhã de manhã</h2>
+          <h2>A próxima chega quando você menos esperar</h2>
           <p className="muted">O ponto cego de cada dia, em 5 minutos.</p>
           <SubscribeBox variant="hero" />
         </section>
