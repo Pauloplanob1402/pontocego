@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { site as S } from "../lib/site";
 import { useSite } from "./SiteLayout";
+import { AVISO_CAIXA } from "../lib/site";
 import { cleanName, isValidName, firstName } from "../lib/names";
 import { storeName } from "../lib/useReader";
 
@@ -44,14 +45,14 @@ export default function SubscribeBox({ variant = "final" }) {
 
   const oi = sub.nome ? `${sub.nome}, ` : "";
   const msgAcesso = sub.acesso === "liberado" ? "Abrindo a edição completa…"
-    : sub.acesso === "link" ? `Enviamos um link de acesso para ${sub.email}. Abra-o para ler a edição completa. Se não achar, olhe o Spam.` : "";
+    : sub.acesso === "link" ? `Enviamos um link de acesso para ${sub.email}. Abra-o para ler a edição completa. ${AVISO_CAIXA}` : "";
   const titOk = sub.acesso === "liberado" ? `${oi}abrindo a edição` : sub.acesso === "link" ? "Você já está na lista" : sub.pending ? `${oi}falta um clique` : `Pronto${sub.nome ? `, ${sub.nome}` : ""}. Você está na lista`;
 
   if (sub.done && hero) {
     return (
       <div className="hero-ok" aria-live="polite">
         <h2>{titOk}</h2>
-        <p>{msgAcesso || (sub.pending ? `Enviamos um e-mail para ${sub.email}. Clique em “Confirmar minha inscrição”. Se não achar, olhe o Spam e clique em “Não é spam”.${naEdicao ? " Depois do clique, esta edição abre completa." : ""}` : `A próxima edição chega amanhã de manhã em ${sub.email}. Se não chegar, olhe o Spam e as Promoções e clique em “Não é spam”.`)}</p>
+        <p>{msgAcesso || (sub.pending ? `Enviamos um e-mail para ${sub.email}. Clique em “Confirmar minha inscrição”. ${AVISO_CAIXA}${naEdicao ? " Depois do clique, esta edição abre completa." : ""}` : `A próxima edição chega amanhã de manhã em ${sub.email}. ${AVISO_CAIXA}`)}</p>
       </div>
     );
   }
@@ -86,8 +87,8 @@ export default function SubscribeBox({ variant = "final" }) {
         <h2>{titOk}</h2>
         <p className="lead">
           {msgAcesso ? msgAcesso : sub.pending
-            ? <>Enviamos um e-mail para {sub.email}. Clique em “Confirmar minha inscrição”. Se não achar, olhe o Spam, clique em “Não é spam” e salve o remetente nos contatos.{naEdicao ? " Depois do clique, esta edição abre completa." : ""}</>
-            : <>Confirmamos {sub.email}. A próxima edição chega amanhã de manhã. Se não aparecer, olhe o Spam e as Promoções e clique em “Não é spam”.</>}
+            ? <>Enviamos um e-mail para {sub.email}. Clique em “Confirmar minha inscrição”. {AVISO_CAIXA}{naEdicao ? " Depois do clique, esta edição abre completa." : ""}</>
+            : <>Confirmamos {sub.email}. A próxima edição chega amanhã de manhã. {AVISO_CAIXA}</>}
         </p>
       </section>
     );

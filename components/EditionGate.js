@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import SubscribeBox from "./SubscribeBox";
 import { useSite } from "./SiteLayout";
+import { AVISO_CAIXA } from "../lib/site";
 
 const temFlag = () => /(?:^|;\s*)pc_ok=1/.test(document.cookie);
 
@@ -120,7 +121,7 @@ function JaAssino() {
       setEstado(r.ok ? "enviado" : "erro");
     } catch (_) { setEstado("erro"); }
   }
-  if (estado === "enviado") return <p className="gate-ja ok" role="status">Pronto. Se este e-mail estiver na lista, o link de acesso chega em instantes. Olhe também o Spam.</p>;
+  if (estado === "enviado") return <p className="gate-ja ok" role="status">Pronto. Se este e-mail estiver na lista, o link de acesso chega em instantes. {AVISO_CAIXA}</p>;
   if (!aberto) return <p className="gate-ja"><button type="button" className="link" onClick={() => setAberto(true)}>Já assino. Receber link de acesso</button></p>;
   return (
     <form className="gate-ja-form" onSubmit={enviar} noValidate>

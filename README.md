@@ -6,7 +6,7 @@ Newsletter diária. Next.js (Pages Router) + Supabase (banco e login do admin) +
 ## O que veio da newsletter do Pavinatto
 Painel admin completo (login, esqueci a senha, administradores), editor de edições, prévia do e-mail, envio de teste, envio na hora e agendado,
 cron com proteção contra envio em dobro, sincronização do grupo da Sender com o Supabase, histórico de envios, enquete de 1 clique no e-mail,
-confirmação de e-mail (double opt-in), página pública de cada edição, arquivo, sitemap/robots, keep-alive do Supabase.
+confirmação de e-mail (double opt-in), página pública de cada edição, arquivo, sitemap/robots, feed RSS (`/feed.xml`), keep-alive do Supabase.
 
 ## O que ficou de fora (de propósito)
 Mercado Pago, Pix, cupom, certificados, assinatura de presente, divisão de receita, área "minha conta" e lembretes de pagamento.
@@ -71,15 +71,28 @@ No GitHub, Settings > Secrets and variables > Actions: crie `SUPABASE_URL` e `SU
 3. No site, inscreva outro e-mail: deve chegar o e-mail de confirmação; clique e veja o leitor ficar "Ativo".
 4. Na edição, "Enviar agora" e confira nos Envios e no painel de Campaigns da Sender.
 5. Confira no e-mail real: nome, links da enquete e "Cancelar inscrição".
+6. Muro: abra uma edição numa janela anônima (deve aparecer cortada com o convite). Assine com um e-mail seu, confirme pelo e-mail e veja a edição abrir inteira. Teste também "Já assino" e o botão "Ler no site" do e-mail.
 
 ## Rotina diária
-Admin > Edições > Nova edição (já sugere o próximo número) > preencher as 5 seções > Pré-visualizar > Enviar teste > Agendar ou Enviar agora.
+Admin > Edições > Nova edição (já sugere o próximo número). Os botões **Sugerir assunto** e **Sugerir livro** copiam um pedido pronto para colar na sua IA, já com o histórico das edições (não repete assunto nem livro). Cole a resposta em "Colar edição inteira", ponha o **[corte]** (veja "Muro de cadastro" abaixo) > Pré-visualizar > Enviar teste > Agendar ou Enviar agora.
+Ao **apagar** uma edição, as seguintes ainda não enviadas descem um número (005 vira 004). Edição já enviada nunca é renumerada (o número está no link do e-mail); se houver uma enviada depois, o buraco fica.
 Enviar publica a edição no site junto (o e-mail tem o botão "Ler no site"). "Publicar no site (sem enviar)" também existe.
+
+## Muro de cadastro (leitura completa só para assinantes)
+No site, quem não está na lista lê só o começo de cada edição (cortado no ponto de maior tensão) e vê o convite para assinar de graça. O resto do texto não vai para o navegador de quem não assinou. Assinante vê tudo.
+- **Onde cortar:** no texto da história, escreva `[corte]` sozinho em uma linha, logo depois da frase mais tensa (de 110 a 180 palavras desde o início). O prompt da IA já pede isso. Sem `[corte]`, o site corta sozinho perto de 130 palavras. No e-mail o texto sai completo e o marcador some.
+- **Como o assinante entra:** ao confirmar o cadastro (volta para a edição que lia), pelo botão "Ler no site" do e-mail, ou em "Já assino" (recebe um link de acesso por e-mail). Fica salvo no aparelho por 1 ano; quem se descadastra perde o acesso.
+- **Desligar o muro:** `LEITURA_LIVRE=1` na Vercel abre todas as edições para todo mundo (redeploy).
+- **Você no painel:** "Ver no site" mostra a edição cortada para você também. Para ler inteira, use "Já assino" com o e-mail de assinante, ou `LEITURA_LIVRE=1` por um momento.
+- **Busca (Google):** o robô vê só o começo da edição; a página avisa que o resto exige cadastro. Cada link de acesso por e-mail conta no limite de envio do plano.
+- Detalhes técnicos: `lib/newsletter/teaser.js`, `lib/leitor.js`, `pages/api/{leitura,entrar,entrar-por-email}.js`, `components/EditionGate.js` (e a seção 05/12/2026 do CONTINUIDADE_PONTO_CEGO.md).
 
 ## Pontos para conferir (não consegui testar sem suas contas)
 - Variáveis da Sender no HTML: `{{ token }}` (campo personalizado) e `{$unsubscribe_link}` (rodapé). Nos testes elas aparecem em texto cru. No primeiro envio real, abra o e-mail e confira o link "Cancelar inscrição" e os links da enquete. Se algum aparecer cru, ajuste `SENDER_TOKEN_TAG` / `SENDER_UNSUB_TAG` na Vercel.
 - Leitura do grupo (`GET /groups/{id}/subscribers`) e criação do campo `token`: confira no primeiro envio que os leitores entram no grupo e que o campo existe em Subscribers > Fields.
-- Termos de uso e Política de Privacidade são um rascunho: peça revisão antes de divulgar.
+- Termos de uso e Política de Privacidade são um rascunho: peça revisão antes de divulgar. Inclua o cookie de acesso do muro (`pc_leitor`, `pc_ok`) e o `pc_nome` (nome do leitor, guardado no aparelho).
+- Primeiro deploy: rode `npm run build` e veja home, arquivo, uma edição e o painel em 390px e 1280px. As fontes (Playfair e Inter) só carregam de verdade com internet.
+- No Gmail, "Mostrar original" de uma edição: SPF, DKIM e DMARC = PASS. `SENDER_FROM_EMAIL` é o endereço que o aviso de spam manda o leitor salvar.
 - Links antigos `ptcego.com.br/#edicao-001` (e-mails já enviados) são redirecionados para `/edicoes/001` pelo navegador.
 - Edições "pauta" de exemplo do site antigo não foram migradas (só a 001).
 

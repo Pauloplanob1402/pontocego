@@ -1,11 +1,25 @@
-# PROGRESSO — Ponto Cego (app Next.js + Supabase + Brevo)
+# PROGRESSO — Ponto Cego (app Next.js + Supabase + Sender, ou Brevo)
 Base: cópia da engenharia do projeto Sem Mimimi/Pavinatto. Admin único: Paulo Nascimento.
 Decisão: Ponto Cego é GRATUITO (newsletter diária). Pagamentos/Pix/cupom/presente/certificado/receitas/depoimentos/doação removidos.
 
-## Feito
+## ESTADO ATUAL E PENDÊNCIAS (leia primeiro, atualizado em 05/12/2026)
+Pronto: site público redesenhado, painel, editor, envio e agendamento, saudação por horário, renumeração ao apagar, títulos em destaque, aviso de spam, e-mail enxuto, Sugerir assunto/livro, limpeza do código legado, RSS, **muro de cadastro** (leitura completa só para assinantes).
+Pendente (do lado do Paulo, nada disso é código):
+- [ ] `npm run build` no primeiro deploy e conferir home, arquivo, edição e painel no celular e no computador.
+- [ ] Vercel: `SENDER_FROM_EMAIL` (e `EMAIL_PUBLIC_SENDER`, se quiser outro) corretos; `LEITURA_LIVRE` vazio.
+- [ ] Teste do muro: janela anônima (edição cortada), assinar, confirmar, edição abre inteira; "Já assino"; botão "Ler no site" do e-mail.
+- [ ] Primeiro envio real: `{{ token }}` e `{$firstname}` viram valores; "Mostrar original" com SPF/DKIM/DMARC = PASS.
+- [ ] Fontes reais (Playfair e Inter) no ar.
+- [ ] Revisar Termos e Política de Privacidade (incluir cookies `pc_leitor`, `pc_ok` e `pc_nome`).
+- [ ] Decidir se a terracota fica em barras e etiquetas ou só em botões.
+Opcional futuro: botões de IA direto no painel (API da Anthropic, tem custo); freio de e-mails de acesso em tabela do Supabase.
+
+## Histórico das primeiras etapas (concluído)
+
+### Feito
 - [x] Cópia da base para /home/claude/ponto-cego-app
 
-## Fazer (marque ao concluir)
+### Fazer (concluído)
 - [x] Removidos módulos Pavinatto (arquivos apagados; faltam limpar referências em envios.js, cron, assinantes.js, AdminLayout, index, SiteLayout, _document)
 - [x] Novo schema.sql limpo + primeiro-admin.sql (Paulo) feitos
 - [x] /api/subscribe gratuito -> Supabase + Brevo (feito); site público (home, sobre, arquivo, edição, termos, privacidade) feito; CSS novo feito
@@ -118,3 +132,6 @@ Decisão: Ponto Cego é GRATUITO (newsletter diária). Pagamentos/Pix/cupom/pres
 - **Desligar**: `LEITURA_LIVRE=1` na Vercel abre tudo. O painel "Ver no site" mostra a edição cortada para o admin também (use "Já assino" com seu e-mail de assinante, ou LEITURA_LIVRE=1 por um momento).
 - **Removido**: `pages/api/editions.js` (lia a tabela antiga `newsletters`, sem uso).
 - **Testado** (banco simulado): 20 verificações. Cookie só para assinante ativo; pendente, descadastrado, token inválido e tag não resolvida não ganham acesso; 5 formas de redirecionamento aberto bloqueadas; `/api/leitura` 401 sem acesso; props da página sem nenhum trecho trancado; `[corte]` some do e-mail e da leitura; `LEITURA_LIVRE=1` desliga o muro. NÃO testado aqui: `next build` e a tela no navegador.
+
+## 05/12/2026: aviso de caixa de entrada único no site
+- `AVISO_CAIXA` (lib/site.js): "Não achou na caixa de entrada? Olhe o Spam: se estiver lá, clique em “Não é spam” e salve o remetente nos contatos." Usado em SubscribeBox (4 mensagens), EditionGate ("Já assino") e /confirmado. Sem endereço fixo, para valer enquanto o remetente (Sender/Brevo) é trocado para edicao@. Os e-mails (confirmação, boas-vindas, edição) ainda mostram o endereço real lido de SENDER_FROM_EMAIL.

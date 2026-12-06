@@ -109,13 +109,15 @@ Nada pendente do redesign. Sugestões para depois (opcionais):
 - Rodar `npm run build` e abrir as telas em 390px/1280px numa máquina com internet (fontes reais).
 - Testar `/admin/*` com `.env` real: o admin herda `--serif`/`--sans`, então a troca de fontes também o afeta (só o carregamento mudou, não os estilos).
 
-### Pendências técnicas conhecidas (já existiam antes da Etapa 1)
-- Build emite avisos de import (`emailProvider`, `dispatchNewsletterNow`, `scheduleNewsletter`, `buildNewsletterEmailHtml/Text`) vindos de `pages/api/newsletter/*` (rotas legadas). Não bloqueiam o build, mas convém limpar ou apontar para `pages/api/admin/*`.
-- `SubscribeForm.js` (com campo nome) não é usado pelas páginas atuais; usado só `SubscribeBox`.
-- `/admin/login` retorna 500 localmente sem as variáveis do Supabase (esperado sem `.env`); testar com `.env` real.
-- `SubscribeBox` variantes `final`/`compact` agora só servem a quem as chamar de novo (nenhuma página atual usa `final`); pode ser enxugado.
-- Linhas de `PROGRESSO.md` são do projeto base anterior; este arquivo é a referência atual.
-- A home e o arquivo mostram só cartões; a leitura completa está em `/edicoes/[numero]` (layout novo da Etapa 3).
+### Pendências técnicas (atualizado em 05/12/2026)
+- **Resolvido:** avisos de import do build (rotas legadas `pages/api/newsletter/*` removidas) e `SubscribeForm.js` (removido). Ver "Atualização 04/12/2026".
+- Rodar `npm run build` e abrir as telas em 390px/1280px numa máquina com internet (fontes reais). Nunca foi rodado nos ajustes de 04 e 05/12.
+- Testar `/admin/*` e o muro de cadastro com `.env` real (`/admin/login` retorna 500 local sem as variáveis do Supabase).
+- `SubscribeBox` variante `compact` e `final` podem ser enxugadas se nenhuma página as usar.
+- Freio dos e-mails de "link de acesso" (`lib/throttle.js`) é em memória por instância; se houver abuso, mover para uma tabela do Supabase.
+- Revisar Termos e Política de Privacidade (inclui os cookies `pc_leitor`/`pc_ok`).
+- `PROGRESSO.md` tem histórico do projeto base; o bloco "Estado atual" no topo é a referência.
+- A home e o arquivo mostram só cartões; a leitura está em `/edicoes/[numero]`, que agora vem cortada para quem não assina.
 
 ---
 
