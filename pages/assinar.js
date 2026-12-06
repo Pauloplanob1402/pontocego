@@ -4,10 +4,10 @@ import { site as S, secoes } from "../lib/site";
 
 export default function Assinar() {
   return (
-    <SiteLayout title="Assinar" description="Receba o Ponto Cego sem hora marcada: uma edição por dia, cinco seções, cinco minutos de leitura." current="assinar" path="/assinar">
+    <SiteLayout title="Assinar" description="Receba o Ponto Cego no seu e-mail, sem hora marcada: cinco seções, 5 a 6 minutos de leitura, grátis por enquanto." current="assinar" path="/assinar">
       <div className="wrap">
         <div className="pagehead">
-          <h1 tabIndex={-1}>Um ponto cego a menos, todo dia</h1>
+          <h1 tabIndex={-1}>Um ponto cego a menos, quando você menos esperar</h1>
           <p className="muted">{S.taglineAlt}</p>
         </div>
         <div className="apoio-form"><SubscribeBox variant="hero" /></div>

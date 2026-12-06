@@ -9,7 +9,7 @@ export default function Termos() {
         <div className="about texto">
           <p>Ao se inscrever no Ponto Cego ou usar este site, você concorda com os termos abaixo.</p>
           <h2>O serviço</h2>
-          <p>Newsletter diária e gratuita, enviada por e-mail e publicada neste site. O conteúdo é informativo e de opinião e não substitui orientação profissional (jurídica, médica, financeira ou psicológica).</p>
+          <p>Newsletter gratuita, enviada por e-mail e publicada neste site. O conteúdo é informativo e de opinião e não substitui orientação profissional (jurídica, médica, financeira ou psicológica).</p>
           <h2>Inscrição e cancelamento</h2>
           <p>Você se inscreve com um e-mail que seja seu. Pode cancelar a qualquer momento pelo link no rodapé de cada edição.</p>
           <h2>Propriedade intelectual</h2>

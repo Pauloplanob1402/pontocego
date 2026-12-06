@@ -34,9 +34,12 @@ export default function Home({ cards }) {
       <div className="wrap">
         <section className="hero" aria-labelledby="hero-t">
           <ReaderGreeting />
-          <span className="kicker">Newsletter diária</span>
-          <h1 id="hero-t" tabIndex={-1}>O que todo mundo vê. E o que ninguém notou.</h1>
-          <p className="sub">Todo dia, uma notícia vista por um ângulo que você ainda não tinha. Cinco minutos, de graça.</p>
+          <span className="kicker">Newsletter</span>
+          <h1 id="hero-t" tabIndex={-1}>Todo mundo olha para a mesma notícia. Poucos veem o que realmente está acontecendo.</h1>
+          <p className="sub">Uma edição de 5 a 6 minutos com o detalhe psicológico por trás da política, do comportamento e do mundo. Chega sem hora marcada, com o seu nome no topo.</p>
+          {latest && latest.espelho && (
+            <blockquote className="hero-espelho"><span className="kicker">Espelho do Dia</span><p>{latest.espelho}</p></blockquote>
+          )}
           <SubscribeBox variant="hero" />
         </section>
 

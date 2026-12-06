@@ -45,7 +45,7 @@ export function useFullEdition(e) {
     return () => { vivo = false; };
   }, [e.id, e.locked, tick]);
 
-  return { edition: full || e };
+  return { edition: full || e, assinante: !!full }; // assinante = a edição completa veio de /api/leitura
 }
 
 const Lock = () => (
@@ -93,10 +93,10 @@ export function GateCard({ e }) {
       <section className="gate-card" aria-label="Continue lendo">
         <span className="kicker">Restam {e.restamMin} min de leitura</span>
         <h2>Falta o melhor: o ponto cego.</h2>
-        <p className="gate-sub">Continue de graça. Basta o seu e-mail e a edição abre completa.</p>
+        <p className="gate-sub">Continue de graça: deixe seu nome e seu e-mail e a edição abre completa.</p>
         <ul className="gate-list">{itens.map((t) => <li key={t}>{t}</li>)}</ul>
-        <SubscribeBox variant="hero" />
-        <p className="gate-fine">Grátis, sem spam. Cancele quando quiser, com um clique.</p>
+        <SubscribeBox variant="hero" botao="Ler o resto de graça" />
+        <p className="gate-fine">Grátis por enquanto, sem spam. Cancele quando quiser.</p>
         <JaAssino />
       </section>
     </>

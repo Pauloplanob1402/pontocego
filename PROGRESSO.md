@@ -140,3 +140,12 @@ Opcional futuro: botões de IA direto no painel (API da Anthropic, tem custo); f
 - O Ponto Cego não é newsletter matinal: edições saem em qualquer hora (ex.: 09h40, 10h31, 14h58, 18h03). Todo texto que prometia "toda manhã", "amanhã de manhã", "Até amanhã" ou "newsletter matinal" foi trocado por "sem hora marcada" / "quando menos esperar" / "Até a próxima" (site, e-mails de confirmação e boas-vindas, convite, prompts da IA).
 - Mantido de propósito: "diária"/"todo dia" (frequência, não horário) na tagline, Sobre, Termos e metadados. Decisão do Paulo se a promessa de frequência fica.
 - A saudação do e-mail continua seguindo o horário do envio (Bom dia/Boa tarde/Boa noite), o que combina com envio a qualquer hora.
+
+## 05/12/2026: copy de captação (decisões do Paulo)
+- **Sem promessa de frequência nem de horário**: tirados "diária", "todo dia", "uma edição por dia" (site, metadados, Sobre, Termos, tagline, brand). A aposta é o inesperado ("sem hora marcada", "quando menos esperar").
+- **Escassez honesta**: o Paulo pretende cobrar e ter patrocinadores, então a frase é "Grátis por enquanto" (formulário, convite do muro, bloco final).
+- **Formulário**: título "Todo mundo olha para a mesma notícia. Poucos veem o que realmente está acontecendo.", botão "Receber a próxima edição" (no muro: "Ler o resto de graça"), nome mantido e destacado ("O seu nome vai no topo de cada edição").
+- **Espelho do Dia** da última edição aparece acima do formulário da home (`.hero-espelho`).
+- **Fim da edição**: assinante vê "Mande para quem só vê a manchete" + link para /indicar; quem lê sem ser assinante (muro desligado) vê o cadastro.
+- Removido do texto: "1 clique" para sair (o descadastro tem uma página de confirmação).
+- A revisar: Termos e Política de Privacidade para plano pago futuro, patrocínio e publicidade (identificar anúncio como publicidade).

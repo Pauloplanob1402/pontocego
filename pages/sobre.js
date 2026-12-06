@@ -12,11 +12,11 @@ const PRINCIPIOS = [
 
 export default function Sobre() {
   return (
-    <SiteLayout title="Sobre" description="O Ponto Cego é uma newsletter diária sobre política, tecnologia, comportamento, cultura e mundo, com um olhar psicológico." current="sobre" path="/sobre">
+    <SiteLayout title="Sobre" description="O Ponto Cego é uma newsletter sobre política, tecnologia, comportamento, cultura e mundo, com um olhar psicológico." current="sobre" path="/sobre">
       <div className="wrap">
         <div className="pagehead esq">
           <h1 tabIndex={-1}>Sobre o Ponto Cego</h1>
-          <p className="muted">Uma newsletter diária com um olhar psicológico sobre o que as notícias deixam de fora.</p>
+          <p className="muted">Uma newsletter com um olhar psicológico sobre o que as notícias deixam de fora.</p>
         </div>
         <div className="about texto">
           <p>Em cada edição procuramos o que costuma passar despercebido: vieses, incentivos invisíveis, medos, o desejo de pertencer, mecanismos de poder. Política, tecnologia, comportamento, cultura e mundo.</p>

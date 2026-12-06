@@ -104,7 +104,7 @@ footer nav a{color:var(--ink)}
 .hero{max-width:46rem;margin:0 auto;padding:clamp(28px,7vw,76px) 0 clamp(8px,3vw,28px);text-align:left}
 @media (min-width:820px){.hero{text-align:center}}
 .hero .kicker{display:block;margin-bottom:16px}
-.hero h1{font-weight:900;font-size:clamp(2.35rem,9.2vw,4.4rem);line-height:1.04;letter-spacing:-.02em}
+.hero h1{font-weight:900;font-size:clamp(1.95rem,6.6vw,3.2rem);line-height:1.08;letter-spacing:-.018em;text-wrap:balance}
 .hero .sub{font-size:clamp(1.05rem,3.2vw,1.28rem);line-height:1.5;color:var(--ink-2);margin:18px 0 0;max-width:34rem}
 @media (min-width:820px){.hero .sub{margin-left:auto;margin-right:auto}}
 .hero-form{margin-top:26px;max-width:34rem}
@@ -403,3 +403,7 @@ p,li{text-wrap:pretty}
 .gate-loading{display:none;margin:0 0 40px;padding:18px 20px;border-left:4px solid var(--terra);background:var(--paper-2);font:600 .95rem var(--sans);color:var(--ink-2)}
 .pc-ok .gate-loading{display:block}
 .pc-ok .gate-card,.pc-ok .gate-teasers{display:none}
+
+/* Espelho do Dia acima do formulário da home: a pergunta abre a curiosidade antes do botão */
+.hero-espelho{max-width:34rem;margin:20px auto 22px;padding:14px 18px;border-left:4px solid var(--terra);background:var(--paper-2);text-align:left}
+.hero-espelho p{margin:6px 0 0;font-family:var(--serif);font-style:italic;font-size:1.12rem;line-height:1.45;color:var(--ink)}

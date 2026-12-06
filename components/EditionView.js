@@ -15,14 +15,36 @@ export const temaNome = (id) => (temas.find((t) => t.id === id) || {}).nome || i
 
 const appUrl = () => (process.env.NEXT_PUBLIC_APP_URL || S.url).replace(/\/$/, "");
 
-export default function EditionView({ e: dado, prev = null, next = null }) {
-  // A página pública traz só o começo da edição (e.locked). Assinante: a edição completa chega por /api/leitura.
-  const { edition: e } = useFullEdition(dado);
-  if (e.format === "livre") return <LivreView e={e} prev={prev} next={next} />;
-  return <LegacyView e={e} prev={prev} next={next} />;
+/** Fim da edição lida por inteiro. Assinante já está na lista: o convite é para indicar. Só quem lê sem ser assinante
+ *  (muro desligado com LEITURA_LIVRE=1) vê o cadastro. */
+function FimDaEdicao({ assinante }) {
+  if (assinante) {
+    return (
+      <section className="lt-assina" aria-label="Indicar a um amigo">
+        <span className="kicker">Gostou?</span>
+        <h2>Mande para quem só vê a manchete</h2>
+        <p className="muted">Quem você indicar lê o começo de graça e entra na lista se quiser.</p>
+        <p className="acao"><Link className="btn" href="/indicar">Indicar um amigo</Link></p>
+      </section>
+    );
+  }
+  return (
+    <section className="lt-assina" aria-label="Assinar">
+      <span className="kicker">Newsletter</span>
+      <h2>A próxima chega quando você menos esperar</h2>
+      <SubscribeBox variant="hero" />
+    </section>
+  );
 }
 
-function LivreView({ e, prev, next }) {
+export default function EditionView({ e: dado, prev = null, next = null }) {
+  // A página pública traz só o começo da edição (e.locked). Assinante: a edição completa chega por /api/leitura.
+  const { edition: e, assinante } = useFullEdition(dado);
+  if (e.format === "livre") return <LivreView e={e} prev={prev} next={next} assinante={assinante} />;
+  return <LegacyView e={e} prev={prev} next={next} assinante={assinante} />;
+}
+
+function LivreView({ e, prev, next, assinante }) {
   const { copy } = useSite();
   const permalink = `${appUrl()}/edicoes/${e.id}`;
   const wa = (t) => waUrl(quoteShareText({ text: t, permalink }));
@@ -61,13 +83,7 @@ function LivreView({ e, prev, next }) {
       )}
       {fontes.length > 0 && <details className="lt-src"><summary>Fontes e contexto</summary><ul>{fontes.map((x, n) => <li key={n} dangerouslySetInnerHTML={{ __html: sourceToHtml(x) }} />)}</ul></details>}
       <ShareBar title={e.title} pontoCego={e.pontoCego} permalink={permalink} min={e.readMin} />
-      {!e.locked && (
-        <section className="lt-assina" aria-label="Assinar">
-          <span className="kicker">Newsletter diária</span>
-          <h2>A próxima chega quando você menos esperar</h2>
-          <SubscribeBox variant="hero" />
-        </section>
-      )}
+      {!e.locked && <FimDaEdicao assinante={assinante} />}
       <nav className="lt-nav" aria-label="Outras edições">
         {prev && (<Link className="pv" href={`/edicoes/${prev.id}`}><span className="dir">← Edição anterior</span><span className="tt">{prev.title}</span><span className="dt">nº {prev.id} · {shortDate(prev.date)}</span></Link>)}
         {next && (<Link className="nx" href={`/edicoes/${next.id}`}><span className="dir">Próxima edição →</span><span className="tt">{next.title}</span><span className="dt">nº {next.id} · {shortDate(next.date)}</span></Link>)}
@@ -77,7 +93,7 @@ function LivreView({ e, prev, next }) {
   );
 }
 
-function LegacyView({ e, prev = null, next = null }) {
+function LegacyView({ e, prev = null, next = null, assinante = false }) {
   const { copy } = useSite();
   const permalink = `${appUrl()}/edicoes/${e.id}`;
   const quote = (t) => `“${t}” — ${S.nome} · ${S.dominio}`;
@@ -177,14 +193,7 @@ function LegacyView({ e, prev = null, next = null }) {
       </section>}
 
       <ShareBar title={e.title || a.titulo} pontoCego={e.pontoCego} permalink={permalink} min={e.readMin} />
-      {!e.locked && (
-        <section className="lt-assina" aria-label="Assinar">
-          <span className="kicker">Newsletter diária</span>
-          <h2>A próxima chega quando você menos esperar</h2>
-          <p className="muted">O ponto cego de cada dia, em 5 minutos.</p>
-          <SubscribeBox variant="hero" />
-        </section>
-      )}
+      {!e.locked && <FimDaEdicao assinante={assinante} />}
 
       <nav className="lt-nav" aria-label="Outras edições">
         {prev && (

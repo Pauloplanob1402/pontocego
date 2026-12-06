@@ -7,7 +7,7 @@ import { AVISO_CAIXA } from "../lib/site";
 import { cleanName, isValidName, firstName } from "../lib/names";
 import { storeName } from "../lib/useReader";
 
-export default function SubscribeBox({ variant = "final" }) {
+export default function SubscribeBox({ variant = "final", botao = "Receber a próxima edição" }) {
   const hero = variant === "hero";
   const id = useId();
   const { sub, setSub, showToast } = useSite();
@@ -60,9 +60,9 @@ export default function SubscribeBox({ variant = "final" }) {
   const campos = (
     <>
       <label className="sr" htmlFor={id + "n"}>Como podemos te chamar?</label>
-      <input id={id + "n"} name="nome" type="text" className="f-nome" autoComplete="given-name" maxLength={80} placeholder="Seu nome" required />
+      <input id={id + "n"} name="nome" type="text" className="f-nome" autoComplete="given-name" maxLength={80} placeholder="Seu primeiro nome" required />
       <label className="sr" htmlFor={id}>Seu e-mail</label>
-      <input id={id} name="email" type="email" inputMode="email" autoComplete="email" placeholder={hero ? "seu@email.com" : "voce@exemplo.com"} required />
+      <input id={id} name="email" type="email" inputMode="email" autoComplete="email" placeholder="Seu melhor e-mail" required />
       <input className="hp" type="text" name="pc_isca" tabIndex={-1} autoComplete="off" aria-hidden="true" readOnly data-lpignore="true" data-1p-ignore="true" data-bwignore="true" />
     </>
   );
@@ -72,10 +72,10 @@ export default function SubscribeBox({ variant = "final" }) {
       <div className="hero-form">
         <form className="subform" onSubmit={onSubmit} noValidate>
           {campos}
-          <button className="btn" type="submit" disabled={busy}>{busy ? "Enviando…" : "Quero receber"}</button>
+          <button className="btn" type="submit" disabled={busy}>{busy ? "Enviando…" : botao}</button>
         </form>
         {err && <p className="err" role="alert">{err}</p>}
-        <p className="hero-meta">Grátis · sem hora marcada · cancele quando quiser</p>
+        <p className="hero-meta">O seu nome vai no topo de cada edição. Grátis por enquanto, sem spam, cancele quando quiser.</p>
       </div>
     );
   }
@@ -96,16 +96,16 @@ export default function SubscribeBox({ variant = "final" }) {
 
   return (
     <section className={`subbox ${variant}`} aria-labelledby={id + "h"}>
-      <span className="kicker">Newsletter diária</span>
-      <h2 id={id + "h"}>Receba o Ponto Cego quando menos esperar</h2>
-      <p className="lead">O que está por trás das notícias, em 5 minutos. Com o seu nome no topo.</p>
+      <span className="kicker">Newsletter</span>
+      <h2 id={id + "h"}>Todo mundo olha para a mesma notícia. Poucos veem o que realmente está acontecendo.</h2>
+      <p className="lead">Uma edição de 5 a 6 minutos com o detalhe psicológico por trás da política, do comportamento e do mundo. Chega sem hora marcada, com o seu nome no topo.</p>
       <form className="subform" onSubmit={onSubmit} noValidate>
         {campos}
-        <button className="btn" type="submit" disabled={busy}>{busy ? "Enviando…" : "Quero receber"}</button>
+        <button className="btn" type="submit" disabled={busy}>{busy ? "Enviando…" : botao}</button>
         {err && <p className="err" role="alert">{err}</p>}
       </form>
       <ul className="promise">{S.promessa.map((p) => <li key={p}>{p}</li>)}</ul>
-      <p className="dom">Grátis. Cancele quando quiser. Ao assinar, você aceita os <Link href="/termos-de-uso">Termos</Link> e a <Link href="/privacidade">Privacidade</Link>.</p>
+      <p className="dom">Grátis por enquanto. Cancele quando quiser. Ao assinar, você aceita os <Link href="/termos-de-uso">Termos</Link> e a <Link href="/privacidade">Privacidade</Link>.</p>
     </section>
   );
 }

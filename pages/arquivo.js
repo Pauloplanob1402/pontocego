@@ -9,12 +9,12 @@ export async function getServerSideProps({ res }) {
 
 export default function Arquivo({ cards }) {
   return (
-    <SiteLayout title="Arquivo" description="Todas as edições do Ponto Cego, uma ideia por dia." current="arquivo" path="/arquivo">
+    <SiteLayout title="Arquivo" description="Todas as edições do Ponto Cego, uma ideia em cada edição." current="arquivo" path="/arquivo">
       <div className="wrap">
         <header className="pagehead">
           <span className="kicker">Arquivo</span>
           <h1 tabIndex={-1}>Edições anteriores</h1>
-          <p className="muted">Uma ideia por dia, em uma frase.</p>
+          <p className="muted">Uma ideia em cada edição, em uma frase.</p>
         </header>
         <div className="arq">
           <Chips />

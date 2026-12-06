@@ -35,7 +35,7 @@ export default function SiteLayout({ children, title, description, current, edit
   }, [showToast]);
 
   const fullTitle = title ? `${title} · ${S.nome}` : `${S.nome} — ${S.tagline}`;
-  const desc = description || "O detalhe psicológico por trás do que move o mundo, todo dia. Newsletter diária sobre política, tecnologia, comportamento, cultura e mundo.";
+  const desc = description || "O detalhe psicológico por trás do que move o mundo. Newsletter sobre política, tecnologia, comportamento, cultura e mundo.";
   const url = (process.env.NEXT_PUBLIC_APP_URL || S.url).replace(/\/$/, "");
   const A = (href, text, key) => <Link href={href} aria-current={current === key ? "page" : undefined}>{text}</Link>;
 
