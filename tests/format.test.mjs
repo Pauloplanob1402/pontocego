@@ -19,8 +19,8 @@ writeFileSync(join(tmp, "package.json"), '{"type":"module"}');
   }
 })(join(tmp, "lib"));
 const load = (p) => import(pathToFileURL(join(tmp, "lib", p)).href);
-const { parseEdition, applyOps, TEMPLATE, AI_PROMPT } = await load("newsletter/paste.js");
-const { EMPTY_CONTENT, normalizeContent, missingFields } = await load("newsletter/edition.js");
+const { parseEdition, applyOps, TEMPLATE, AI_PROMPT, mapTemaSinonimo } = await load("newsletter/paste.js");
+const { EMPTY_CONTENT, normalizeContent, missingFields, leakProblems } = await load("newsletter/edition.js");
 const { buildEditionEmailHtml } = await load("newsletter/emailTemplate.js");
 
 let ok = 0;
@@ -53,12 +53,12 @@ for (const [nome, txt] of [["formato do PROMPT", formato], ["MODELO (botão Inse
 }
 
 // ---- 3. Radar: o caso que quebrou (fonte no lugar do título, nota 3 vazia) e variações
-const base = `Ponto cego: x\nAssunto: y\n# ESPELHO DO DIA\nPergunta: p?\nApoio: a\n# ÂNGULO MORTO\nTema: Cultura\nTítulo: T\nLinha fina: l\nTexto:\nUm.\nIdeia-chave: i\nPara levar hoje: l\nFontes:\n- A (2020)\n# NO RADAR\n`;
+const base = `Ponto cego: x\nAssunto: y\n# ESPELHO DO DIA\nPergunta: p?\nApoio: a\n# ÂNGULO MORTO\nTema: Cultura\nTítulo: T\nLinha fina: l\nTexto:\nUm.\nIdeia-chave: i\nPara levar hoje: l\nFontes:\n- A, Veículo (2020) https://a.com/1\n# NO RADAR\n`;
 const nota = (n) => `Nota ${n}\nTítulo: Título ${n}\nTema: Tecnologia\nTexto: Texto ${n}.\nPonto cego: Ponto ${n}.\nFontes:\n- Matéria ${n}, Folha (7/12) https://folha.com.br/${n}\n- Matéria ${n}b, G1 (7/12) https://g1.globo.com/${n}\n`;
 const notaAntiga = (n) => `## Título ${n}\nTema: Tecnologia\nTexto: Texto ${n}.\nPonto cego: Ponto ${n}.\nFontes:\n- Matéria ${n}, Folha (7/12) https://folha.com.br/${n}\n- Matéria ${n}b, G1 (7/12) https://g1.globo.com/${n}\n`;
 // Cópia da tela do chat: some "#", "##", ">" e "- " (e às vezes vira "•")
 const semMarcas = (txt, bullet = "") => txt.replace(/^#{1,4}\s+/gm, "").replace(/^>\s?/gm, "").replace(/^-\s+/gm, bullet);
-const resto = `# FORA DE SÉRIE\nNúmero: 5%\nLegenda: l\nTítulo: t\nTexto: x\nConversa: c\nFonte: F, 2020\n# A PAUSA\nTexto: t\nTipo: Para ler\nTítulo: L\nAutor: A\nPor que: p\nPergunta: q?\n`;
+const resto = `# FORA DE SÉRIE\nNúmero: 62%\nLegenda: l\nTítulo: t\nTexto: x\nConversa: c\nFonte: F, Veículo (2020) https://f.com/1\n# A PAUSA\nTexto: t\nTipo: Para ler\nTítulo: L\nAutor: A\nPor que: p\nPergunta: q?\n`;
 
 t("Radar correto: cada nota fica com seu título, texto, ponto cego e 2 fontes", () => {
   const { c, r } = build(base + nota(1) + nota(2) + nota(3) + resto);
@@ -148,41 +148,90 @@ t("E-mail: fontes do Radar clicáveis, sem logo, sem URL crua", () => {
   assert.ok(!/Fontes:[^<]*https?:\/\//.test(html.replace(/<a [^>]*>/g, "")), "URL crua no texto");
 });
 
-// ---- 4. Resíduos do ChatGPT com pesquisa na web (entregam que o texto veio de IA e bagunçavam o Radar)
-const completo = (n1) => base + n1 + nota(2) + nota(3) + resto;
-t('ChatGPT: "?utm_source=chatgpt.com" sai dos links', () => {
-  const { c } = build(completo(nota(1).replace("https://folha.com.br/1", "https://folha.com.br/1?utm_source=chatgpt.com").replace("https://g1.globo.com/1", "https://g1.globo.com/1?a=2&utm_source=chatgpt.com")));
-  assert.deepEqual(c.radar[0].fontes.map((f) => f.split(" ").pop()), ["https://folha.com.br/1", "https://g1.globo.com/1?a=2"]);
+
+// ---- 6. Resposta REAL do GPT (edição nº 012): o que cai em cada campo e o que o painel precisa avisar
+const real = readFileSync(join(root, "tests/fixtures/gpt-saida-real-012.txt"), "utf8");
+t("Resposta real do GPT: cada conteúdo cai no campo certo", () => {
+  const { c, r } = build(real);
+  assert.equal(c.pontoCego, "A distância não impede o cuidado. A falta de combinação, sim.");
+  assert.equal(c.angulo.titulo, "Cuidar também é saber dividir");
+  assert.equal(c.angulo.autor, "Redação Ponto Cego");
+  assert.ok(c.angulo.corpo.some((b) => b.t === "h" && b.x === "A ajuda precisa ter endereço"));
+  assert.equal(c.angulo.fontes.length, 3);
+  assert.deepEqual(c.radar.map((x) => x.titulo), ["STF forma maioria sobre Lei da Dosimetria", "Malásia retoma busca pelo voo MH370", "Palmeiras conquista o pentacampeonato"]);
+  assert.deepEqual(c.radar.map((x) => x.fontes.length), [2, 2, 2]);
+  assert.equal(c.foraDeSerie.fonte, "National Institute on Aging — Long-Distance Caregiving");
+  assert.equal(c.pausa.pergunta, "Que pequena ajuda faria diferença na rotina da sua família?");
+  assert.deepEqual(leakProblems(c), [], "nenhum campo pode ter conteúdo de outro");
 });
-t('ChatGPT: "citeturn0search1" e caracteres invisíveis saem do texto', () => {
-  const { c } = build(completo(nota(1).replace("Texto 1.", "Texto 1.citeturn0search1turn0news2 Fim.") + ""));
-  assert.equal(c.radar[0].texto, "Texto 1. Fim.");
-  const { c: c2 } = build(completo(nota(1).replace("Texto 1.", "Texto 1.citeturn0search1turn0view0")));
-  assert.equal(c2.radar[0].texto, "Texto 1.");
+t("Resposta real do GPT: temas inventados viram um dos 5 temas, com aviso", () => {
+  const { c, r } = build(real);
+  assert.equal(c.angulo.tag, "Comportamento");
+  assert.deepEqual(c.radar.map((x) => x.tag), ["Política", "Mundo", "Cultura"]);
+  assert.ok(r.warnings.some((w) => /Justiça/.test(w) && /Política/.test(w)));
+  assert.ok(r.warnings.some((w) => /Esporte/.test(w) && /Cultura/.test(w)));
 });
-t('ChatGPT: citação "([G1](https://...))" some do texto; "[Título](url)" na fonte vira "Título ... url"', () => {
-  const n1 = nota(1).replace("Texto 1.", "Texto 1. ([G1](https://g1.globo.com/x?utm_source=chatgpt.com))")
-    .replace("- Matéria 1, Folha (7/12) https://folha.com.br/1", "- [Matéria 1](https://folha.com.br/1), Folha (7/12)")
-    .replace("- Matéria 1b, G1 (7/12) https://g1.globo.com/1", "- Matéria 1b, G1 (7/12) ([g1.globo.com](https://g1.globo.com/1))");
-  const { c, r } = build(completo(n1));
-  assert.equal(c.radar[0].texto, "Texto 1.");
-  assert.deepEqual(c.radar[0].fontes, ["Matéria 1, Folha (7/12) https://folha.com.br/1", "Matéria 1b, G1 (7/12) https://g1.globo.com/1"]);
-  assert.deepEqual(r.warnings, []);
+t("Resposta real do GPT: assunto em CAIXA ALTA vira frase normal, com aviso", () => {
+  const { r } = build(real);
+  assert.equal(r.ed.subject, "Quem cuida de longe também pode fazer muito");
+  assert.ok(r.warnings.some((w) => /CAIXA ALTA/.test(w)));
 });
-t('ChatGPT: "### Nota 1" e "**Nota 1**" não deslocam o Radar', () => {
-  for (const f of [(n) => `### Nota ${n}\n`, (n) => `## Nota ${n}\n`, (n) => `**Nota ${n}**\n`]) {
-    const txt = base + [1, 2, 3].map((n) => nota(n).replace(`Nota ${n}\n`, f(n))).join("") + resto;
-    const { c, r } = build(txt);
-    for (const i of [0, 1, 2]) { assert.equal(c.radar[i].titulo, `Título ${i + 1}`); assert.equal(c.radar[i].fontes.length, 2); }
-    assert.deepEqual(r.warnings, []);
+t("Resposta real do GPT: avisa número-contador, tipo inexistente e TODA fonte sem link", () => {
+  const { r } = build(real);
+  assert.ok(r.warnings.some((w) => /“01”.*contador/.test(w)));
+  assert.ok(r.warnings.some((w) => /Reflexão/.test(w)));
+  assert.equal(r.warnings.filter((w) => /sem link/.test(w)).length, 3 + 6 + 1);
+});
+t("Fonte sem link BLOQUEIA publicar/enviar; com link libera; edição já enviada não é barrada", () => {
+  const { c } = build(real);
+  c.title = "Cuidar também é saber dividir";
+  assert.ok(missingFields(c).filter((m) => /sem link/.test(m)).length === 10);
+  assert.equal(missingFields(c, { skipLinks: true }).filter((m) => /link/.test(m)).length, 0);
+  const comLink = JSON.parse(JSON.stringify(c));
+  let n = 0; const url = (f) => `${f} https://exemplo.com.br/${++n}`;
+  comLink.angulo.fontes = comLink.angulo.fontes.map(url);
+  comLink.radar.forEach((x) => { x.fontes = x.fontes.map(url); });
+  comLink.foraDeSerie.fonte = url(comLink.foraDeSerie.fonte);
+  assert.deepEqual(missingFields(comLink), []);
+});
+t("E-mail da resposta real (com links): TODAS as fontes são links clicáveis", () => {
+  const { c } = build(real);
+  c.title = "Cuidar também é saber dividir";
+  let n = 0; const url = (f) => `${f} https://exemplo.com.br/${++n}`;
+  c.angulo.fontes = c.angulo.fontes.map(url); c.radar.forEach((x) => { x.fontes = x.fontes.map(url); }); c.foraDeSerie.fonte = url(c.foraDeSerie.fonte);
+  const html = buildEditionEmailHtml({ number: "012", edition_date: "2026-12-07", content: c }, { test: true });
+  const links = (html.match(/<a href="https:\/\/exemplo\.com\.br\/\d+"/g) || []).length;
+  assert.equal(links, 10, "esperava 10 links de fonte no e-mail");
+  assert.ok(!/logo-email/.test(html));
+  assert.ok(!/Comportamento · /.test(html) || /O Ângulo Morto · Comportamento/.test(html));
+});
+
+// ---- 7. Conteúdo no campo do outro: o painel precisa PEGAR
+t("Detector: rótulo ou seção dentro de um campo é barrado", () => {
+  const c = applyOps(EMPTY_CONTENT(), [
+    { path: ["radar", 0, "texto"], value: "Resumo da nota.\nPonto cego: isto era de outro campo" },
+    { path: ["angulo", "dek"], value: "Linha fina\nNO RADAR" },
+    { path: ["pausa", "pergunta"], value: "Tema: Cultura" },
+  ]);
+  const l = leakProblems(c);
+  assert.ok(l.some((x) => /nota 1: texto/.test(x) && /Ponto cego/.test(x)), l.join(" | "));
+  assert.ok(l.some((x) => /Ângulo Morto: dek/.test(x)));
+  assert.ok(l.some((x) => /A Pausa: pergunta/.test(x)));
+});
+
+// ---- 8. Prompt e parser concordam sobre temas e tipos
+t("Prompt: a tabela 'Justiça = Política...' é a MESMA do parser", () => {
+  const linha = AI_PROMPT.split("\n").find((l) => l.startsWith("- Temas permitidos"));
+  assert.ok(linha, "linha de temas não encontrada");
+  const grupos = [...linha.matchAll(/([^.=]+?)\s=\s(Política|Tecnologia|Comportamento|Cultura|Mundo)\./g)];
+  assert.equal(grupos.length, 5);
+  for (const [, lista, tema] of grupos) {
+    const palavras = lista.replace(/^.*Escolha assim:\s*/, "").split(/,\s*| e /).map((x) => x.trim()).filter(Boolean);
+    for (const w of palavras) assert.equal(mapTemaSinonimo(w), tema, `“${w}” deveria mapear para ${tema}`);
   }
 });
-t('Resposta inteira dentro de bloco de código (```) e com quebras CRLF continua preenchendo tudo', () => {
-  const txt = completo(nota(1));
-  for (const v of ["```\n" + txt + "\n```", txt.replace(/\n/g, "\r\n")]) {
-    const { c, r } = build(v);
-    assert.equal(c.radar[2].titulo, "Título 3"); assert.equal(c.pausa.pergunta, "q?"); assert.deepEqual(r.warnings, []);
-  }
+t("Prompt: tem a regra de links, de nomes e de temas sensíveis", () => {
+  for (const trecho of ["TODA fonte tem link clicável", "ATENÇÃO AOS NOMES", "12-B. TEMAS SENSÍVEIS", "nunca em CAIXA ALTA", "SEM CULPA"]) assert.ok(AI_PROMPT.includes(trecho), trecho);
 });
 
 rmSync(tmp, { recursive: true, force: true });

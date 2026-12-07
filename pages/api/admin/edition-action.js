@@ -36,7 +36,7 @@ export default async function handler(req, res) {
   if (!ed) return res.status(404).json({ error: "Edição não encontrada." });
 
   if (action === "publish") {
-    const falta = missingFields(ed.content);
+    const falta = missingFields(ed.content, { skipLinks: ed.status === "sent" });
     if (falta.length) return res.status(400).json({ error: "A edição está incompleta: " + falta.join("; ") + "." });
     await admin.from("editions").update({ published: true }).eq("id", id);
   } else if (action === "unpublish") {

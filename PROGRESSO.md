@@ -183,3 +183,12 @@ Opcional futuro: botões de IA direto no painel (API da Anthropic, tem custo); f
 - **Bloqueio de publicação** diz qual nota e qual campo (ex.: "No Radar, nota 3: falta o título").
 - **`npm test`**: confere que prompt, modelo, parser e edição casam campo a campo (38 campos) e reproduz o bug original. Rode antes de subir qualquer mudança no prompt ou no parser.
 - E-mail sem o logo no cabeçalho (edições e transacionais).
+
+
+## Auditoria prompt x matriz (v2.5): links obrigatórios, temas, campos trocados, temas sensíveis
+- **Fonte sem link não publica nem envia.** Vale para o Ângulo Morto, cada nota do Radar e o Fora de Série (`fontesProblems` em `edition.js`). Edições já enviadas (status "sent") não são barradas. No e-mail e no site, a fonte com link vira o título clicável.
+- **Detector de conteúdo no campo errado** (`leakProblems`): se um campo contém um rótulo ("Tema:", "Ponto cego:"...) ou o nome de uma seção, o painel avisa ao colar e bloqueia a publicação.
+- **Temas**: a IA às vezes inventa ("Justiça", "Esporte", "Família…"). `TEMA_SINONIMOS` (paste.js) leva para um dos 5 temas e AVISA. O prompt traz a mesma tabela (seção 13) e o teste confere que as duas batem. Tema vazio bloqueia a publicação.
+- **Correções automáticas com aviso**: assunto em CAIXA ALTA vira frase normal; "Tipo" inexistente cai em "Para ler"; "Número: 01" no Fora de Série é sinalizado como contador.
+- **Prompt v2.5**: nomes das seções ("Ponto cego" x "Ângulo Morto"), link obrigatório em toda fonte, capítulo 12-B de temas sensíveis (família, cuidado com pais, saúde, luto...) e checklist ampliado. Fonte única: `PROMPT-TEXTOS-v2.md` (`npm run prompt:sync`).
+- **Teste com resposta real**: `tests/fixtures/gpt-saida-real-012.txt` (saída do GPT da edição nº 012) roda pelo parser, e-mail e validações em `npm test`.

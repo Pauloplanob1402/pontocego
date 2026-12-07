@@ -64,7 +64,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
   const upd = (fn) => { const next = JSON.parse(JSON.stringify(ed.content)); fn(next); setEd((e) => ({ ...e, content: next })); };
   const setF = (k, v) => setEd((e) => ({ ...e, [k]: v }));
   const derived = isL ? finalizeLivre(contentNow()) : { ...c, title: c.angulo.titulo };
-  const faltando = missingFields(derived);
+  const faltando = missingFields(derived, { skipLinks: ed.status === "sent" });
 
   const payload = () => ({
     id: ed.id, number: ed.number, edition_date: ed.edition_date, subject: ed.subject || derived.title, preheader: ed.preheader || derived.pontoCego,

@@ -116,7 +116,7 @@ function LegacyView({ e, prev = null, next = null, assinante = false }) {
       </section>
 
       <section className="lt-story" aria-label="O Ângulo Morto">
-        <span className="kicker">O Ângulo Morto · {a.tag}</span>
+        <span className="kicker">O Ângulo Morto{a.tag ? ` · ${a.tag}` : ""}</span>
         <h1 tabIndex={-1}>{a.titulo}</h1>
         <p className="dek">{a.dek}</p>
         <div className="lt-byline">Por {a.autor}</div>
@@ -163,7 +163,7 @@ function LegacyView({ e, prev = null, next = null, assinante = false }) {
             <h3>{r.titulo}</h3>
             <p>{r.texto}</p>
             {r.pontoCego && <p className="pb"><span className="pb-label">Ponto cego</span>{r.pontoCego}</p>}
-            {(r.fontes || []).length > 0 && <p className="lt-note-src">Fontes: {r.fontes.map((x, k) => <span key={k}>{k > 0 && " · "}<span dangerouslySetInnerHTML={{ __html: sourceToHtml(x, "", { search: false }) }} /></span>)}</p>}
+            {(r.fontes || []).length > 0 && <p className="lt-note-src">Fontes: {r.fontes.map((x, k) => <span key={k}>{k > 0 && " · "}<span dangerouslySetInnerHTML={{ __html: sourceToHtml(x, "") }} /></span>)}</p>}
           </div>
         ))}
       </section>}
