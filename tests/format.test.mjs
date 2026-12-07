@@ -54,7 +54,10 @@ for (const [nome, txt] of [["formato do PROMPT", formato], ["MODELO (botão Inse
 
 // ---- 3. Radar: o caso que quebrou (fonte no lugar do título, nota 3 vazia) e variações
 const base = `Ponto cego: x\nAssunto: y\n# ESPELHO DO DIA\nPergunta: p?\nApoio: a\n# ÂNGULO MORTO\nTema: Cultura\nTítulo: T\nLinha fina: l\nTexto:\nUm.\nIdeia-chave: i\nPara levar hoje: l\nFontes:\n- A (2020)\n# NO RADAR\n`;
-const nota = (n) => `## Título ${n}\nTema: Tecnologia\nTexto: Texto ${n}.\nPonto cego: Ponto ${n}.\nFontes:\n- Matéria ${n}, Folha (7/12) https://folha.com.br/${n}\n- Matéria ${n}b, G1 (7/12) https://g1.globo.com/${n}\n`;
+const nota = (n) => `Nota ${n}\nTítulo: Título ${n}\nTema: Tecnologia\nTexto: Texto ${n}.\nPonto cego: Ponto ${n}.\nFontes:\n- Matéria ${n}, Folha (7/12) https://folha.com.br/${n}\n- Matéria ${n}b, G1 (7/12) https://g1.globo.com/${n}\n`;
+const notaAntiga = (n) => `## Título ${n}\nTema: Tecnologia\nTexto: Texto ${n}.\nPonto cego: Ponto ${n}.\nFontes:\n- Matéria ${n}, Folha (7/12) https://folha.com.br/${n}\n- Matéria ${n}b, G1 (7/12) https://g1.globo.com/${n}\n`;
+// Cópia da tela do chat: some "#", "##", ">" e "- " (e às vezes vira "•")
+const semMarcas = (txt, bullet = "") => txt.replace(/^#{1,4}\s+/gm, "").replace(/^>\s?/gm, "").replace(/^-\s+/gm, bullet);
 const resto = `# FORA DE SÉRIE\nNúmero: 5%\nLegenda: l\nTítulo: t\nTexto: x\nConversa: c\nFonte: F, 2020\n# A PAUSA\nTexto: t\nTipo: Para ler\nTítulo: L\nAutor: A\nPor que: p\nPergunta: q?\n`;
 
 t("Radar correto: cada nota fica com seu título, texto, ponto cego e 2 fontes", () => {
@@ -70,7 +73,7 @@ t("Radar correto: cada nota fica com seu título, texto, ponto cego e 2 fontes",
 });
 
 t('Radar: linha "Fontes: A (7/12) · B (7/12)" depois do ponto cego NÃO vira título da nota seguinte (bug original)', () => {
-  const txt = base + `## Governador deixa o cargo\nTema: Política\nTexto: t1.\nPonto cego: p1.\nFontes: Folha de S.Paulo (7/12) · SBT News (7/12)\n## Meta coloca agente de IA nas compras\nTema: Tecnologia\nTexto: t2.\nPonto cego: p2.\nFontes: Reuters (7/12)\n## CCXP termina\nTema: Cultura\nTexto: t3.\nPonto cego: p3.\nFontes: CNN Brasil (6/12)\n` + resto;
+  const txt = base + `Nota 1\nTítulo: Governador deixa o cargo\nTema: Política\nTexto: t1.\nPonto cego: p1.\nFontes: Folha de S.Paulo (7/12) · SBT News (7/12)\nNota 2\nTítulo: Meta coloca agente de IA nas compras\nTema: Tecnologia\nTexto: t2.\nPonto cego: p2.\nFontes: Reuters (7/12)\nNota 3\nTítulo: CCXP termina\nTema: Cultura\nTexto: t3.\nPonto cego: p3.\nFontes: CNN Brasil (6/12)\n` + resto;
   const { c } = build(txt);
   assert.equal(c.radar[0].titulo, "Governador deixa o cargo");
   assert.deepEqual(c.radar[0].fontes, ["Folha de S.Paulo (7/12)", "SBT News (7/12)"]);
@@ -80,16 +83,18 @@ t('Radar: linha "Fontes: A (7/12) · B (7/12)" depois do ponto cego NÃO vira t�
 });
 
 t("Radar: fontes coladas no fim do Ponto cego (IA ignorou o molde) vão para o campo Fontes", () => {
-  const txt = base + `## A\nTema: Política\nTexto: t1.\nPonto cego: p1. Fontes: OpenAI (5/12) https://openai.com/x ; AP (6/12) https://apnews.com/y\n## B\nTema: Cultura\nTexto: t2.\nPonto cego: p2.\n## C\nTema: Mundo\nTexto: t3.\nPonto cego: p3.\n` + resto;
+  const txt = base + `Nota 1\nTítulo: A\nTema: Política\nTexto: t1.\nPonto cego: p1. Fontes: OpenAI (5/12) https://openai.com/x ; AP (6/12) https://apnews.com/y\nNota 2\nTítulo: B\nTema: Cultura\nTexto: t2.\nPonto cego: p2.\nNota 3\nTítulo: C\nTema: Mundo\nTexto: t3.\nPonto cego: p3.\n` + resto;
   const { c } = build(txt);
   assert.equal(c.radar[0].pontoCego, "p1.");
   assert.equal(c.radar[0].fontes.length, 2);
 });
 
-t("Radar: título sem ## depois das fontes gera AVISO (nunca passa em silêncio)", () => {
+t("Radar: título solto (sem rótulo e sem ##) depois das fontes é recuperado, não vira fonte", () => {
   const txt = base + nota(1) + `Meta coloca agente nas compras\nTema: Tecnologia\nTexto: t2.\nPonto cego: p2.\nFontes:\n- X, Y (7/12) https://x.com\n` + nota(3) + resto;
   const { r, c } = build(txt);
-  assert.ok(r.warnings.length > 0 || missingFields(c).length > 0, "deveria ter avisado");
+  assert.equal(c.radar[1].titulo, "Meta coloca agente nas compras");
+  assert.deepEqual(c.radar[0].fontes.length, 2);
+  assert.deepEqual(r.warnings, []);
 });
 
 t("Publicar bloqueado: título que é fonte, e mensagem diz qual campo e qual nota", () => {
@@ -98,6 +103,32 @@ t("Publicar bloqueado: título que é fonte, e mensagem diz qual campo e qual no
   assert.ok(m.some((x) => /título parece ser uma fonte/.test(x)), m.join(" | "));
   assert.ok(m.some((x) => /falta o ponto cego/.test(x)));
   assert.ok(missingFields(c).some((x) => /nota 3: falta o título/.test(x)));
+});
+
+
+// ---- 3b. Cópia da tela do chat (sem ##, sem "-", bullets virando "•") e o molde antigo "## Título"
+const verifica = (c, r) => {
+  for (const i of [0, 1, 2]) {
+    assert.equal(c.radar[i].titulo, `Título ${i + 1}`, `nota ${i + 1} título`);
+    assert.equal(c.radar[i].texto, `Texto ${i + 1}.`);
+    assert.equal(c.radar[i].pontoCego, `Ponto ${i + 1}.`);
+    assert.equal(c.radar[i].fontes.length, 2, `nota ${i + 1} fontes`);
+  }
+  assert.deepEqual(r.warnings, []);
+  assert.deepEqual(missingFields(c).filter((m) => /Radar/.test(m)), []);
+};
+t("Radar: molde antigo com ## Título continua funcionando", () => { const { c, r } = build(base + notaAntiga(1) + notaAntiga(2) + notaAntiga(3) + resto); verifica(c, r); });
+for (const [nome, b] of [['sem marcadores ("#", "-" somem)', ""], ['bullets viram "•"', "• "]]) {
+  t(`Radar: cópia da tela do chat, ${nome}`, () => { const { c, r } = build(semMarcas(base + nota(1) + nota(2) + nota(3) + resto, b)); verifica(c, r); });
+  t(`Radar: cópia do chat, molde antigo, títulos soltos, ${nome}`, () => { const { c, r } = build(semMarcas(base + notaAntiga(1) + notaAntiga(2) + notaAntiga(3) + resto, b)); verifica(c, r); });
+}
+t("Prompt inteiro copiado do chat (sem marcadores): os 38 campos continuam preenchidos e sem avisos", () => {
+  for (const b of ["", "• "]) {
+    const { c, r } = build(semMarcas(formato, b));
+    const vazios = CAMPOS.filter((p) => { const v = get(c, p); return v == null || v === "" || (Array.isArray(v) && !v.some((x) => (typeof x === "string" ? x.trim() : x && String(x.x || "").trim()))); });
+    assert.deepEqual(vazios.map((p) => p.join(".")), []);
+    assert.deepEqual(r.warnings, []);
+  }
 });
 
 // ---- 4. edição antiga com fontes coladas no ponto cego é consertada na leitura
