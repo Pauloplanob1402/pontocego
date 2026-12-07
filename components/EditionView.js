@@ -163,6 +163,7 @@ function LegacyView({ e, prev = null, next = null, assinante = false }) {
             <h3>{r.titulo}</h3>
             <p>{r.texto}</p>
             {r.pontoCego && <p className="pb"><span className="pb-label">Ponto cego</span>{r.pontoCego}</p>}
+            {(r.fontes || []).length > 0 && <p className="lt-note-src">Fontes: {r.fontes.map((x, k) => <span key={k}>{k > 0 && " · "}<span dangerouslySetInnerHTML={{ __html: sourceToHtml(x, "", { search: false }) }} /></span>)}</p>}
           </div>
         ))}
       </section>}

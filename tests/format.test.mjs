@@ -1,0 +1,121 @@
+// Garante que PROMPT, MODELO (TEMPLATE), PARSER e EDIÇÃO falam a mesma língua.
+// Rodar:  npm test
+// Next resolve imports sem ".js"; o Node não. Por isso o teste roda numa cópia temporária de lib/ com as extensões acrescentadas.
+import { cpSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import assert from "node:assert/strict";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const tmp = mkdtempSync(join(tmpdir(), "pc-test-"));
+cpSync(join(root, "lib"), join(tmp, "lib"), { recursive: true });
+writeFileSync(join(tmp, "package.json"), '{"type":"module"}');
+(function fix(dir) {
+  for (const n of readdirSync(dir)) {
+    const f = join(dir, n);
+    if (statSync(f).isDirectory()) fix(f);
+    else if (f.endsWith(".js")) writeFileSync(f, readFileSync(f, "utf8").replace(/(from\s+")(\.{1,2}\/[^"]+?)(")/g, (m, a, b, c) => (b.endsWith(".js") ? m : a + b + ".js" + c)));
+  }
+})(join(tmp, "lib"));
+const load = (p) => import(pathToFileURL(join(tmp, "lib", p)).href);
+const { parseEdition, applyOps, TEMPLATE, AI_PROMPT } = await load("newsletter/paste.js");
+const { EMPTY_CONTENT, normalizeContent, missingFields } = await load("newsletter/edition.js");
+const { buildEditionEmailHtml } = await load("newsletter/emailTemplate.js");
+
+let ok = 0;
+const t = (nome, fn) => { try { fn(); ok++; console.log("  ok  " + nome); } catch (e) { console.error("FALHOU: " + nome + "\n" + e.message); process.exitCode = 1; } };
+const temas = ["Política", "Tecnologia", "Comportamento", "Cultura", "Mundo"].map((n) => ({ id: n.toLowerCase(), nome: n }));
+const get = (o, path) => path.reduce((a, k) => (a == null ? a : a[k]), o);
+const build = (txt) => { const r = parseEdition(txt, temas); return { r, c: applyOps(EMPTY_CONTENT(), r.ops) }; };
+
+// ---- 1. o botão "Copiar prompt" é idêntico ao arquivo .md
+t("AI_PROMPT == PROMPT-TEXTOS-v2.md (rode npm run prompt:sync se falhar)", () => {
+  assert.equal(AI_PROMPT, readFileSync(join(root, "PROMPT-TEXTOS-v2.md"), "utf8"));
+});
+
+// ---- 2. o formato descrito NO PROMPT é aceito pelo parser: todo campo cai no lugar certo
+const bloco = AI_PROMPT.split("## 13.")[1].split("Regras do formato")[0];
+const formato = bloco.slice(bloco.indexOf("Ponto cego: a descoberta central")).trim();
+const CAMPOS = [
+  ["pontoCego"], ["espelho", "texto"], ["espelho", "sub"],
+  ["angulo", "tag"], ["angulo", "autor"], ["angulo", "titulo"], ["angulo", "dek"], ["angulo", "corpo"], ["angulo", "ideiaChave"], ["angulo", "paraLevar"], ["angulo", "fontes"],
+  ...[0, 1, 2].flatMap((i) => ["tag", "titulo", "texto", "pontoCego", "fontes"].map((k) => ["radar", i, k])),
+  ["foraDeSerie", "numero"], ["foraDeSerie", "legenda"], ["foraDeSerie", "titulo"], ["foraDeSerie", "texto"], ["foraDeSerie", "conversa"], ["foraDeSerie", "fonte"],
+  ["pausa", "texto"], ["pausa", "indicacao", "tipo"], ["pausa", "indicacao", "titulo"], ["pausa", "indicacao", "autor"], ["pausa", "indicacao", "porque"], ["pausa", "pergunta"],
+];
+for (const [nome, txt] of [["formato do PROMPT", formato], ["MODELO (botão Inserir modelo)", TEMPLATE]]) {
+  t(`${nome}: todos os ${CAMPOS.length} campos são preenchidos`, () => {
+    const { c } = build(txt);
+    const vazios = CAMPOS.filter((p) => { const v = get(c, p); return v == null || v === "" || (Array.isArray(v) && !v.some((x) => (typeof x === "string" ? x.trim() : x && String(x.x || "").trim()))); });
+    assert.deepEqual(vazios.map((p) => p.join(".")), []);
+  });
+}
+
+// ---- 3. Radar: o caso que quebrou (fonte no lugar do título, nota 3 vazia) e variações
+const base = `Ponto cego: x\nAssunto: y\n# ESPELHO DO DIA\nPergunta: p?\nApoio: a\n# ÂNGULO MORTO\nTema: Cultura\nTítulo: T\nLinha fina: l\nTexto:\nUm.\nIdeia-chave: i\nPara levar hoje: l\nFontes:\n- A (2020)\n# NO RADAR\n`;
+const nota = (n) => `## Título ${n}\nTema: Tecnologia\nTexto: Texto ${n}.\nPonto cego: Ponto ${n}.\nFontes:\n- Matéria ${n}, Folha (7/12) https://folha.com.br/${n}\n- Matéria ${n}b, G1 (7/12) https://g1.globo.com/${n}\n`;
+const resto = `# FORA DE SÉRIE\nNúmero: 5%\nLegenda: l\nTítulo: t\nTexto: x\nConversa: c\nFonte: F, 2020\n# A PAUSA\nTexto: t\nTipo: Para ler\nTítulo: L\nAutor: A\nPor que: p\nPergunta: q?\n`;
+
+t("Radar correto: cada nota fica com seu título, texto, ponto cego e 2 fontes", () => {
+  const { c, r } = build(base + nota(1) + nota(2) + nota(3) + resto);
+  for (const i of [0, 1, 2]) {
+    assert.equal(c.radar[i].titulo, `Título ${i + 1}`);
+    assert.equal(c.radar[i].texto, `Texto ${i + 1}.`);
+    assert.equal(c.radar[i].pontoCego, `Ponto ${i + 1}.`);
+    assert.equal(c.radar[i].fontes.length, 2);
+  }
+  assert.deepEqual(r.warnings, []);
+  assert.deepEqual(missingFields(c).filter((m) => /Radar/.test(m)), []);
+});
+
+t('Radar: linha "Fontes: A (7/12) · B (7/12)" depois do ponto cego NÃO vira título da nota seguinte (bug original)', () => {
+  const txt = base + `## Governador deixa o cargo\nTema: Política\nTexto: t1.\nPonto cego: p1.\nFontes: Folha de S.Paulo (7/12) · SBT News (7/12)\n## Meta coloca agente de IA nas compras\nTema: Tecnologia\nTexto: t2.\nPonto cego: p2.\nFontes: Reuters (7/12)\n## CCXP termina\nTema: Cultura\nTexto: t3.\nPonto cego: p3.\nFontes: CNN Brasil (6/12)\n` + resto;
+  const { c } = build(txt);
+  assert.equal(c.radar[0].titulo, "Governador deixa o cargo");
+  assert.deepEqual(c.radar[0].fontes, ["Folha de S.Paulo (7/12)", "SBT News (7/12)"]);
+  assert.equal(c.radar[1].titulo, "Meta coloca agente de IA nas compras");
+  assert.equal(c.radar[2].titulo, "CCXP termina");
+  assert.equal(c.radar[2].texto, "t3.");
+});
+
+t("Radar: fontes coladas no fim do Ponto cego (IA ignorou o molde) vão para o campo Fontes", () => {
+  const txt = base + `## A\nTema: Política\nTexto: t1.\nPonto cego: p1. Fontes: OpenAI (5/12) https://openai.com/x ; AP (6/12) https://apnews.com/y\n## B\nTema: Cultura\nTexto: t2.\nPonto cego: p2.\n## C\nTema: Mundo\nTexto: t3.\nPonto cego: p3.\n` + resto;
+  const { c } = build(txt);
+  assert.equal(c.radar[0].pontoCego, "p1.");
+  assert.equal(c.radar[0].fontes.length, 2);
+});
+
+t("Radar: título sem ## depois das fontes gera AVISO (nunca passa em silêncio)", () => {
+  const txt = base + nota(1) + `Meta coloca agente nas compras\nTema: Tecnologia\nTexto: t2.\nPonto cego: p2.\nFontes:\n- X, Y (7/12) https://x.com\n` + nota(3) + resto;
+  const { r, c } = build(txt);
+  assert.ok(r.warnings.length > 0 || missingFields(c).length > 0, "deveria ter avisado");
+});
+
+t("Publicar bloqueado: título que é fonte, e mensagem diz qual campo e qual nota", () => {
+  const c = applyOps(EMPTY_CONTENT(), [{ path: ["radar", 1, "titulo"], value: "Fontes: Folha (7/12)" }, { path: ["radar", 1, "texto"], value: "x" }]);
+  const m = missingFields(c).filter((x) => /nota 2/.test(x));
+  assert.ok(m.some((x) => /título parece ser uma fonte/.test(x)), m.join(" | "));
+  assert.ok(m.some((x) => /falta o ponto cego/.test(x)));
+  assert.ok(missingFields(c).some((x) => /nota 3: falta o título/.test(x)));
+});
+
+// ---- 4. edição antiga com fontes coladas no ponto cego é consertada na leitura
+t("normalizeContent separa fontes coladas em edições antigas (ex.: edição nº 009)", () => {
+  const c = normalizeContent({ radar: [{ titulo: "T", texto: "x", pontoCego: "Encontrar uma falha. Fontes: OpenAI (5/12) https://openai.com/a ; AP (6/12) https://apnews.com/b" }] });
+  assert.equal(c.radar[0].pontoCego, "Encontrar uma falha.");
+  assert.equal(c.radar[0].fontes.length, 2);
+});
+
+// ---- 5. e-mail: fontes do Radar são links clicáveis e não há logo
+t("E-mail: fontes do Radar clicáveis, sem logo, sem URL crua", () => {
+  const { c } = build(base + nota(1) + nota(2) + nota(3) + resto);
+  c.title = "Título"; c.angulo.dek = "d"; c.angulo.corpo = [{ t: "p", x: "Um." }];
+  const html = buildEditionEmailHtml({ number: "010", edition_date: "2026-12-07", content: c }, { test: true });
+  assert.ok(/<a href="https:\/\/folha\.com\.br\/1"[^>]*>Matéria 1, Folha \(7\/12\)<\/a>/.test(html), "link da fonte não encontrado");
+  assert.ok(!/logo-email/.test(html), "logo ainda no e-mail");
+  assert.ok(!/Fontes:[^<]*https?:\/\//.test(html.replace(/<a [^>]*>/g, "")), "URL crua no texto");
+});
+
+rmSync(tmp, { recursive: true, force: true });
+console.log(`\n${ok} testes ok${process.exitCode ? ", COM FALHAS" : ""}`);

@@ -172,3 +172,14 @@ Opcional futuro: botões de IA direto no painel (API da Anthropic, tem custo); f
 - **Fim da edição**: assinante vê "Mande para quem só vê a manchete" + link para /indicar; quem lê sem ser assinante (muro desligado) vê o cadastro.
 - Removido do texto: "1 clique" para sair (o descadastro tem uma página de confirmação).
 - A revisar: Termos e Política de Privacidade para plano pago futuro, patrocínio e publicidade (identificar anúncio como publicidade).
+
+
+## Matriz da edição espelhada com o prompt (v2.2)
+- **Bug que motivou**: a IA escrevia "Fontes: ..." depois do Ponto cego de cada nota do Radar, mas a matriz não tinha campo para isso. O parser lia a linha como título da nota seguinte e tudo deslizava uma posição (título = fonte, título real dentro do Texto, nota 3 vazia).
+- **Agora cada nota do Radar tem 5 campos**: Título, Tema, Texto, Ponto cego e **Fontes** (lista, uma por linha). Editor admin, site, e-mail e o prompt usam o mesmo molde. As fontes saem como links clicáveis no e-mail e no site.
+- **Fonte única do prompt**: `PROMPT-TEXTOS-v2.md`. Depois de editar, rode `npm run prompt:sync` (gera o `AI_PROMPT` do botão "Copiar prompt").
+- **Parser**: "Fontes:" dentro de uma nota é rótulo; dentro dele "- ..." é fonte, nunca título. Fonte colada no fim do Texto/Ponto cego é separada sozinha. O "Preencher campos" agora mostra "Confira antes de salvar" com avisos.
+- **Edições antigas** (ex.: nº 009, fontes coladas no Ponto cego): `normalizeContent` separa na leitura, sem mexer no banco.
+- **Bloqueio de publicação** diz qual nota e qual campo (ex.: "No Radar, nota 3: falta o título").
+- **`npm test`**: confere que prompt, modelo, parser e edição casam campo a campo (38 campos) e reproduz o bug original. Rode antes de subir qualquer mudança no prompt ou no parser.
+- E-mail sem o logo no cabeçalho (edições e transacionais).

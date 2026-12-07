@@ -214,6 +214,8 @@ footer nav a{color:var(--ink)}
 .lt-note p{font-size:.98rem;line-height:1.65}
 .lt-note .pb{margin-top:12px;padding-left:14px;border-left:2px solid var(--ink);color:var(--ink)}
 .lt-note .pb .pb-label{display:block;margin-bottom:2px}
+.lt-note .lt-note-src{margin-top:10px;font-size:.8rem;line-height:1.6;color:var(--ink-2)}
+.lt-note .lt-note-src a{color:inherit;text-decoration:underline}
 
 .lt-fora .stat{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;margin-top:18px}
 .lt-fora .big{font-family:var(--serif);font-weight:900;font-size:clamp(2.8rem,13vw,4.2rem);line-height:1;letter-spacing:-.02em}

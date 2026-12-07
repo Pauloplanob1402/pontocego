@@ -137,6 +137,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
 
   const tagSel = (value, onChange) => (
     <select className="adm-in" value={value} onChange={(e) => onChange(e.target.value)}>
+      {!value ? <option value="">Escolha o tema</option> : null}
       {!temas.some((t) => t.nome === value) && value ? <option>{value}</option> : null}
       {temas.map((t) => <option key={t.id}>{t.nome}</option>)}
     </select>
@@ -158,6 +159,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
         ? "Não achei marcadores (Título:, # ÂNGULO MORTO…), então coloquei o texto inteiro no Ângulo Morto. Use \"Revisar campos\" para ajustar ou complete as outras seções."
         : `Preenchi ${r.filled} campo(s). Veja o resumo abaixo e use "Revisar campos" se quiser ajustar.`,
       ignored: r.ignored,
+      warnings: r.warnings,
     });
   }
   async function copiar(texto, ok) {
@@ -297,6 +299,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
             {pasteInfo && (
               <div className={`admin-alert ${pasteInfo.erro ? "error" : "ok"}`} style={{ marginTop: 12 }}>
                 {pasteInfo.t}
+                {pasteInfo.warnings && pasteInfo.warnings.length > 0 && <div style={{ marginTop: 8, fontSize: ".88rem", fontWeight: 600 }}>Confira antes de salvar:<ul style={{ margin: "4px 0 0 18px", fontWeight: 400 }}>{pasteInfo.warnings.map((w, k) => <li key={k}>{w}</li>)}</ul></div>}
                 {pasteInfo.ignored && pasteInfo.ignored.length > 0 && <div style={{ marginTop: 6, fontSize: ".82rem" }}>Linhas que não consegui encaixar em nenhum campo: {pasteInfo.ignored.map((l) => `"${l.slice(0, 50)}"`).join(" · ")}</div>}
               </div>
             )}
@@ -366,6 +369,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
                 </div>
                 <F label="Texto"><textarea style={{ minHeight: 70 }} value={r.texto} onChange={(e) => upd((x) => { x.radar[i].texto = e.target.value; })} /></F>
                 <F label="Ponto cego"><textarea style={{ minHeight: 70 }} value={r.pontoCego} onChange={(e) => upd((x) => { x.radar[i].pontoCego = e.target.value; })} /></F>
+                <F label="Fontes (uma por linha)" hint="Ex.: Título da matéria, Veículo (7/12) https://... O link chega clicável no e-mail e no site."><textarea style={{ minHeight: 60 }} value={(r.fontes || []).join("\n")} onChange={(e) => upd((x) => { x.radar[i].fontes = e.target.value.split("\n"); })} /></F>
               </div>
             ))}
           </section>
