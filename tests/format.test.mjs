@@ -234,5 +234,24 @@ t("Prompt: tem a regra de links, de nomes e de temas sensíveis", () => {
   for (const trecho of ["TODA fonte tem link clicável", "ATENÇÃO AOS NOMES", "12-B. TEMAS SENSÍVEIS", "nunca em CAIXA ALTA", "SEM CULPA"]) assert.ok(AI_PROMPT.includes(trecho), trecho);
 });
 
+
+// ---- 9. Resposta do GPT com o prompt v2.5 (edição nº 013): tem que entrar limpa, sem nenhum aviso
+const v25 = readFileSync(join(root, "tests/fixtures/gpt-saida-v25-013.txt"), "utf8");
+t("Resposta do GPT com prompt v2.5: entra sem avisos, nada fora do lugar, publicável", () => {
+  const { c, r } = build(v25);
+  c.title = c.angulo.titulo;
+  assert.deepEqual(r.warnings, []);
+  assert.deepEqual(r.ignored, []);
+  assert.equal(r.ed.subject, "Cuidar de longe também conta");
+  assert.deepEqual(c.radar.map((x) => x.tag), ["Política", "Cultura", "Mundo"]);
+  assert.deepEqual(c.radar.map((x) => x.fontes.length), [2, 2, 2]);
+  assert.equal(c.foraDeSerie.numero, "≈ 75%");
+  assert.deepEqual(leakProblems(c), []);
+  assert.deepEqual(missingFields(c), []);
+  const html = buildEditionEmailHtml({ number: "013", edition_date: "2026-12-07", content: c }, { test: true });
+  assert.equal((html.match(/<a href="https:\/\/(?!ptcego)[^"]+"/g) || []).filter((x) => !/ptcego|campaign|sender/.test(x)).length, 10);
+  assert.ok(!html.includes("[corte]"));
+});
+
 rmSync(tmp, { recursive: true, force: true });
 console.log(`\n${ok} testes ok${process.exitCode ? ", COM FALHAS" : ""}`);
