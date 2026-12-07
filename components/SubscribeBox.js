@@ -75,7 +75,7 @@ export default function SubscribeBox({ variant = "final", botao = "Receber a pr�
           <button className="btn" type="submit" disabled={busy}>{busy ? "Enviando…" : botao}</button>
         </form>
         {err && <p className="err" role="alert">{err}</p>}
-        <p className="hero-meta">O seu nome vai no topo de cada edição. Grátis por enquanto, sem spam, cancele quando quiser.</p>
+        <p className="hero-meta">{S.heroMeta}</p>
       </div>
     );
   }
@@ -97,15 +97,15 @@ export default function SubscribeBox({ variant = "final", botao = "Receber a pr�
   return (
     <section className={`subbox ${variant}`} aria-labelledby={id + "h"}>
       <span className="kicker">Newsletter</span>
-      <h2 id={id + "h"}>Todo mundo olha para a mesma notícia. Poucos veem o que realmente está acontecendo.</h2>
-      <p className="lead">Uma edição de 5 a 6 minutos com o detalhe psicológico por trás da política, do comportamento e do mundo. Chega sem hora marcada, com o seu nome no topo.</p>
+      <h2 id={id + "h"}>{S.heroTitulo}</h2>
+      <p className="lead">{S.heroSub}</p>
       <form className="subform" onSubmit={onSubmit} noValidate>
         {campos}
         <button className="btn" type="submit" disabled={busy}>{busy ? "Enviando…" : botao}</button>
         {err && <p className="err" role="alert">{err}</p>}
       </form>
       <ul className="promise">{S.promessa.map((p) => <li key={p}>{p}</li>)}</ul>
-      <p className="dom">Grátis por enquanto. Cancele quando quiser. Ao assinar, você aceita os <Link href="/termos-de-uso">Termos</Link> e a <Link href="/privacidade">Privacidade</Link>.</p>
+      <p className="dom">Grátis, cancele quando quiser. Ao assinar, você aceita os <Link href="/termos-de-uso">Termos</Link> e a <Link href="/privacidade">Privacidade</Link>.</p>
     </section>
   );
 }

@@ -408,3 +408,12 @@ p,li{text-wrap:pretty}
 /* Espelho do Dia acima do formulário da home: a pergunta abre a curiosidade antes do botão */
 .hero-espelho{max-width:34rem;margin:20px auto 22px;padding:14px 18px;border-left:4px solid var(--terra);background:var(--paper-2);text-align:left}
 .hero-espelho p{margin:6px 0 0;font-family:var(--serif);font-style:italic;font-size:1.12rem;line-height:1.45;color:var(--ink)}
+
+/* Hero enxuto (Brevidade Inteligente): título curto, uma linha de apoio, formulário leve. Mobile primeiro. */
+.hero h1{font-size:clamp(2.1rem,9vw,3.5rem);line-height:1.04;max-width:13em}
+@media (min-width:820px){.hero h1{margin-left:auto;margin-right:auto}}
+.hero .sub{font-size:clamp(1.12rem,4vw,1.4rem);line-height:1.45;max-width:24rem;margin-top:16px}
+.hero .kicker::before{content:"";display:inline-block;width:22px;height:3px;background:var(--terra);margin-right:10px;vertical-align:middle}
+.hero-form .subform .btn{width:100%}
+@media (min-width:560px){.hero-form .subform .btn{width:auto}}
+.hero-meta{font-size:.84rem}

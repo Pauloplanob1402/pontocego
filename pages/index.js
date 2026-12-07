@@ -6,7 +6,7 @@ import SubscribeBox from "../components/SubscribeBox";
 import ReaderGreeting from "../components/ReaderGreeting";
 import { longDate, shortDate } from "../components/EditionView";
 import { getPublished, toCard, cacheHeaders } from "../lib/editions";
-import { secoes } from "../lib/site";
+import { secoes, site as S } from "../lib/site";
 
 export async function getServerSideProps({ res }) {
   cacheHeaders(res);
@@ -35,8 +35,8 @@ export default function Home({ cards }) {
         <section className="hero" aria-labelledby="hero-t">
           <ReaderGreeting />
           <span className="kicker">Newsletter</span>
-          <h1 id="hero-t" tabIndex={-1}>Todo mundo olha para a mesma notícia. Poucos veem o que realmente está acontecendo.</h1>
-          <p className="sub">Uma edição de 5 a 6 minutos com o detalhe psicológico por trás da política, do comportamento e do mundo. Chega sem hora marcada, com o seu nome no topo.</p>
+          <h1 id="hero-t" tabIndex={-1}>{S.heroTitulo}</h1>
+          <p className="sub">{S.heroSub}</p>
           {latest && latest.espelho && (
             <blockquote className="hero-espelho"><span className="kicker">Espelho do Dia</span><p>{latest.espelho}</p></blockquote>
           )}

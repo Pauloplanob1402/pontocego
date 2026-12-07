@@ -14,6 +14,12 @@ Pendente (do lado do Paulo, nada disso é código):
 - [ ] Decidir se a terracota fica em barras e etiquetas ou só em botões.
 Opcional futuro: botões de IA direto no painel (API da Anthropic, tem custo); freio de e-mails de acesso em tabela do Supabase.
 
+## 07/12/2026: abertura curta (Brevidade Inteligente)
+- Regra do Paulo: textos de abertura curtos, seguindo o livro "Brevidade Inteligente"; tudo com visual leve, acolhedor e responsivo para celular (regra mais importante).
+- Textos do topo ficam em `lib/site.js` (`heroTitulo`, `heroSub`, `heroMeta`, `promessa`) e são usados em `pages/index.js` e `SubscribeBox.js`. Para mudar, edite só lá.
+- Título: "Todos veem a notícia. Poucos veem o ponto cego." Apoio: "O detalhe psicológico por trás do que acontece. Em 5 minutos."
+- CSS no fim de `styles/globals.css`: título maior e mais curto, barra terracota no kicker, botão de largura total no celular.
+
 ## 07/12/2026: logo (letra P com ponto terracota)
 - Arquivos em `public/`: `logo.svg` (mestre, formato BIMI/SVG Tiny PS), `logo-512.png`, `logo-email.png` (192 px, usado nos e-mails), `apple-touch-icon.png`, `favicon.svg` (com cantos arredondados) e `favicon-48.png`.
 - Onde aparece: cabeçalho e rodapé do site (`SiteLayout.js` + `.logo-mark` no CSS), `<head>` (`_document.js`), painel (`AdminLayout.js`), e-mail da edição (os dois modelos, em `emailTemplate.js`) e e-mails de sistema (`transactional.js`).
