@@ -37,7 +37,8 @@ h1:focus,main:focus{outline:none}
 /* header enxuto (mobile-first) */
 .site-header{position:sticky;top:0;z-index:40;background:rgba(253,252,249,.94);backdrop-filter:saturate(1.4) blur(8px);-webkit-backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--rule)}
 .hbar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px}
-.logo{font-family:var(--serif);font-weight:900;font-size:1.55rem;letter-spacing:-.01em;color:var(--ink);text-decoration:none;line-height:1;display:inline-block}
+.logo{font-family:var(--serif);font-weight:900;font-size:1.55rem;letter-spacing:-.01em;color:var(--ink);text-decoration:none;line-height:1;display:inline-flex;align-items:center;gap:.4em}
+.logo-mark{width:1.25em;height:1.25em;border-radius:22%;flex:none;display:block}
 .hright{display:flex;align-items:center;gap:8px}
 .menu-btn{background:none;border:1px solid var(--rule);border-radius:2px;min-height:2.75rem;padding:0 .8em;font:600 .74rem var(--sans);letter-spacing:.08em;text-transform:uppercase}
 .nav{display:none}

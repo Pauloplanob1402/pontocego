@@ -58,7 +58,7 @@ export default function AdminLayout({ title, adminUser, children, actions }) {
       </Head>
       <AdminStyles />
       <aside className="admin-sidebar">
-        <div className="adm-brand">Ponto Cego<small>Painel</small></div>
+        <div className="adm-brand"><img src="/logo.svg" alt="" width="26" height="26" style={{ borderRadius: 6, verticalAlign: "middle", marginRight: 8 }} />Ponto Cego<small>Painel</small></div>
         <nav>{MENU.map((m) => <Link key={m.href} href={m.href} className={ativo(m.href) ? "active" : ""}>{m.label}</Link>)}</nav>
         <div className="admin-sidebar-foot">
           <div className="admin-user">{adminUser?.nome || adminUser?.email}</div>

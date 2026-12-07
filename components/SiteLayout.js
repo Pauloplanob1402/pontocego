@@ -76,7 +76,7 @@ export default function SiteLayout({ children, title, description, current, edit
       <header className="site-header">
         <div className="wrap">
           <div className="hbar">
-            <Link className="logo" href="/" aria-label={`${S.nome}, início`}>{S.nome}</Link>
+            <Link className="logo" href="/" aria-label={`${S.nome}, início`}><img className="logo-mark" src="/logo.svg" alt="" width="32" height="32" /><span>{S.nome}</span></Link>
             <nav className="nav" aria-label="Principal">
               {A("/", "Hoje", "hoje")}
               {A("/arquivo", "Arquivo", "arquivo")}
@@ -106,7 +106,7 @@ export default function SiteLayout({ children, title, description, current, edit
       <footer id="footer">
         <div className="wrap">
           <div className="f">
-            <Link className="logo" href="/">{S.nome}</Link>
+            <Link className="logo" href="/"><img className="logo-mark" src="/logo.svg" alt="" width="32" height="32" /><span>{S.nome}</span></Link>
             <nav aria-label="Rodapé">
               <Link href="/arquivo">Arquivo</Link><Link href="/sobre">Sobre</Link><Link href="/assinar">Assinar</Link>
             </nav>

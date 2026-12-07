@@ -14,6 +14,17 @@ Pendente (do lado do Paulo, nada disso é código):
 - [ ] Decidir se a terracota fica em barras e etiquetas ou só em botões.
 Opcional futuro: botões de IA direto no painel (API da Anthropic, tem custo); freio de e-mails de acesso em tabela do Supabase.
 
+## 07/12/2026: logo (letra P com ponto terracota)
+- Arquivos em `public/`: `logo.svg` (mestre, formato BIMI/SVG Tiny PS), `logo-512.png`, `logo-email.png` (192 px, usado nos e-mails), `apple-touch-icon.png`, `favicon.svg` (com cantos arredondados) e `favicon-48.png`.
+- Onde aparece: cabeçalho e rodapé do site (`SiteLayout.js` + `.logo-mark` no CSS), `<head>` (`_document.js`), painel (`AdminLayout.js`), e-mail da edição (os dois modelos, em `emailTemplate.js`) e e-mails de sistema (`transactional.js`).
+- E-mail usa `${base}/logo-email.png`: precisa do site no ar para a imagem carregar. Para trocar o logo, substituir os PNG/SVG de `public/` mantendo os nomes.
+- Foto de perfil da conta Google (logo no Gmail): usar `logo-512.png`. Falta trocar `og.png` (imagem de compartilhamento) se quiser o logo nela.
+
+## 07/12/2026: apagar sempre e tela de Edições clara
+- **Apagar**: vale para qualquer edição (rascunho, no ar ou enviada; só bloqueia enquanto envia). Enviada/no ar pede digitar APAGAR. `edition-action.js` agora renumera TODAS as seguintes (005 -> 004...), inclusive as já enviadas (escolha do Paulo: numeração sem buracos). Efeito colateral aceito: link antigo de e-mail das seguintes passa a abrir outra edição; votos e envios da apagada somem (cascade).
+- **Tela Edições** (`pages/admin/edicoes/index.js`): colunas "E-mail" e "No site" viraram uma só, "Situação" (No ar / Rascunho / Fora do ar, com a frase explicando e o estado do e-mail), mais filtros com contagem.
+- Visto no painel: a 004 estava Rascunho e No ar ao mesmo tempo (página pública sem e-mail enviado). Agora aparece como "No ar · e-mail não enviado" (laranja).
+
 ## Histórico das primeiras etapas (concluído)
 
 ### Feito

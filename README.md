@@ -75,7 +75,7 @@ No GitHub, Settings > Secrets and variables > Actions: crie `SUPABASE_URL` e `SU
 
 ## Rotina diária
 Admin > Edições > Nova edição (já sugere o próximo número). Os botões **Sugerir assunto** e **Sugerir livro** copiam um pedido pronto para colar na sua IA, já com o histórico das edições (não repete assunto nem livro). Cole a resposta em "Colar edição inteira", ponha o **[corte]** (veja "Muro de cadastro" abaixo) > Pré-visualizar > Enviar teste > Agendar ou Enviar agora.
-Ao **apagar** uma edição, as seguintes ainda não enviadas descem um número (005 vira 004). Edição já enviada nunca é renumerada (o número está no link do e-mail); se houver uma enviada depois, o buraco fica.
+Dá para **apagar** qualquer edição, rascunho, no ar ou já enviada (só não durante o envio). As seguintes descem um número (005 vira 004), enviadas ou não. Edição enviada pede para digitar APAGAR; o link dela nos e-mails deixa de funcionar e, nas seguintes, o link antigo passa a abrir outra edição.
 Enviar publica a edição no site junto (o e-mail tem o botão "Ler no site"). "Publicar no site (sem enviar)" também existe.
 
 ## Muro de cadastro (leitura completa só para assinantes)
