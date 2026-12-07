@@ -148,5 +148,42 @@ t("E-mail: fontes do Radar clicáveis, sem logo, sem URL crua", () => {
   assert.ok(!/Fontes:[^<]*https?:\/\//.test(html.replace(/<a [^>]*>/g, "")), "URL crua no texto");
 });
 
+// ---- 4. Resíduos do ChatGPT com pesquisa na web (entregam que o texto veio de IA e bagunçavam o Radar)
+const completo = (n1) => base + n1 + nota(2) + nota(3) + resto;
+t('ChatGPT: "?utm_source=chatgpt.com" sai dos links', () => {
+  const { c } = build(completo(nota(1).replace("https://folha.com.br/1", "https://folha.com.br/1?utm_source=chatgpt.com").replace("https://g1.globo.com/1", "https://g1.globo.com/1?a=2&utm_source=chatgpt.com")));
+  assert.deepEqual(c.radar[0].fontes.map((f) => f.split(" ").pop()), ["https://folha.com.br/1", "https://g1.globo.com/1?a=2"]);
+});
+t('ChatGPT: "citeturn0search1" e caracteres invisíveis saem do texto', () => {
+  const { c } = build(completo(nota(1).replace("Texto 1.", "Texto 1.citeturn0search1turn0news2 Fim.") + ""));
+  assert.equal(c.radar[0].texto, "Texto 1. Fim.");
+  const { c: c2 } = build(completo(nota(1).replace("Texto 1.", "Texto 1.citeturn0search1turn0view0")));
+  assert.equal(c2.radar[0].texto, "Texto 1.");
+});
+t('ChatGPT: citação "([G1](https://...))" some do texto; "[Título](url)" na fonte vira "Título ... url"', () => {
+  const n1 = nota(1).replace("Texto 1.", "Texto 1. ([G1](https://g1.globo.com/x?utm_source=chatgpt.com))")
+    .replace("- Matéria 1, Folha (7/12) https://folha.com.br/1", "- [Matéria 1](https://folha.com.br/1), Folha (7/12)")
+    .replace("- Matéria 1b, G1 (7/12) https://g1.globo.com/1", "- Matéria 1b, G1 (7/12) ([g1.globo.com](https://g1.globo.com/1))");
+  const { c, r } = build(completo(n1));
+  assert.equal(c.radar[0].texto, "Texto 1.");
+  assert.deepEqual(c.radar[0].fontes, ["Matéria 1, Folha (7/12) https://folha.com.br/1", "Matéria 1b, G1 (7/12) https://g1.globo.com/1"]);
+  assert.deepEqual(r.warnings, []);
+});
+t('ChatGPT: "### Nota 1" e "**Nota 1**" não deslocam o Radar', () => {
+  for (const f of [(n) => `### Nota ${n}\n`, (n) => `## Nota ${n}\n`, (n) => `**Nota ${n}**\n`]) {
+    const txt = base + [1, 2, 3].map((n) => nota(n).replace(`Nota ${n}\n`, f(n))).join("") + resto;
+    const { c, r } = build(txt);
+    for (const i of [0, 1, 2]) { assert.equal(c.radar[i].titulo, `Título ${i + 1}`); assert.equal(c.radar[i].fontes.length, 2); }
+    assert.deepEqual(r.warnings, []);
+  }
+});
+t('Resposta inteira dentro de bloco de código (```) e com quebras CRLF continua preenchendo tudo', () => {
+  const txt = completo(nota(1));
+  for (const v of ["```\n" + txt + "\n```", txt.replace(/\n/g, "\r\n")]) {
+    const { c, r } = build(v);
+    assert.equal(c.radar[2].titulo, "Título 3"); assert.equal(c.pausa.pergunta, "q?"); assert.deepEqual(r.warnings, []);
+  }
+});
+
 rmSync(tmp, { recursive: true, force: true });
 console.log(`\n${ok} testes ok${process.exitCode ? ", COM FALHAS" : ""}`);
