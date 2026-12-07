@@ -126,8 +126,15 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
   async function acao(action, confirmar) {
     if (!ed.id) return;
     if (confirmar && !window.confirm(confirmar)) return;
+    let id = ed.id;
+    if (action === "publish") {
+      // Publica o que está NA TELA: confere os campos do formulário e salva antes (o servidor só enxerga o que está salvo)
+      if (faltando.length) return setMsg({ erro: true, t: "Complete a edição antes de publicar: " + faltando.join("; ") + "." });
+      const saved = await salvar(true); if (!saved) return;
+      id = saved.id;
+    }
     setBusy(action); setMsg(null);
-    const { ok, json } = await adminFetch("/api/admin/edition-action", { id: ed.id, action });
+    const { ok, json } = await adminFetch("/api/admin/edition-action", { id, action });
     setBusy("");
     if (!ok) return setMsg({ erro: true, t: json.error || "Não foi possível." });
     router.replace(router.asPath);
