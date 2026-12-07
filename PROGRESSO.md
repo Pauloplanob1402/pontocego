@@ -14,6 +14,12 @@ Pendente (do lado do Paulo, nada disso é código):
 - [ ] Decidir se a terracota fica em barras e etiquetas ou só em botões.
 Opcional futuro: botões de IA direto no painel (API da Anthropic, tem custo); freio de e-mails de acesso em tabela do Supabase.
 
+## 07/12/2026: prompt v2.1 e leitor de edição mais tolerante
+- Problema visto no painel: "Ponto cego: vazio" depois de colar a edição. Causa: a IA escreveu o rótulo com outro nome (ex.: "Ponto cego da edição:") e o leitor (`lib/newsletter/paste.js`) só aceitava "Ponto cego", "Frase do ponto cego" e "Frase". Agora aceita "(O) ponto cego (da edição / central / de hoje)" e "Descoberta (central)".
+- O prompt v2 do Paulo, como veio no anexo .txt, tinha perdido as quebras de linha e os marcadores (# ## > -): rótulos colados na mesma linha ("Pergunta: ... Apoio: ..."). Se a IA copia isso, o painel perdia campos. Duas correções: (1) prompt corrigido com "um campo por linha" e símbolos de volta; (2) o leitor agora separa rótulos colados na mesma linha (e "Ideia-chave:/Para levar hoje:/Fontes:" no fim do último parágrafo).
+- `PROMPT-TEXTOS-v2.md` é o prompt v2.1; é o mesmo texto do botão "Copiar prompt para IA" (`AI_PROMPT` em paste.js). Mudanças do v2 para o v2.1: tirou "matinal/Bom dia/Até amanhã/abre a manhã" (o e-mail usa saudação do horário e "Até a próxima"); voltou o ponto de corte `[corte]` do muro de cadastro; nova seção Brevidade Inteligente (frases até 22 palavras, título até 8, linha fina até 14, ponto cego até 20); regra de ouro do formato.
+- Texto do topo do site: "Em poucos minutos" / "Leitura de 4 a 6 minutos" (CAFÉ=4 min, CAFÉ+=6 min).
+
 ## 07/12/2026: abertura curta (Brevidade Inteligente)
 - Regra do Paulo: textos de abertura curtos, seguindo o livro "Brevidade Inteligente"; tudo com visual leve, acolhedor e responsivo para celular (regra mais importante).
 - Textos do topo ficam em `lib/site.js` (`heroTitulo`, `heroSub`, `heroMeta`, `promessa`) e são usados em `pages/index.js` e `SubscribeBox.js`. Para mudar, edite só lá.
