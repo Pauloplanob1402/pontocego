@@ -38,7 +38,7 @@ t("AI_PROMPT == PROMPT-EDICAO.md (rode npm run prompt:sync se falhar)", () => {
 const bloco = AI_PROMPT.split("## 13.")[1].split("Regras do formato")[0];
 const formato = bloco.slice(bloco.indexOf("Descoberta: o ponto cego da edição")).trim();
 const CAMPOS = [
-  ["pontoCego"], ["espelho", "texto"], ["espelho", "sub"],
+  ["pontoCego"], ["espelho", "texto"], ["espelho", "sub"], ["citacao", "frase"], ["citacao", "autor"], ["citacao", "fonte"],
   ["angulo", "tag"], ["angulo", "autor"], ["angulo", "titulo"], ["angulo", "dek"], ["angulo", "corpo"], ["angulo", "ideiaChave"], ["angulo", "paraLevar"], ["angulo", "fontes"],
   ...[0, 1, 2].flatMap((i) => ["tag", "titulo", "texto", "fontes"].map((k) => ["radar", i, k])),
   ["foraDeSerie", "numero"], ["foraDeSerie", "legenda"], ["foraDeSerie", "titulo"], ["foraDeSerie", "texto"], ["foraDeSerie", "conversa"], ["foraDeSerie", "fonte"],
@@ -58,7 +58,7 @@ const nota = (n) => `Nota ${n}\nTítulo: Título ${n}\nTema: Brasil\nTexto: Text
 const notaAntiga = (n) => `## Título ${n}\nTema: Brasil\nTexto: Texto ${n}.\nFontes:\n- Matéria ${n}, Folha (7/12) https://folha.com.br/${n}\n- Matéria ${n}b, G1 (7/12) https://g1.globo.com/${n}\n`;
 // Cópia da tela do chat: some "#", "##", ">" e "- " (e às vezes vira "•")
 const semMarcas = (txt, bullet = "") => txt.replace(/^#{1,4}\s+/gm, "").replace(/^>\s?/gm, "").replace(/^-\s+/gm, bullet);
-const resto = `# FORA DE SÉRIE\nNúmero: 62%\nLegenda: l\nTítulo: t\nTexto: x\nConversa: c\nFonte: F, Veículo (2020) https://f.com/1\n# A PAUSA\nTexto: t\nTipo: Para ler\nTítulo: L\nAutor: A\nPor que: p\nPergunta: q?\n`;
+const resto = `# FORA DE SÉRIE\nNúmero: 62%\nLegenda: l\nTítulo: t\nTexto: x\nConversa: c\nFonte: F, Veículo (2020) https://f.com/1\n# A PAUSA\nTexto: t\nTipo: Para ler\nTítulo: L\nAutor: A\nPor que: p\nPergunta: q?\n# CITAÇÃO DO DIA\nFrase: F.\nAutor: A (1900)\nFonte: F, Arquivo (1900) https://arquivo.org/0\n`;
 
 t("Radar correto: cada nota fica com seu título, texto, ponto cego e 2 fontes", () => {
   const { c, r } = build(base + nota(1) + nota(2) + nota(3) + resto);
@@ -253,14 +253,14 @@ t("Formato v2.6 (Descoberta, # PONTO CEGO, Radar com 4 campos): entra sem avisos
   assert.deepEqual(leakProblems(c), []);
   assert.deepEqual(missingFields(c), []);
 });
-t("E-mail v2.6: kicker 'O Ponto Cego', 'A descoberta', Radar sem rótulo de ponto cego, 10 links, sem [corte]", () => {
+t("E-mail v2.6: kicker 'O Ponto Cego', 'A descoberta', Radar sem rótulo de ponto cego, 11 links, sem [corte]", () => {
   const { c } = build(v26);
   c.title = c.angulo.titulo;
   const html = buildEditionEmailHtml({ number: "014", edition_date: "2026-12-08", content: c }, { test: true });
   assert.ok(/O Ponto Cego · Comportamento/.test(html), "kicker da história principal");
   assert.ok(!/Ângulo Morto/i.test(html), "nome antigo no e-mail");
   assert.ok(!/>Ponto cego</.test(html), "Radar mostrando rótulo Ponto cego");
-  assert.equal((html.match(/<a href="https:\/\/(?!ptcego)[^"]+"/g) || []).filter((x) => !/ptcego|campaign|sender/.test(x)).length, 10);
+  assert.equal((html.match(/<a href="https:\/\/(?!ptcego)[^"]+"/g) || []).filter((x) => !/ptcego|campaign|sender/.test(x)).length, 11);
   assert.ok(!html.includes("[corte]") && !html.includes("logo-email"));
 });
 t("Formato antigo (IA ou edições antigas): '# ÂNGULO MORTO', 'Ponto cego:' no topo e dentro das notas continuam entrando; o do Radar é descartado com aviso", () => {
@@ -270,7 +270,7 @@ t("Formato antigo (IA ou edições antigas): '# ÂNGULO MORTO', 'Ponto cego:' no
   assert.equal(c.angulo.titulo, "A distância também pode cuidar");
   assert.ok(c.radar.every((x) => !x.pontoCego));
   assert.equal(r.warnings.filter((w) => /Radar não tem/.test(w)).length, 3);
-  assert.equal(r.warnings.filter((w) => !/Radar não tem|Brasil/.test(w)).length, 0);
+  assert.equal(r.warnings.filter((w) => !/Radar não tem|Brasil|Falta a Citação/.test(w)).length, 0);
 });
 t("Prompt: nomes novos (Ponto Cego, Descoberta), Radar com 4 campos e nenhuma menção ao nome antigo", () => {
   assert.ok(!/Ângulo Morto|ÂNGULO MORTO/.test(AI_PROMPT), "prompt ainda cita Ângulo Morto");
@@ -303,6 +303,27 @@ t("E-mail: desfecho vem dentro do Ponto Cego, antes do Radar; sem os nomes antig
   const d = html.indexOf("O desfecho do Ponto Cego"), a = html.indexOf("Para aplicar agora."), n = html.indexOf(">No Radar<");
   assert.ok(d > 0 && d < a && a < n, `${d} ${a} ${n}`);
   assert.ok(!/Fora de Série|Para levar hoje/.test(html));
+});
+
+// ---- 11. Citação do dia
+const semCita = () => completo().split("# CITAÇÃO DO DIA")[0];
+const comCitacao = (fonte) => semCita().replace("# PONTO CEGO", `# CITAÇÃO DO DIA\nFrase: “Uma frase.”\nAutor: Fulano (1900)\n${fonte}# PONTO CEGO`);
+t("Citação do dia: entra sem aspas duplicadas e aparece no e-mail entre o Espelho e a história", () => {
+  const { c, r } = build(comCitacao("Fonte: Discurso, Arquivo (1900) https://arquivo.org/1\n"));
+  assert.equal(c.citacao.frase, "Uma frase.");
+  assert.ok(!r.warnings.some((w) => /Citação/.test(w)), r.warnings.join(" | "));
+  const html = buildEditionEmailHtml({ number: "016", edition_date: "2026-12-09", content: c }, { test: true });
+  const q = html.indexOf(">Citação do dia<");
+  assert.ok(q > html.indexOf(">Espelho do Dia<") && q < html.indexOf("O Ponto Cego ·"));
+  assert.ok(html.includes('href="https://arquivo.org/1"'));
+});
+t("Citação do dia: sem link não envia; edição sem citação continua saindo, com aviso ao colar", () => {
+  const { c } = build(comCitacao(""));
+  assert.ok(missingFields(c).some((m) => /Citação do dia: falta a fonte/.test(m)));
+  const sem = build(semCita());
+  assert.ok(sem.r.warnings.some((w) => /Falta a Citação/.test(w)));
+  assert.ok(!missingFields(sem.c).some((m) => /Citação/.test(m)));
+  assert.ok(!buildEditionEmailHtml({ number: "016", edition_date: "2026-12-09", content: sem.c }, { test: true }).includes(">Citação do dia<"));
 });
 
 rmSync(tmp, { recursive: true, force: true });

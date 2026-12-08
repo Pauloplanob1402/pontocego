@@ -115,6 +115,16 @@ function LegacyView({ e, prev = null, next = null, assinante = false }) {
         {e.espelho.sub && <p className="sub">{e.espelho.sub}</p>}
       </section>
 
+      {e.citacao?.frase && (
+        <figure className="lt-cita" aria-label="Citação do dia">
+          <span className="kicker">Citação do dia</span>
+          <blockquote>“{e.citacao.frase}”</blockquote>
+          <figcaption>{e.citacao.autor}</figcaption>
+          {e.citacao.fonte && <p className="fonte">Fonte: <span dangerouslySetInnerHTML={{ __html: sourceToHtml(e.citacao.fonte) }} /></p>}
+          <a className="lt-act" href={wa(`${e.citacao.frase} (${e.citacao.autor})`)} target="_blank" rel="noopener noreferrer">Mandar no WhatsApp</a>
+        </figure>
+      )}
+
       <section className="lt-story" aria-label="O Ponto Cego">
         <span className="kicker">O Ponto Cego{a.tag ? ` · ${a.tag}` : ""}</span>
         <h1 tabIndex={-1}>{a.titulo}</h1>

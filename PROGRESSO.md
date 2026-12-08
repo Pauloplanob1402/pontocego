@@ -207,3 +207,8 @@ Opcional futuro: botões de IA direto no painel (API da Anthropic, tem custo); f
 - **Radar é geográfico**: temas só Brasil ou Mundo, com pelo menos uma manchete do Brasil (prompt pede a Nota 1). Sem isso, não publica nem envia (edições já enviadas não são barradas). Tema "Brasil" novo em `lib/site.js` (página /tema/brasil).
 - **"Para levar hoje" virou "Para aplicar agora"** (o parser aceita os dois).
 - **Recado da IA** (ex.: "substitua a passagem... exigida pelo prompt"): apagado ao colar, com aviso; digitado no campo, bloqueia o envio (`isAiChatter` em `edition.js`).
+
+
+## 08/12/2026: Citação do Dia (prompt v2.8)
+- Campo `content.citacao` {frase, autor, fonte}; aparece entre o Espelho e o Ponto Cego (e-mail, site, aperitivo sem assinatura) e tem seção própria no painel.
+- Citação preenchida exige autor e fonte com link. Sem citação, a edição sai normalmente (o painel só avisa ao colar), para não travar rascunhos e agendadas.

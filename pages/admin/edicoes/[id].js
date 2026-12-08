@@ -321,6 +321,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
               <dt>Título</dt><dd>{c.angulo.titulo || <em>vazio</em>}</dd>
               <dt>Descoberta</dt><dd>{c.pontoCego || <em>vazio</em>}</dd>
               <dt>Espelho do Dia</dt><dd>{c.espelho.texto || <em>vazio</em>}</dd>
+              <dt>Citação do Dia</dt><dd>{c.citacao.frase || <em>vazio</em>}</dd>
               <dt>Ponto Cego</dt><dd>{c.angulo.corpo.filter((b) => b.x.trim()).length} bloco(s) de texto</dd>
               <dt>No Radar</dt><dd>{c.radar.filter((r) => r.titulo.trim()).length} de 3 notas</dd>
               <dt>Desfecho do Ponto Cego</dt><dd>{c.foraDeSerie.titulo || <em>vazio</em>}</dd>
@@ -334,6 +335,13 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
             <h2>Espelho do Dia</h2><p className="sub">Um gancho curto e psicológico para abrir a leitura.</p>
             <F label="Pergunta de abertura"><textarea value={c.espelho.texto} onChange={(e) => upd((x) => { x.espelho.texto = e.target.value; })} /></F>
             <F label="Linha de apoio"><textarea style={{ minHeight: 60 }} value={c.espelho.sub} onChange={(e) => upd((x) => { x.espelho.sub = e.target.value; })} /></F>
+          </section>
+
+          <section className="adm-sec">
+            <h2>Citação do Dia</h2><p className="sub">Uma frase de alguém famoso que conversa com o tema. Abra o link e confira antes de enviar.</p>
+            <F label="Frase (sem aspas)"><textarea style={{ minHeight: 60 }} value={c.citacao.frase} onChange={(e) => upd((x) => { x.citacao.frase = e.target.value; })} /></F>
+            <F label="Autor" hint="Ex.: Nome, ocasião (ano)"><input className="adm-in" value={c.citacao.autor} onChange={(e) => upd((x) => { x.citacao.autor = e.target.value; })} /></F>
+            <F label="Fonte com link"><input className="adm-in" value={c.citacao.fonte} onChange={(e) => upd((x) => { x.citacao.fonte = e.target.value; })} /></F>
           </section>
 
           <section className="adm-sec">

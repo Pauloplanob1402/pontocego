@@ -106,3 +106,8 @@ Autor: L. L. Roff e colaboradores, 2007
 Por que: O estudo mostra como comunicação, expectativas e divisão de tarefas influenciam o cuidado entre irmãos.
 
 Pergunta: Qual tarefa você gostaria de dividir melhor com alguém da sua família?
+
+CITAÇÃO DO DIA
+Frase: Frase de exemplo para o teste.
+Autor: Autor de exemplo (1900)
+Fonte: Página de exemplo, Arquivo (1900) https://exemplo.org/citacao
