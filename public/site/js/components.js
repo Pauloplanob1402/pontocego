@@ -44,13 +44,13 @@
       if (b.t === "quote") return '<blockquote class="pull"><p>“' + esc(b.x) + '”</p><div class="acts"><button class="link" data-act="copy" data-text="' + esc(b.x) + '">Copiar trecho</button><button class="link" data-act="wa" data-text="' + esc(b.x) + '">Enviar no WhatsApp</button></div></blockquote>';
       return "<p>" + esc(b.x) + "</p>";
     }).join("");
-    return '<article class="story" data-ed="' + esc(e.id) + '"><span class="kicker">O Ângulo Morto · ' + esc(a.tag) + "</span><h1 tabindex=\"-1\">" + esc(a.titulo) + '</h1><p class="dek">' + esc(a.dek) + '</p><div class="byline">Por ' + esc(a.autor) + " · " + e.readMin + ' min</div><div class="body">' + body + "</div>" +
+    return '<article class="story" data-ed="' + esc(e.id) + '"><span class="kicker">O Ponto Cego · ' + esc(a.tag) + "</span><h1 tabindex=\"-1\">" + esc(a.titulo) + '</h1><p class="dek">' + esc(a.dek) + '</p><div class="byline">Por ' + esc(a.autor) + " · " + e.readMin + ' min</div><div class="body">' + body + "</div>" +
       '<div class="key"><span class="pb-label">A ideia-chave</span><p class="q">' + esc(a.ideiaChave) + '</p><div class="acts"><button class="ghost" data-act="copy" data-text="' + esc(a.ideiaChave) + '">Copiar a ideia</button><button class="ghost" data-act="wa" data-text="' + esc(a.ideiaChave) + '">Enviar no WhatsApp</button><button class="link" data-act="link">Copiar link da edição</button></div><p class="dom">Ponto Cego · ' + esc(D.site.dominio) + '</p></div>' +
       '<div class="take"><span class="kicker">Para levar hoje</span><p>' + esc(a.paraLevar) + '</p></div><details class="src"><summary>Fontes e contexto</summary><ul>' + a.fontes.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul></details></article>";
   };
   UI.radar = function (e) {
     return '<section class="radar" aria-label="No Radar"><span class="kicker">No Radar</span><h2>Três notas, três pontos cegos</h2>' + e.radar.map(function (r) {
-      return '<div class="note"><span class="tag">' + esc(r.tag) + "</span><h3>" + esc(r.titulo) + "</h3><p>" + esc(r.texto) + '</p><p class="pb"><span class="pb-label">Ponto cego</span><br>' + esc(r.pontoCego) + "</p></div>";
+      return '<div class="note"><span class="tag">' + esc(r.tag) + "</span><h3>" + esc(r.titulo) + "</h3><p>" + esc(r.texto) + '</p>' + (r.pontoCego ? '<p class="pb"><span class="pb-label">Ponto cego</span><br>' + esc(r.pontoCego) + "</p>" : "") + "</div>";
     }).join("") + "</section>";
   };
   UI.fora = function (e) {

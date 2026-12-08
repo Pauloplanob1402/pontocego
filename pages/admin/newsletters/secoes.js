@@ -1,4 +1,4 @@
-// Editor por seções do Ponto Cego: Espelho do Dia, O Ângulo Morto, No Radar, Fora de Série e A Pausa.
+// Editor por seções do Ponto Cego: Espelho do Dia, O Ponto Cego, No Radar, Fora de Série e A Pausa.
 // Gera o HTML do e-mail (lib/newsletter/sections.js) e salva na mesma tabela `newsletters`,
 // guardando também os campos em `content_json` para reabrir e editar depois.
 import { useEffect, useMemo, useState } from 'react';
@@ -232,7 +232,7 @@ export default function SecoesPage({ adminUser, newsletter, needsMigration }) {
         </div>
 
         <div style={box}>
-          <h2 className="admin-title" style={{ fontSize: '1.05rem' }}>2 · O Ângulo Morto</h2>
+          <h2 className="admin-title" style={{ fontSize: '1.05rem' }}>2 · O Ponto Cego</h2>
           <Field label="Tema">
             <select style={{ ...inp, maxWidth: 240 }} value={ed.angulo.tema} onChange={setSec('angulo', 'tema')}>
               {TEMAS.map((t) => <option key={t}>{t}</option>)}
@@ -266,7 +266,7 @@ export default function SecoesPage({ adminUser, newsletter, needsMigration }) {
               </Field>
               <Field label="Título"><input style={inp} value={r.titulo} onChange={setRadar(i, 'titulo')} /></Field>
               <Field label="O fato (2 a 3 linhas)"><textarea style={inp} rows={3} value={r.texto} onChange={setRadar(i, 'texto')} /></Field>
-              <Field label="Ponto cego (a leitura psicológica)"><textarea style={inp} rows={3} value={r.pontoCego} onChange={setRadar(i, 'pontoCego')} /></Field>
+              <Field label="Ponto cego (opcional; o Radar não precisa)"><textarea style={inp} rows={3} value={r.pontoCego} onChange={setRadar(i, 'pontoCego')} /></Field>
             </div>
           ))}
         </div>

@@ -32,8 +32,8 @@ window.PONTO_CEGO = {
   /* As cinco seções de toda edição (usadas na página Assinar e Sobre) */
   secoes: [
     { nome: "Espelho do Dia", texto: "Um gancho curto e psicológico para abrir a manhã." },
-    { nome: "O Ângulo Morto", texto: "A história principal: fato, psicologia e narrativa, com uma ideia-chave para levar." },
-    { nome: "No Radar", texto: "Notas curtas de política, tecnologia e mundo, cada uma com uma leitura afiada do ponto cego." },
+    { nome: "O Ponto Cego", texto: "A história principal: fato, psicologia e narrativa, com uma ideia-chave para levar." },
+    { nome: "No Radar", texto: "Notas curtas sobre o que está em alta hoje, no Brasil e no mundo." },
     { nome: "Fora de Série", texto: "Um dado, estudo ou curiosidade inesperada que rende conversa." },
     { nome: "A Pausa", texto: "Fechamento humano, uma indicação cultural e uma pergunta para você responder." }
   ],

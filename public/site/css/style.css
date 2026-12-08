@@ -65,7 +65,7 @@ main{display:block;padding-bottom:70px}
 .cols>aside{border-left:1px solid var(--rule);padding-left:40px}
 @media (max-width:900px){.cols{grid-template-columns:1fr}.cols>aside{border-left:0;padding-left:0;border-top:1px solid var(--rule);margin-top:44px;padding-top:30px}}
 
-/* ângulo morto */
+/* ponto cego (história principal) */
 .story h1{font-size:clamp(2.1rem,5.2vw,3.3rem);margin:10px 0 14px}
 .story .dek{font-size:1.2rem;color:var(--ink-2);line-height:1.5;max-width:36rem}
 .byline{font-size:.8rem;color:var(--ink-2);margin:16px 0 22px;padding:10px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}

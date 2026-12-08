@@ -17,7 +17,7 @@ Opcional futuro: botões de IA direto no painel (API da Anthropic, tem custo); f
 ## 07/12/2026: prompt v2.1 e leitor de edição mais tolerante
 - Problema visto no painel: "Ponto cego: vazio" depois de colar a edição. Causa: a IA escreveu o rótulo com outro nome (ex.: "Ponto cego da edição:") e o leitor (`lib/newsletter/paste.js`) só aceitava "Ponto cego", "Frase do ponto cego" e "Frase". Agora aceita "(O) ponto cego (da edição / central / de hoje)" e "Descoberta (central)".
 - O prompt v2 do Paulo, como veio no anexo .txt, tinha perdido as quebras de linha e os marcadores (# ## > -): rótulos colados na mesma linha ("Pergunta: ... Apoio: ..."). Se a IA copia isso, o painel perdia campos. Duas correções: (1) prompt corrigido com "um campo por linha" e símbolos de volta; (2) o leitor agora separa rótulos colados na mesma linha (e "Ideia-chave:/Para levar hoje:/Fontes:" no fim do último parágrafo).
-- `PROMPT-TEXTOS-v2.md` é o prompt v2.1; é o mesmo texto do botão "Copiar prompt para IA" (`AI_PROMPT` em paste.js). Mudanças do v2 para o v2.1: tirou "matinal/Bom dia/Até amanhã/abre a manhã" (o e-mail usa saudação do horário e "Até a próxima"); voltou o ponto de corte `[corte]` do muro de cadastro; nova seção Brevidade Inteligente (frases até 22 palavras, título até 8, linha fina até 14, ponto cego até 20); regra de ouro do formato.
+- `PROMPT-EDICAO.md` é o prompt v2.1; é o mesmo texto do botão "Copiar prompt para IA" (`AI_PROMPT` em paste.js). Mudanças do v2 para o v2.1: tirou "matinal/Bom dia/Até amanhã/abre a manhã" (o e-mail usa saudação do horário e "Até a próxima"); voltou o ponto de corte `[corte]` do muro de cadastro; nova seção Brevidade Inteligente (frases até 22 palavras, título até 8, linha fina até 14, ponto cego até 20); regra de ouro do formato.
 - Texto do topo do site: "Em poucos minutos" / "Leitura de 4 a 6 minutos" (CAFÉ=4 min, CAFÉ+=6 min).
 
 ## 07/12/2026: abertura curta (Brevidade Inteligente)
@@ -136,7 +136,7 @@ Opcional futuro: botões de IA direto no painel (API da Anthropic, tem custo); f
 
 ## Evolução — Etapa 2 (04/12/2026): Sugerir assunto e Sugerir livro
 - Botões **Sugerir assunto** e **Sugerir livro** ao lado de "Copiar instruções para IA" (editor estruturado e livre). Cada um chama `POST /api/admin/suggest-prompt`, que monta um pedido pronto (`lib/newsletter/suggest.js`) com o histórico real das edições e copia para a área de transferência. Sem chave de API e sem custo: a IA continua sendo a que você já usa (colar e trazer a resposta).
-- **Assunto**: 5 opções para o Ângulo Morto (tema, título provisório, cena, versão conhecida, pergunta que ninguém fez, por que hoje, fontes), com busca na web, lista das últimas 40 edições (para não repetir) e contagem de temas das últimas 14 (para equilibrar).
+- **Assunto**: 5 opções para o Ponto Cego (tema, título provisório, cena, versão conhecida, pergunta que ninguém fez, por que hoje, fontes), com busca na web, lista das últimas 40 edições (para não repetir) e contagem de temas das últimas 14 (para equilibrar).
 - **Livro**: 5 livros reais em português para A Pausa, no formato dos campos (Tipo, Título, Autor, Por que, Pergunta), ligados ao título e ao ponto cego da edição aberta, sem repetir livro/autor já indicado. A resposta cola direto em "# A PAUSA" no "Colar edição inteira".
 - Opcional futuro: chamar a API da Anthropic direto do painel (precisa de ANTHROPIC_API_KEY e tem custo por uso).
 
@@ -177,7 +177,7 @@ Opcional futuro: botões de IA direto no painel (API da Anthropic, tem custo); f
 ## Matriz da edição espelhada com o prompt (v2.2)
 - **Bug que motivou**: a IA escrevia "Fontes: ..." depois do Ponto cego de cada nota do Radar, mas a matriz não tinha campo para isso. O parser lia a linha como título da nota seguinte e tudo deslizava uma posição (título = fonte, título real dentro do Texto, nota 3 vazia).
 - **Agora cada nota do Radar tem 5 campos**: Título, Tema, Texto, Ponto cego e **Fontes** (lista, uma por linha). Editor admin, site, e-mail e o prompt usam o mesmo molde. As fontes saem como links clicáveis no e-mail e no site.
-- **Fonte única do prompt**: `PROMPT-TEXTOS-v2.md`. Depois de editar, rode `npm run prompt:sync` (gera o `AI_PROMPT` do botão "Copiar prompt").
+- **Fonte única do prompt**: `PROMPT-EDICAO.md`. Depois de editar, rode `npm run prompt:sync` (gera o `AI_PROMPT` do botão "Copiar prompt").
 - **Parser**: "Fontes:" dentro de uma nota é rótulo; dentro dele "- ..." é fonte, nunca título. Fonte colada no fim do Texto/Ponto cego é separada sozinha. O "Preencher campos" agora mostra "Confira antes de salvar" com avisos.
 - **Edições antigas** (ex.: nº 009, fontes coladas no Ponto cego): `normalizeContent` separa na leitura, sem mexer no banco.
 - **Bloqueio de publicação** diz qual nota e qual campo (ex.: "No Radar, nota 3: falta o título").
@@ -190,5 +190,13 @@ Opcional futuro: botões de IA direto no painel (API da Anthropic, tem custo); f
 - **Detector de conteúdo no campo errado** (`leakProblems`): se um campo contém um rótulo ("Tema:", "Ponto cego:"...) ou o nome de uma seção, o painel avisa ao colar e bloqueia a publicação.
 - **Temas**: a IA às vezes inventa ("Justiça", "Esporte", "Família…"). `TEMA_SINONIMOS` (paste.js) leva para um dos 5 temas e AVISA. O prompt traz a mesma tabela (seção 13) e o teste confere que as duas batem. Tema vazio bloqueia a publicação.
 - **Correções automáticas com aviso**: assunto em CAIXA ALTA vira frase normal; "Tipo" inexistente cai em "Para ler"; "Número: 01" no Fora de Série é sinalizado como contador.
-- **Prompt v2.5**: nomes das seções ("Ponto cego" x "Ângulo Morto"), link obrigatório em toda fonte, capítulo 12-B de temas sensíveis (família, cuidado com pais, saúde, luto...) e checklist ampliado. Fonte única: `PROMPT-TEXTOS-v2.md` (`npm run prompt:sync`).
+- **Prompt v2.5**: nomes das seções ("Ponto cego" x "Ângulo Morto"), link obrigatório em toda fonte, capítulo 12-B de temas sensíveis (família, cuidado com pais, saúde, luto...) e checklist ampliado. Fonte única: `PROMPT-EDICAO.md` (`npm run prompt:sync`).
 - **Teste com resposta real**: `tests/fixtures/gpt-saida-real-012.txt` (saída do GPT da edição nº 012) roda pelo parser, e-mail e validações em `npm test`.
+
+
+## Nomes e molde do Radar (v2.6)
+- **A seção da história principal agora se chama "Ponto Cego"** (antes "Ângulo Morto"), no painel, site, e-mail, parser e prompt. O parser continua aceitando "# ÂNGULO MORTO" (IA antiga ou edições antigas). Chaves internas (`angulo`, `pontoCego`) não mudaram, então nada muda no banco.
+- **A frase de uma linha do topo agora se chama "Descoberta"** (antes "Ponto cego" / "Frase do ponto cego"). No site e no e-mail o rótulo é "A descoberta". O parser aceita também "Ponto cego:" e "Resumo:" no topo.
+- **O Radar não tem ponto cego.** Cada nota tem 4 campos: Título, Tema, Texto e Fontes. Se a IA mandar "Ponto cego:" na nota, o parser descarta e avisa. Edições antigas que têm esse campo continuam sendo exibidas normalmente.
+- **Prompt**: arquivo único `PROMPT-EDICAO.md` (v2.6). Os arquivos antigos `PROMPT-TEXTOS-v1.md`, `PROMPT-TEXTOS-v2.md` e `PROMPT-PONTO-CEGO.md` foram removidos. O formato livre (texto único) tem prompt próprio em `lib/newsletter/prompt.js`.
+- **Testes**: `tests/fixtures/gpt-saida-v26-014.txt` é o formato novo; `gpt-saida-legado-012/013.txt` garantem que o formato antigo continua entrando.

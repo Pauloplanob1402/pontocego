@@ -30,17 +30,17 @@ const get = (o, path) => path.reduce((a, k) => (a == null ? a : a[k]), o);
 const build = (txt) => { const r = parseEdition(txt, temas); return { r, c: applyOps(EMPTY_CONTENT(), r.ops) }; };
 
 // ---- 1. o botão "Copiar prompt" é idêntico ao arquivo .md
-t("AI_PROMPT == PROMPT-TEXTOS-v2.md (rode npm run prompt:sync se falhar)", () => {
-  assert.equal(AI_PROMPT, readFileSync(join(root, "PROMPT-TEXTOS-v2.md"), "utf8"));
+t("AI_PROMPT == PROMPT-EDICAO.md (rode npm run prompt:sync se falhar)", () => {
+  assert.equal(AI_PROMPT, readFileSync(join(root, "PROMPT-EDICAO.md"), "utf8"));
 });
 
 // ---- 2. o formato descrito NO PROMPT é aceito pelo parser: todo campo cai no lugar certo
 const bloco = AI_PROMPT.split("## 13.")[1].split("Regras do formato")[0];
-const formato = bloco.slice(bloco.indexOf("Ponto cego: a descoberta central")).trim();
+const formato = bloco.slice(bloco.indexOf("Descoberta: o ponto cego da edição")).trim();
 const CAMPOS = [
   ["pontoCego"], ["espelho", "texto"], ["espelho", "sub"],
   ["angulo", "tag"], ["angulo", "autor"], ["angulo", "titulo"], ["angulo", "dek"], ["angulo", "corpo"], ["angulo", "ideiaChave"], ["angulo", "paraLevar"], ["angulo", "fontes"],
-  ...[0, 1, 2].flatMap((i) => ["tag", "titulo", "texto", "pontoCego", "fontes"].map((k) => ["radar", i, k])),
+  ...[0, 1, 2].flatMap((i) => ["tag", "titulo", "texto", "fontes"].map((k) => ["radar", i, k])),
   ["foraDeSerie", "numero"], ["foraDeSerie", "legenda"], ["foraDeSerie", "titulo"], ["foraDeSerie", "texto"], ["foraDeSerie", "conversa"], ["foraDeSerie", "fonte"],
   ["pausa", "texto"], ["pausa", "indicacao", "tipo"], ["pausa", "indicacao", "titulo"], ["pausa", "indicacao", "autor"], ["pausa", "indicacao", "porque"], ["pausa", "pergunta"],
 ];
@@ -53,9 +53,9 @@ for (const [nome, txt] of [["formato do PROMPT", formato], ["MODELO (botão Inse
 }
 
 // ---- 3. Radar: o caso que quebrou (fonte no lugar do título, nota 3 vazia) e variações
-const base = `Ponto cego: x\nAssunto: y\n# ESPELHO DO DIA\nPergunta: p?\nApoio: a\n# ÂNGULO MORTO\nTema: Cultura\nTítulo: T\nLinha fina: l\nTexto:\nUm.\nIdeia-chave: i\nPara levar hoje: l\nFontes:\n- A, Veículo (2020) https://a.com/1\n# NO RADAR\n`;
-const nota = (n) => `Nota ${n}\nTítulo: Título ${n}\nTema: Tecnologia\nTexto: Texto ${n}.\nPonto cego: Ponto ${n}.\nFontes:\n- Matéria ${n}, Folha (7/12) https://folha.com.br/${n}\n- Matéria ${n}b, G1 (7/12) https://g1.globo.com/${n}\n`;
-const notaAntiga = (n) => `## Título ${n}\nTema: Tecnologia\nTexto: Texto ${n}.\nPonto cego: Ponto ${n}.\nFontes:\n- Matéria ${n}, Folha (7/12) https://folha.com.br/${n}\n- Matéria ${n}b, G1 (7/12) https://g1.globo.com/${n}\n`;
+const base = `Descoberta: x\nAssunto: y\n# ESPELHO DO DIA\nPergunta: p?\nApoio: a\n# PONTO CEGO\nTema: Cultura\nTítulo: T\nLinha fina: l\nTexto:\nUm.\nIdeia-chave: i\nPara levar hoje: l\nFontes:\n- A, Veículo (2020) https://a.com/1\n# NO RADAR\n`;
+const nota = (n) => `Nota ${n}\nTítulo: Título ${n}\nTema: Tecnologia\nTexto: Texto ${n}.\nFontes:\n- Matéria ${n}, Folha (7/12) https://folha.com.br/${n}\n- Matéria ${n}b, G1 (7/12) https://g1.globo.com/${n}\n`;
+const notaAntiga = (n) => `## Título ${n}\nTema: Tecnologia\nTexto: Texto ${n}.\nFontes:\n- Matéria ${n}, Folha (7/12) https://folha.com.br/${n}\n- Matéria ${n}b, G1 (7/12) https://g1.globo.com/${n}\n`;
 // Cópia da tela do chat: some "#", "##", ">" e "- " (e às vezes vira "•")
 const semMarcas = (txt, bullet = "") => txt.replace(/^#{1,4}\s+/gm, "").replace(/^>\s?/gm, "").replace(/^-\s+/gm, bullet);
 const resto = `# FORA DE SÉRIE\nNúmero: 62%\nLegenda: l\nTítulo: t\nTexto: x\nConversa: c\nFonte: F, Veículo (2020) https://f.com/1\n# A PAUSA\nTexto: t\nTipo: Para ler\nTítulo: L\nAutor: A\nPor que: p\nPergunta: q?\n`;
@@ -65,7 +65,6 @@ t("Radar correto: cada nota fica com seu título, texto, ponto cego e 2 fontes",
   for (const i of [0, 1, 2]) {
     assert.equal(c.radar[i].titulo, `Título ${i + 1}`);
     assert.equal(c.radar[i].texto, `Texto ${i + 1}.`);
-    assert.equal(c.radar[i].pontoCego, `Ponto ${i + 1}.`);
     assert.equal(c.radar[i].fontes.length, 2);
   }
   assert.deepEqual(r.warnings, []);
@@ -73,7 +72,7 @@ t("Radar correto: cada nota fica com seu título, texto, ponto cego e 2 fontes",
 });
 
 t('Radar: linha "Fontes: A (7/12) · B (7/12)" depois do ponto cego NÃO vira título da nota seguinte (bug original)', () => {
-  const txt = base + `Nota 1\nTítulo: Governador deixa o cargo\nTema: Política\nTexto: t1.\nPonto cego: p1.\nFontes: Folha de S.Paulo (7/12) · SBT News (7/12)\nNota 2\nTítulo: Meta coloca agente de IA nas compras\nTema: Tecnologia\nTexto: t2.\nPonto cego: p2.\nFontes: Reuters (7/12)\nNota 3\nTítulo: CCXP termina\nTema: Cultura\nTexto: t3.\nPonto cego: p3.\nFontes: CNN Brasil (6/12)\n` + resto;
+  const txt = base + `Nota 1\nTítulo: Governador deixa o cargo\nTema: Política\nTexto: t1.\nFontes: Folha de S.Paulo (7/12) · SBT News (7/12)\nNota 2\nTítulo: Meta coloca agente de IA nas compras\nTema: Tecnologia\nTexto: t2.\nFontes: Reuters (7/12)\nNota 3\nTítulo: CCXP termina\nTema: Cultura\nTexto: t3.\nFontes: CNN Brasil (6/12)\n` + resto;
   const { c } = build(txt);
   assert.equal(c.radar[0].titulo, "Governador deixa o cargo");
   assert.deepEqual(c.radar[0].fontes, ["Folha de S.Paulo (7/12)", "SBT News (7/12)"]);
@@ -82,15 +81,15 @@ t('Radar: linha "Fontes: A (7/12) · B (7/12)" depois do ponto cego NÃO vira t�
   assert.equal(c.radar[2].texto, "t3.");
 });
 
-t("Radar: fontes coladas no fim do Ponto cego (IA ignorou o molde) vão para o campo Fontes", () => {
-  const txt = base + `Nota 1\nTítulo: A\nTema: Política\nTexto: t1.\nPonto cego: p1. Fontes: OpenAI (5/12) https://openai.com/x ; AP (6/12) https://apnews.com/y\nNota 2\nTítulo: B\nTema: Cultura\nTexto: t2.\nPonto cego: p2.\nNota 3\nTítulo: C\nTema: Mundo\nTexto: t3.\nPonto cego: p3.\n` + resto;
+t("Radar: fontes coladas no fim do Texto (IA ignorou o molde) vão para o campo Fontes", () => {
+  const txt = base + `Nota 1\nTítulo: A\nTema: Política\nTexto: t1. Fontes: OpenAI (5/12) https://openai.com/x ; AP (6/12) https://apnews.com/y\nNota 2\nTítulo: B\nTema: Cultura\nTexto: t2.\nNota 3\nTítulo: C\nTema: Mundo\nTexto: t3.\n` + resto;
   const { c } = build(txt);
-  assert.equal(c.radar[0].pontoCego, "p1.");
+  assert.equal(c.radar[0].texto, "t1.");
   assert.equal(c.radar[0].fontes.length, 2);
 });
 
 t("Radar: título solto (sem rótulo e sem ##) depois das fontes é recuperado, não vira fonte", () => {
-  const txt = base + nota(1) + `Meta coloca agente nas compras\nTema: Tecnologia\nTexto: t2.\nPonto cego: p2.\nFontes:\n- X, Y (7/12) https://x.com\n` + nota(3) + resto;
+  const txt = base + nota(1) + `Meta coloca agente nas compras\nTema: Tecnologia\nTexto: t2.\nFontes:\n- X, Y (7/12) https://x.com\n` + nota(3) + resto;
   const { r, c } = build(txt);
   assert.equal(c.radar[1].titulo, "Meta coloca agente nas compras");
   assert.deepEqual(c.radar[0].fontes.length, 2);
@@ -101,7 +100,8 @@ t("Publicar bloqueado: título que é fonte, e mensagem diz qual campo e qual no
   const c = applyOps(EMPTY_CONTENT(), [{ path: ["radar", 1, "titulo"], value: "Fontes: Folha (7/12)" }, { path: ["radar", 1, "texto"], value: "x" }]);
   const m = missingFields(c).filter((x) => /nota 2/.test(x));
   assert.ok(m.some((x) => /título parece ser uma fonte/.test(x)), m.join(" | "));
-  assert.ok(m.some((x) => /falta o ponto cego/.test(x)));
+  assert.ok(m.some((x) => /falta o tema/.test(x)));
+  assert.ok(!m.some((x) => /ponto cego/i.test(x)), "Radar não exige ponto cego");
   assert.ok(missingFields(c).some((x) => /nota 3: falta o título/.test(x)));
 });
 
@@ -111,7 +111,6 @@ const verifica = (c, r) => {
   for (const i of [0, 1, 2]) {
     assert.equal(c.radar[i].titulo, `Título ${i + 1}`, `nota ${i + 1} título`);
     assert.equal(c.radar[i].texto, `Texto ${i + 1}.`);
-    assert.equal(c.radar[i].pontoCego, `Ponto ${i + 1}.`);
     assert.equal(c.radar[i].fontes.length, 2, `nota ${i + 1} fontes`);
   }
   assert.deepEqual(r.warnings, []);
@@ -150,7 +149,7 @@ t("E-mail: fontes do Radar clicáveis, sem logo, sem URL crua", () => {
 
 
 // ---- 6. Resposta REAL do GPT (edição nº 012): o que cai em cada campo e o que o painel precisa avisar
-const real = readFileSync(join(root, "tests/fixtures/gpt-saida-real-012.txt"), "utf8");
+const real = readFileSync(join(root, "tests/fixtures/gpt-saida-legado-012.txt"), "utf8");
 t("Resposta real do GPT: cada conteúdo cai no campo certo", () => {
   const { c, r } = build(real);
   assert.equal(c.pontoCego, "A distância não impede o cuidado. A falta de combinação, sim.");
@@ -203,7 +202,7 @@ t("E-mail da resposta real (com links): TODAS as fontes são links clicáveis", 
   const links = (html.match(/<a href="https:\/\/exemplo\.com\.br\/\d+"/g) || []).length;
   assert.equal(links, 10, "esperava 10 links de fonte no e-mail");
   assert.ok(!/logo-email/.test(html));
-  assert.ok(!/Comportamento · /.test(html) || /O Ângulo Morto · Comportamento/.test(html));
+  assert.ok(!/Comportamento · /.test(html) || /O Ponto Cego · Comportamento/.test(html));
 });
 
 // ---- 7. Conteúdo no campo do outro: o painel precisa PEGAR
@@ -215,7 +214,7 @@ t("Detector: rótulo ou seção dentro de um campo é barrado", () => {
   ]);
   const l = leakProblems(c);
   assert.ok(l.some((x) => /nota 1: texto/.test(x) && /Ponto cego/.test(x)), l.join(" | "));
-  assert.ok(l.some((x) => /Ângulo Morto: dek/.test(x)));
+  assert.ok(l.some((x) => /Ponto Cego: dek/.test(x)));
   assert.ok(l.some((x) => /A Pausa: pergunta/.test(x)));
 });
 
@@ -235,22 +234,47 @@ t("Prompt: tem a regra de links, de nomes e de temas sensíveis", () => {
 });
 
 
-// ---- 9. Resposta do GPT com o prompt v2.5 (edição nº 013): tem que entrar limpa, sem nenhum aviso
-const v25 = readFileSync(join(root, "tests/fixtures/gpt-saida-v25-013.txt"), "utf8");
-t("Resposta do GPT com prompt v2.5: entra sem avisos, nada fora do lugar, publicável", () => {
-  const { c, r } = build(v25);
+// ---- 9. Formato novo (prompt v2.6): Descoberta + seção Ponto Cego + Radar sem ponto cego
+const v26 = readFileSync(join(root, "tests/fixtures/gpt-saida-v26-014.txt"), "utf8");
+t("Formato v2.6 (Descoberta, # PONTO CEGO, Radar com 4 campos): entra sem avisos e publicável", () => {
+  const { c, r } = build(v26);
   c.title = c.angulo.titulo;
   assert.deepEqual(r.warnings, []);
   assert.deepEqual(r.ignored, []);
+  assert.equal(c.pontoCego, "A distância não impede o cuidado; tarefas sem dono deixam a ajuda invisível.");
+  assert.equal(c.angulo.titulo, "A distância também pode cuidar");
+  assert.ok(c.angulo.corpo.some((b) => b.t === "h" && b.x === "A ajuda precisa ter uma tarefa"));
   assert.equal(r.ed.subject, "Cuidar de longe também conta");
   assert.deepEqual(c.radar.map((x) => x.tag), ["Política", "Cultura", "Mundo"]);
   assert.deepEqual(c.radar.map((x) => x.fontes.length), [2, 2, 2]);
+  assert.ok(c.radar.every((x) => !x.pontoCego), "Radar não pode ter ponto cego");
   assert.equal(c.foraDeSerie.numero, "≈ 75%");
   assert.deepEqual(leakProblems(c), []);
   assert.deepEqual(missingFields(c), []);
-  const html = buildEditionEmailHtml({ number: "013", edition_date: "2026-12-07", content: c }, { test: true });
+});
+t("E-mail v2.6: kicker 'O Ponto Cego', 'A descoberta', Radar sem rótulo de ponto cego, 10 links, sem [corte]", () => {
+  const { c } = build(v26);
+  c.title = c.angulo.titulo;
+  const html = buildEditionEmailHtml({ number: "014", edition_date: "2026-12-08", content: c }, { test: true });
+  assert.ok(/O Ponto Cego · Comportamento/.test(html), "kicker da história principal");
+  assert.ok(!/Ângulo Morto/i.test(html), "nome antigo no e-mail");
+  assert.ok(!/>Ponto cego</.test(html), "Radar mostrando rótulo Ponto cego");
   assert.equal((html.match(/<a href="https:\/\/(?!ptcego)[^"]+"/g) || []).filter((x) => !/ptcego|campaign|sender/.test(x)).length, 10);
-  assert.ok(!html.includes("[corte]"));
+  assert.ok(!html.includes("[corte]") && !html.includes("logo-email"));
+});
+t("Formato antigo (IA ou edições antigas): '# ÂNGULO MORTO', 'Ponto cego:' no topo e dentro das notas continuam entrando; o do Radar é descartado com aviso", () => {
+  const legado = readFileSync(join(root, "tests/fixtures/gpt-saida-legado-013.txt"), "utf8");
+  const { c, r } = build(legado);
+  assert.equal(c.pontoCego, "A distância não impede o cuidado; tarefas sem dono deixam a ajuda invisível.");
+  assert.equal(c.angulo.titulo, "A distância também pode cuidar");
+  assert.ok(c.radar.every((x) => !x.pontoCego));
+  assert.equal(r.warnings.filter((w) => /Radar não tem/.test(w)).length, 3);
+  assert.equal(r.warnings.length, 3);
+});
+t("Prompt: nomes novos (Ponto Cego, Descoberta), Radar com 4 campos e nenhuma menção ao nome antigo", () => {
+  assert.ok(!/Ângulo Morto|ÂNGULO MORTO/.test(AI_PROMPT), "prompt ainda cita Ângulo Morto");
+  for (const trecho of ["# PONTO CEGO", "Descoberta:", "O \"No Radar\" NÃO tem ponto cego", "estes 4 campos"]) assert.ok(AI_PROMPT.includes(trecho), trecho);
+  assert.ok(!/Nota 1[\s\S]*?Ponto cego:[\s\S]*?Nota 2/.test(AI_PROMPT.split("## 13.")[1].split("Regras do formato")[0]), "molde do Radar com Ponto cego");
 });
 
 rmSync(tmp, { recursive: true, force: true });

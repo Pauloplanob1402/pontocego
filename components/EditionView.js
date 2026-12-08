@@ -63,8 +63,8 @@ function LivreView({ e, prev, next, assinante }) {
         <div className="lt-byline">Por {e.autor || S.nome}</div>
       </header>
       {e.pontoCego && (
-        <aside className="lv-pc" aria-label="O ponto cego">
-          <span className="lv-pc-label">● O ponto cego</span>
+        <aside className="lv-pc" aria-label="A descoberta">
+          <span className="lv-pc-label">● A descoberta</span>
           <p>{e.pontoCego}</p>
         </aside>
       )}
@@ -115,8 +115,8 @@ function LegacyView({ e, prev = null, next = null, assinante = false }) {
         {e.espelho.sub && <p className="sub">{e.espelho.sub}</p>}
       </section>
 
-      <section className="lt-story" aria-label="O Ângulo Morto">
-        <span className="kicker">O Ângulo Morto{a.tag ? ` · ${a.tag}` : ""}</span>
+      <section className="lt-story" aria-label="O Ponto Cego">
+        <span className="kicker">O Ponto Cego{a.tag ? ` · ${a.tag}` : ""}</span>
         <h1 tabIndex={-1}>{a.titulo}</h1>
         <p className="dek">{a.dek}</p>
         <div className="lt-byline">Por {a.autor}</div>

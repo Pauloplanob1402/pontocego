@@ -163,7 +163,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
     setShowFields(false);
     setPasteInfo({
       t: r.fallback
-        ? "Não achei marcadores (Título:, # ÂNGULO MORTO…), então coloquei o texto inteiro no Ângulo Morto. Use \"Revisar campos\" para ajustar ou complete as outras seções."
+        ? "Não achei marcadores (Título:, # PONTO CEGO…), então coloquei o texto inteiro no Ponto Cego. Use \"Revisar campos\" para ajustar ou complete as outras seções."
         : `Preenchi ${r.filled} campo(s). Veja o resumo abaixo e use "Revisar campos" se quiser ajustar.`,
       ignored: r.ignored,
       warnings: r.warnings,
@@ -249,8 +249,8 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
         <div>
           <details className="adm-paste" open={!ed.id}>
             <summary>Colar a edição inteira (texto da IA)</summary>
-            <p className="sub">Cole o texto completo: título, linha fina, tema, ponto cego, a história e a ideia que fica. O sistema separa tudo sozinho. Se o texto não tiver esses marcadores, ele vira só o corpo da história.</p>
-            <textarea className="adm-paste-box" placeholder={"# Título da edição\nLinha fina: ...\nTema: Comportamento\nPonto cego: ...\n\nO texto da história, um parágrafo por linha.\n\n## Subtítulo\n\n> Frase em destaque\n\nIdeia que fica: ..."} value={colado} onChange={(e) => setColado(e.target.value)} disabled={locked} />
+            <p className="sub">Cole o texto completo: título, linha fina, tema, descoberta, a história e a ideia que fica. O sistema separa tudo sozinho. Se o texto não tiver esses marcadores, ele vira só o corpo da história.</p>
+            <textarea className="adm-paste-box" placeholder={"# Título da edição\nLinha fina: ...\nTema: Comportamento\nDescoberta: ...\n\nO texto da história, um parágrafo por linha.\n\n## Subtítulo\n\n> Frase em destaque\n\nIdeia que fica: ..."} value={colado} onChange={(e) => setColado(e.target.value)} disabled={locked} />
             <div className="adm-actions">
               <button type="button" className="admin-btn" onClick={preencherLivre} disabled={locked}>Preencher tudo</button>
               <button type="button" className="admin-btn secondary" onClick={() => setColado(LIVRE_TEMPLATE)}>Inserir modelo</button>
@@ -294,7 +294,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
           <details className="adm-paste" open={!ed.id}>
             <summary>Colar edição inteira</summary>
             <p className="sub">Cole aqui o texto completo da edição e clique em <b>Preencher campos</b>. Os campos abaixo são preenchidos de uma vez e você ajusta o que quiser. Com \"Substituir tudo\" marcado, o que não vier no texto é limpo; desmarcado, só muda o que estiver no texto colado.</p>
-            <textarea className="adm-paste-box" placeholder={"Ponto cego: ...\n\n# ESPELHO DO DIA\nPergunta: ...\n\n# ÂNGULO MORTO\nTítulo: ...\nTexto:\nParágrafo 1\nParágrafo 2\n..."} value={colado} onChange={(e) => setColado(e.target.value)} disabled={locked} />
+            <textarea className="adm-paste-box" placeholder={"Descoberta: ...\n\n# ESPELHO DO DIA\nPergunta: ...\n\n# PONTO CEGO\nTítulo: ...\nTexto:\nParágrafo 1\nParágrafo 2\n..."} value={colado} onChange={(e) => setColado(e.target.value)} disabled={locked} />
             <div className="adm-actions">
               <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: ".88rem", margin: "0 0 12px" }}><input type="checkbox" checked={limpar} onChange={(e) => setLimpar(e.target.checked)} /> Substituir tudo: limpar os campos que não vieram no texto colado</label>
               <button type="button" className="admin-btn" onClick={preencher} disabled={locked}>Preencher campos</button>
@@ -319,9 +319,9 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
             <h2>Resumo da edição</h2>
             <dl>
               <dt>Título</dt><dd>{c.angulo.titulo || <em>vazio</em>}</dd>
-              <dt>Ponto cego</dt><dd>{c.pontoCego || <em>vazio</em>}</dd>
+              <dt>Descoberta</dt><dd>{c.pontoCego || <em>vazio</em>}</dd>
               <dt>Espelho do Dia</dt><dd>{c.espelho.texto || <em>vazio</em>}</dd>
-              <dt>Ângulo Morto</dt><dd>{c.angulo.corpo.filter((b) => b.x.trim()).length} bloco(s) de texto</dd>
+              <dt>Ponto Cego</dt><dd>{c.angulo.corpo.filter((b) => b.x.trim()).length} bloco(s) de texto</dd>
               <dt>No Radar</dt><dd>{c.radar.filter((r) => r.titulo.trim()).length} de 3 notas</dd>
               <dt>Fora de Série</dt><dd>{c.foraDeSerie.titulo || <em>vazio</em>}</dd>
               <dt>A Pausa</dt><dd>{c.pausa.indicacao.titulo || <em>vazio</em>}</dd>
@@ -337,7 +337,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
           </section>
 
           <section className="adm-sec">
-            <h2>O Ângulo Morto</h2><p className="sub">A história principal: fato, psicologia e narrativa, com uma ideia-chave para levar.</p>
+            <h2>O Ponto Cego</h2><p className="sub">A história principal: fato, psicologia e narrativa, com uma ideia-chave para levar.</p>
             <div className="adm-grid2">
               <F label="Tema">{tagSel(c.angulo.tag, (v) => upd((x) => { x.angulo.tag = v; }))}</F>
               <F label="Autor"><input className="adm-in" value={c.angulo.autor} onChange={(e) => upd((x) => { x.angulo.autor = e.target.value; })} /></F>
@@ -366,7 +366,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
           </section>
 
           <section className="adm-sec">
-            <h2>No Radar</h2><p className="sub">Três notas curtas, cada uma com a leitura do ponto cego.</p>
+            <h2>No Radar</h2><p className="sub">Três notas curtas sobre o que está em alta hoje: título, tema, texto e fontes.</p>
             {c.radar.map((r, i) => (
               <div className="adm-note" key={i}>
                 <strong style={{ fontSize: ".85rem" }}>Nota {i + 1}</strong>
@@ -375,7 +375,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
                   <F label="Título"><input className="adm-in" value={r.titulo} onChange={(e) => upd((x) => { x.radar[i].titulo = e.target.value; })} /></F>
                 </div>
                 <F label="Texto"><textarea style={{ minHeight: 70 }} value={r.texto} onChange={(e) => upd((x) => { x.radar[i].texto = e.target.value; })} /></F>
-                <F label="Ponto cego"><textarea style={{ minHeight: 70 }} value={r.pontoCego} onChange={(e) => upd((x) => { x.radar[i].pontoCego = e.target.value; })} /></F>
+                {r.pontoCego ? <F label="Ponto cego (edição antiga; o Radar novo não usa)"><textarea style={{ minHeight: 70 }} value={r.pontoCego} onChange={(e) => upd((x) => { x.radar[i].pontoCego = e.target.value; })} /></F> : null}
                 <F label="Fontes (uma por linha)" hint="Ex.: Título da matéria, Veículo (7/12) https://... O link chega clicável no e-mail e no site."><textarea style={{ minHeight: 60 }} value={(r.fontes || []).join("\n")} onChange={(e) => upd((x) => { x.radar[i].fontes = e.target.value.split("\n"); })} /></F>
               </div>
             ))}
@@ -417,8 +417,8 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
               <F label="Número"><input className="adm-in" value={ed.number} onChange={(e) => setF("number", e.target.value)} /></F>
               <F label="Data"><input className="adm-in" type="date" value={String(ed.edition_date).slice(0, 10)} onChange={(e) => setF("edition_date", e.target.value)} /></F>
             </div>
-            <F label={isL ? "O ponto cego (a descoberta em uma frase)" : "Frase do ponto cego"} hint={isL ? "Aparece num bloco de destaque no topo do e-mail, no arquivo e no Google. Vazio = usa a linha fina." : "Resumo em uma frase: aparece no arquivo, no pré-cabeçalho do e-mail e no Google."}><textarea style={{ minHeight: 70 }} value={c.pontoCego} onChange={(e) => upd((x) => { x.pontoCego = e.target.value; })} /></F>
-            <F label="Assunto do e-mail" hint={isL ? "Vazio = usa o título." : "Vazio = usa o título do Ângulo Morto."}><input className="adm-in" value={ed.subject} onChange={(e) => setF("subject", e.target.value)} /></F>
+            <F label={"A descoberta (uma frase)"} hint={isL ? "Aparece num bloco de destaque no topo do e-mail, no arquivo e no Google. Vazio = usa a linha fina." : "Resumo em uma frase: aparece no arquivo, no pré-cabeçalho do e-mail e no Google."}><textarea style={{ minHeight: 70 }} value={c.pontoCego} onChange={(e) => upd((x) => { x.pontoCego = e.target.value; })} /></F>
+            <F label="Assunto do e-mail" hint={isL ? "Vazio = usa o título." : "Vazio = usa o título do Ponto Cego."}><input className="adm-in" value={ed.subject} onChange={(e) => setF("subject", e.target.value)} /></F>
             <F label="Minutos de leitura" hint={`Automático pelo texto: ${estimateReadMin(derived)}. Deixe vazio para usar.`}><input className="adm-in" type="number" min="1" placeholder={String(estimateReadMin(derived))} value={c.readMin} onChange={(e) => upd((x) => { x.readMin = e.target.value; })} /></F>
             <F label="Temas da edição"><div className="adm-chk">{temas.map((t) => (
               <label key={t.id}><input type="checkbox" checked={c.tags.includes(t.id)} onChange={(e) => upd((x) => { x.tags = e.target.checked ? [...x.tags, t.id] : x.tags.filter((y) => y !== t.id); })} />{t.nome}</label>
