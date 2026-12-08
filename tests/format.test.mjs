@@ -326,5 +326,23 @@ t("Citação do dia: sem link não envia; edição sem citação continua saindo
   assert.ok(!buildEditionEmailHtml({ number: "016", edition_date: "2026-12-09", content: sem.c }, { test: true }).includes(">Citação do dia<"));
 });
 
+const FR = ["Frase: Poupe tanto quanto ganha.", "Autor: Fulano (1757), tradução nossa", "Fonte: Memórias, Arquivo (2012) https://arquivo.org/9"];
+for (const [nome, bloco] of [["normal", "\n\n# CITAÇÃO DO DIA\n" + FR.join("\n")], ["sem #", "\nCITAÇÃO DO DIA\n" + FR.join("\n")], ["tudo na mesma linha", " CITAÇÃO DO DIA " + FR.join(" ")],
+  ["cabeçalho grudado no Frase", "\nCITAÇÃO DO DIA " + FR.join("\n")], ["sem cabeçalho", "\n" + FR.join("\n")]]) {
+  t(`Citação colada (${nome}): não vaza para o Espelho do Dia`, () => {
+    const { c } = build(semCita().replace("Apoio: a", "Apoio: a" + bloco));
+    assert.equal(c.espelho.sub, "a");
+    assert.deepEqual(c.citacao, { frase: "Poupe tanto quanto ganha.", autor: "Fulano (1757), tradução nossa", fonte: "Memórias, Arquivo (2012) https://arquivo.org/9" });
+    assert.equal(c.angulo.titulo, "T");
+  });
+}
+t("Rascunho já salvo com a citação dentro do Apoio se conserta sozinho", () => {
+  const c = normalizeContent({ espelho: { texto: "p?", sub: "A plateia participa.\nCITAÇÃO DO DIA\n" + FR.join("\n") } });
+  assert.equal(c.espelho.sub, "A plateia participa.");
+  assert.equal(c.citacao.frase, "Poupe tanto quanto ganha.");
+  assert.equal(c.citacao.fonte, "Memórias, Arquivo (2012) https://arquivo.org/9");
+  assert.deepEqual(leakProblems(c), []);
+});
+
 rmSync(tmp, { recursive: true, force: true });
 console.log(`\n${ok} testes ok${process.exitCode ? ", COM FALHAS" : ""}`);

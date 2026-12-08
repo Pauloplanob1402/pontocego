@@ -212,3 +212,4 @@ Opcional futuro: botões de IA direto no painel (API da Anthropic, tem custo); f
 ## 08/12/2026: Citação do Dia (prompt v2.8)
 - Campo `content.citacao` {frase, autor, fonte}; aparece entre o Espelho e o Ponto Cego (e-mail, site, aperitivo sem assinatura) e tem seção própria no painel.
 - Citação preenchida exige autor e fonte com link. Sem citação, a edição sai normalmente (o painel só avisa ao colar), para não travar rascunhos e agendadas.
+- Correção: citação colada sem cabeçalho ou grudada no Apoio não cai mais no Espelho; rascunho salvo assim é separado na leitura (`resgatarCitacao`).
