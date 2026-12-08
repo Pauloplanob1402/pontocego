@@ -200,3 +200,10 @@ Opcional futuro: botões de IA direto no painel (API da Anthropic, tem custo); f
 - **O Radar não tem ponto cego.** Cada nota tem 4 campos: Título, Tema, Texto e Fontes. Se a IA mandar "Ponto cego:" na nota, o parser descarta e avisa. Edições antigas que têm esse campo continuam sendo exibidas normalmente.
 - **Prompt**: arquivo único `PROMPT-EDICAO.md` (v2.6). Os arquivos antigos `PROMPT-TEXTOS-v1.md`, `PROMPT-TEXTOS-v2.md` e `PROMPT-PONTO-CEGO.md` foram removidos. O formato livre (texto único) tem prompt próprio em `lib/newsletter/prompt.js`.
 - **Testes**: `tests/fixtures/gpt-saida-v26-014.txt` é o formato novo; `gpt-saida-legado-012/013.txt` garantem que o formato antigo continua entrando.
+
+
+## 08/12/2026: desfecho, Radar Brasil/Mundo, "Para aplicar agora" (prompt v2.7)
+- **"Fora de Série" virou "O desfecho do Ponto Cego"** e aparece dentro da história principal (depois do texto, antes da ideia-chave), no e-mail e no site. Chave interna `foraDeSerie` igual: nada muda no banco. O parser aceita "# DESFECHO DO PONTO CEGO" e o antigo "# FORA DE SÉRIE".
+- **Radar é geográfico**: temas só Brasil ou Mundo, com pelo menos uma manchete do Brasil (prompt pede a Nota 1). Sem isso, não publica nem envia (edições já enviadas não são barradas). Tema "Brasil" novo em `lib/site.js` (página /tema/brasil).
+- **"Para levar hoje" virou "Para aplicar agora"** (o parser aceita os dois).
+- **Recado da IA** (ex.: "substitua a passagem... exigida pelo prompt"): apagado ao colar, com aviso; digitado no campo, bloqueia o envio (`isAiChatter` em `edition.js`).

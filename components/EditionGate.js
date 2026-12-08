@@ -54,7 +54,7 @@ const Lock = () => (
   </svg>
 );
 
-/** "Também na edição de hoje": aperitivos do que está trancado (títulos do Radar, o número do Fora de Série, a Pausa). */
+/** "Também na edição de hoje": aperitivos do que está trancado (o número do desfecho, títulos do Radar, a Pausa). */
 export function LockedTeasers({ e }) {
   const radar = (e.radar || []).filter((r) => r.titulo);
   const f = e.foraDeSerie || {};
@@ -64,10 +64,10 @@ export function LockedTeasers({ e }) {
     <section className="lt-sec gate-teasers" aria-label="Também na edição de hoje">
       <header><span className="kicker">Também na edição de hoje</span></header>
       <ul>
+        {f.numero && <li><Lock /><span className="gt-k">O desfecho do Ponto Cego</span><span className="gt-t"><b className="gt-num">{f.numero}</b> {f.legenda}</span></li>}
         {radar.map((r, n) => (
           <li key={n}><Lock /><span className="gt-k">No Radar{r.tag ? ` · ${r.tag}` : ""}</span><span className="gt-t">{r.titulo}</span></li>
         ))}
-        {f.numero && <li><Lock /><span className="gt-k">Fora de Série</span><span className="gt-t"><b className="gt-num">{f.numero}</b> {f.legenda}</span></li>}
         {tipo && <li><Lock /><span className="gt-k">A Pausa</span><span className="gt-t">{tipo === "Para ler" ? "O livro do dia e uma pergunta só para você" : "A indicação do dia e uma pergunta só para você"}</span></li>}
       </ul>
     </section>
@@ -81,8 +81,8 @@ export function GateCard({ e }) {
     ? ["O resto do texto, até o fim", "A ideia que fica", "Fontes e contexto", "As próximas edições, sem hora marcada, no seu e-mail"]
     : [
       "O resto da história e a ideia-chave",
+      e.foraDeSerie && e.foraDeSerie.numero ? "O desfecho: o número que ninguém espera" : null,
       (e.radar || []).length ? `No Radar: ${e.radar.length} notas sobre o que está em alta hoje` : null,
-      e.foraDeSerie && e.foraDeSerie.numero ? "Fora de Série: o número que ninguém espera" : null,
       "A Pausa: a indicação do dia e uma pergunta para você",
       "As próximas edições, sem hora marcada, no seu e-mail",
     ].filter(Boolean);

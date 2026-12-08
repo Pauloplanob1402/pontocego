@@ -247,7 +247,7 @@ export default function SecoesPage({ adminUser, newsletter, needsMigration }) {
           <Field label="A ideia-chave (caixa de destaque)">
             <textarea style={inp} rows={2} value={ed.angulo.ideiaChave} onChange={setSec('angulo', 'ideiaChave')} />
           </Field>
-          <Field label="Para levar hoje (uma ação prática)">
+          <Field label="Para aplicar agora (uma ação prática)">
             <textarea style={inp} rows={2} value={ed.angulo.paraLevar} onChange={setSec('angulo', 'paraLevar')} />
           </Field>
           <Field label="Fontes">

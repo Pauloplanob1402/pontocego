@@ -46,7 +46,7 @@
     }).join("");
     return '<article class="story" data-ed="' + esc(e.id) + '"><span class="kicker">O Ponto Cego · ' + esc(a.tag) + "</span><h1 tabindex=\"-1\">" + esc(a.titulo) + '</h1><p class="dek">' + esc(a.dek) + '</p><div class="byline">Por ' + esc(a.autor) + " · " + e.readMin + ' min</div><div class="body">' + body + "</div>" +
       '<div class="key"><span class="pb-label">A ideia-chave</span><p class="q">' + esc(a.ideiaChave) + '</p><div class="acts"><button class="ghost" data-act="copy" data-text="' + esc(a.ideiaChave) + '">Copiar a ideia</button><button class="ghost" data-act="wa" data-text="' + esc(a.ideiaChave) + '">Enviar no WhatsApp</button><button class="link" data-act="link">Copiar link da edição</button></div><p class="dom">Ponto Cego · ' + esc(D.site.dominio) + '</p></div>' +
-      '<div class="take"><span class="kicker">Para levar hoje</span><p>' + esc(a.paraLevar) + '</p></div><details class="src"><summary>Fontes e contexto</summary><ul>' + a.fontes.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul></details></article>";
+      '<div class="take"><span class="kicker">Para aplicar agora</span><p>' + esc(a.paraLevar) + '</p></div><details class="src"><summary>Fontes e contexto</summary><ul>' + a.fontes.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul></details></article>";
   };
   UI.radar = function (e) {
     return '<section class="radar" aria-label="No Radar"><span class="kicker">No Radar</span><h2>Três notas, três pontos cegos</h2>' + e.radar.map(function (r) {
@@ -55,7 +55,7 @@
   };
   UI.fora = function (e) {
     var f = e.foraDeSerie;
-    return '<section class="fora" aria-label="Fora de Série"><div class="wrap"><div class="grid"><div><div class="big">' + esc(f.numero) + '</div><p class="biglabel">' + esc(f.legenda) + '</p></div><div><span class="kicker">Fora de Série</span><h2>' + esc(f.titulo) + "</h2><p>" + esc(f.texto) + '</p><p class="talk">' + esc(f.conversa) + '</p><p class="fonte">Fonte: ' + esc(f.fonte) + "</p></div></div></div></section>";
+    return '<section class="fora" aria-label="O desfecho do Ponto Cego"><div class="wrap"><div class="grid"><div><div class="big">' + esc(f.numero) + '</div><p class="biglabel">' + esc(f.legenda) + '</p></div><div><span class="kicker">O desfecho do Ponto Cego</span><h2>' + esc(f.titulo) + "</h2><p>" + esc(f.texto) + '</p><p class="talk">' + esc(f.conversa) + '</p><p class="fonte">Fonte: ' + esc(f.fonte) + "</p></div></div></div></section>";
   };
   UI.pausa = function (e) {
     var p = e.pausa, i = p.indicacao;

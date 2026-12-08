@@ -217,6 +217,8 @@ footer nav a{color:var(--ink)}
 .lt-note .lt-note-src{margin-top:10px;font-size:.8rem;line-height:1.6;color:var(--ink-2)}
 .lt-note .lt-note-src a{color:inherit;text-decoration:underline}
 
+.lt-desfecho{margin-top:28px;padding:20px 0;border-top:2px solid var(--ink)}
+.lt-desfecho h2{margin-top:12px;font-size:1.45rem;line-height:1.2}
 .lt-fora .stat{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;margin-top:18px}
 .lt-fora .big{font-family:var(--serif);font-weight:900;font-size:clamp(2.8rem,13vw,4.2rem);line-height:1;letter-spacing:-.02em}
 .lt-fora .biglabel{font-size:.9rem;color:var(--ink-2)}

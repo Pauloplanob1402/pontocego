@@ -136,6 +136,15 @@ function LegacyView({ e, prev = null, next = null, assinante = false }) {
 
         {e.locked && <GateCard e={e} />}
 
+        {!e.locked && (f.numero || f.titulo) && <div className="lt-fora lt-desfecho">
+          <span className="kicker">O desfecho do Ponto Cego</span>
+          <div className="stat"><span className="big">{f.numero}</span><span className="biglabel">{f.legenda}</span></div>
+          <h2>{f.titulo}</h2>
+          <p>{f.texto}</p>
+          {f.conversa && <p className="talk">{f.conversa}</p>}
+          {f.fonte && <p className="fonte">Fonte: <span dangerouslySetInnerHTML={{ __html: sourceToHtml(f.fonte) }} /></p>}
+        </div>}
+
         {!e.locked && <aside className="lt-key" aria-label="A ideia-chave">
           <span className="pb-label">A ideia-chave</span>
           <p className="q">{a.ideiaChave}</p>
@@ -146,7 +155,7 @@ function LegacyView({ e, prev = null, next = null, assinante = false }) {
           </div>
         </aside>}
 
-        {!e.locked && <div className="lt-take"><span className="kicker">Para levar hoje</span><p>{a.paraLevar}</p></div>}
+        {!e.locked && <div className="lt-take"><span className="kicker">Para aplicar agora</span><p>{a.paraLevar}</p></div>}
         {fontes.length > 0 && (
           <details className="lt-src"><summary>Fontes e contexto</summary><ul>{fontes.map((x, n) => <li key={n} dangerouslySetInnerHTML={{ __html: sourceToHtml(x) }} />)}</ul></details>
         )}
@@ -156,7 +165,7 @@ function LegacyView({ e, prev = null, next = null, assinante = false }) {
 
       {!e.locked && <section className="lt-sec lt-radar" aria-label="No Radar">
         <header><span className="kicker">No Radar</span></header>
-        <h2>Três notas, três pontos cegos</h2>
+        <h2>O que está em alta no Brasil e no mundo</h2>
         {e.radar.map((r, n) => (
           <div className="lt-note" key={n}>
             {r.tag && <span className="tag">{r.tag}</span>}
@@ -166,15 +175,6 @@ function LegacyView({ e, prev = null, next = null, assinante = false }) {
             {(r.fontes || []).length > 0 && <p className="lt-note-src">Fontes: {r.fontes.map((x, k) => <span key={k}>{k > 0 && " · "}<span dangerouslySetInnerHTML={{ __html: sourceToHtml(x, "") }} /></span>)}</p>}
           </div>
         ))}
-      </section>}
-
-      {!e.locked && <section className="lt-sec lt-fora" aria-label="Fora de Série">
-        <header><span className="kicker">Fora de Série</span></header>
-        <div className="stat"><span className="big">{f.numero}</span><span className="biglabel">{f.legenda}</span></div>
-        <h2>{f.titulo}</h2>
-        <p>{f.texto}</p>
-        {f.conversa && <p className="talk">{f.conversa}</p>}
-        {f.fonte && <p className="fonte">Fonte: <span dangerouslySetInnerHTML={{ __html: sourceToHtml(f.fonte) }} /></p>}
       </section>}
 
       {!e.locked && <section className="lt-sec lt-pausa" aria-label="A Pausa">

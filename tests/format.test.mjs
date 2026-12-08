@@ -25,7 +25,7 @@ const { buildEditionEmailHtml } = await load("newsletter/emailTemplate.js");
 
 let ok = 0;
 const t = (nome, fn) => { try { fn(); ok++; console.log("  ok  " + nome); } catch (e) { console.error("FALHOU: " + nome + "\n" + e.message); process.exitCode = 1; } };
-const temas = ["Política", "Tecnologia", "Comportamento", "Cultura", "Mundo"].map((n) => ({ id: n.toLowerCase(), nome: n }));
+const temas = ["Brasil", "Política", "Tecnologia", "Comportamento", "Cultura", "Mundo"].map((n) => ({ id: n.toLowerCase(), nome: n }));
 const get = (o, path) => path.reduce((a, k) => (a == null ? a : a[k]), o);
 const build = (txt) => { const r = parseEdition(txt, temas); return { r, c: applyOps(EMPTY_CONTENT(), r.ops) }; };
 
@@ -53,9 +53,9 @@ for (const [nome, txt] of [["formato do PROMPT", formato], ["MODELO (botão Inse
 }
 
 // ---- 3. Radar: o caso que quebrou (fonte no lugar do título, nota 3 vazia) e variações
-const base = `Descoberta: x\nAssunto: y\n# ESPELHO DO DIA\nPergunta: p?\nApoio: a\n# PONTO CEGO\nTema: Cultura\nTítulo: T\nLinha fina: l\nTexto:\nUm.\nIdeia-chave: i\nPara levar hoje: l\nFontes:\n- A, Veículo (2020) https://a.com/1\n# NO RADAR\n`;
-const nota = (n) => `Nota ${n}\nTítulo: Título ${n}\nTema: Tecnologia\nTexto: Texto ${n}.\nFontes:\n- Matéria ${n}, Folha (7/12) https://folha.com.br/${n}\n- Matéria ${n}b, G1 (7/12) https://g1.globo.com/${n}\n`;
-const notaAntiga = (n) => `## Título ${n}\nTema: Tecnologia\nTexto: Texto ${n}.\nFontes:\n- Matéria ${n}, Folha (7/12) https://folha.com.br/${n}\n- Matéria ${n}b, G1 (7/12) https://g1.globo.com/${n}\n`;
+const base = `Descoberta: x\nAssunto: y\n# ESPELHO DO DIA\nPergunta: p?\nApoio: a\n# PONTO CEGO\nTema: Cultura\nTítulo: T\nLinha fina: l\nTexto:\nUm.\nIdeia-chave: i\nPara aplicar agora: l\nFontes:\n- A, Veículo (2020) https://a.com/1\n# NO RADAR\n`;
+const nota = (n) => `Nota ${n}\nTítulo: Título ${n}\nTema: Brasil\nTexto: Texto ${n}.\nFontes:\n- Matéria ${n}, Folha (7/12) https://folha.com.br/${n}\n- Matéria ${n}b, G1 (7/12) https://g1.globo.com/${n}\n`;
+const notaAntiga = (n) => `## Título ${n}\nTema: Brasil\nTexto: Texto ${n}.\nFontes:\n- Matéria ${n}, Folha (7/12) https://folha.com.br/${n}\n- Matéria ${n}b, G1 (7/12) https://g1.globo.com/${n}\n`;
 // Cópia da tela do chat: some "#", "##", ">" e "- " (e às vezes vira "•")
 const semMarcas = (txt, bullet = "") => txt.replace(/^#{1,4}\s+/gm, "").replace(/^>\s?/gm, "").replace(/^-\s+/gm, bullet);
 const resto = `# FORA DE SÉRIE\nNúmero: 62%\nLegenda: l\nTítulo: t\nTexto: x\nConversa: c\nFonte: F, Veículo (2020) https://f.com/1\n# A PAUSA\nTexto: t\nTipo: Para ler\nTítulo: L\nAutor: A\nPor que: p\nPergunta: q?\n`;
@@ -72,7 +72,7 @@ t("Radar correto: cada nota fica com seu título, texto, ponto cego e 2 fontes",
 });
 
 t('Radar: linha "Fontes: A (7/12) · B (7/12)" depois do ponto cego NÃO vira título da nota seguinte (bug original)', () => {
-  const txt = base + `Nota 1\nTítulo: Governador deixa o cargo\nTema: Política\nTexto: t1.\nFontes: Folha de S.Paulo (7/12) · SBT News (7/12)\nNota 2\nTítulo: Meta coloca agente de IA nas compras\nTema: Tecnologia\nTexto: t2.\nFontes: Reuters (7/12)\nNota 3\nTítulo: CCXP termina\nTema: Cultura\nTexto: t3.\nFontes: CNN Brasil (6/12)\n` + resto;
+  const txt = base + `Nota 1\nTítulo: Governador deixa o cargo\nTema: Política\nTexto: t1.\nFontes: Folha de S.Paulo (7/12) · SBT News (7/12)\nNota 2\nTítulo: Meta coloca agente de IA nas compras\nTema: Mundo\nTexto: t2.\nFontes: Reuters (7/12)\nNota 3\nTítulo: CCXP termina\nTema: Cultura\nTexto: t3.\nFontes: CNN Brasil (6/12)\n` + resto;
   const { c } = build(txt);
   assert.equal(c.radar[0].titulo, "Governador deixa o cargo");
   assert.deepEqual(c.radar[0].fontes, ["Folha de S.Paulo (7/12)", "SBT News (7/12)"]);
@@ -89,7 +89,7 @@ t("Radar: fontes coladas no fim do Texto (IA ignorou o molde) vão para o campo 
 });
 
 t("Radar: título solto (sem rótulo e sem ##) depois das fontes é recuperado, não vira fonte", () => {
-  const txt = base + nota(1) + `Meta coloca agente nas compras\nTema: Tecnologia\nTexto: t2.\nFontes:\n- X, Y (7/12) https://x.com\n` + nota(3) + resto;
+  const txt = base + nota(1) + `Meta coloca agente nas compras\nTema: Mundo\nTexto: t2.\nFontes:\n- X, Y (7/12) https://x.com\n` + nota(3) + resto;
   const { r, c } = build(txt);
   assert.equal(c.radar[1].titulo, "Meta coloca agente nas compras");
   assert.deepEqual(c.radar[0].fontes.length, 2);
@@ -191,6 +191,7 @@ t("Fonte sem link BLOQUEIA publicar/enviar; com link libera; edição já enviad
   comLink.angulo.fontes = comLink.angulo.fontes.map(url);
   comLink.radar.forEach((x) => { x.fontes = x.fontes.map(url); });
   comLink.foraDeSerie.fonte = url(comLink.foraDeSerie.fonte);
+  ["Brasil", "Mundo", "Brasil"].forEach((tag, i) => { comLink.radar[i].tag = tag; });
   assert.deepEqual(missingFields(comLink), []);
 });
 t("E-mail da resposta real (com links): TODAS as fontes são links clicáveis", () => {
@@ -245,7 +246,7 @@ t("Formato v2.6 (Descoberta, # PONTO CEGO, Radar com 4 campos): entra sem avisos
   assert.equal(c.angulo.titulo, "A distância também pode cuidar");
   assert.ok(c.angulo.corpo.some((b) => b.t === "h" && b.x === "A ajuda precisa ter uma tarefa"));
   assert.equal(r.ed.subject, "Cuidar de longe também conta");
-  assert.deepEqual(c.radar.map((x) => x.tag), ["Política", "Cultura", "Mundo"]);
+  assert.deepEqual(c.radar.map((x) => x.tag), ["Brasil", "Brasil", "Mundo"]);
   assert.deepEqual(c.radar.map((x) => x.fontes.length), [2, 2, 2]);
   assert.ok(c.radar.every((x) => !x.pontoCego), "Radar não pode ter ponto cego");
   assert.equal(c.foraDeSerie.numero, "≈ 75%");
@@ -269,12 +270,39 @@ t("Formato antigo (IA ou edições antigas): '# ÂNGULO MORTO', 'Ponto cego:' no
   assert.equal(c.angulo.titulo, "A distância também pode cuidar");
   assert.ok(c.radar.every((x) => !x.pontoCego));
   assert.equal(r.warnings.filter((w) => /Radar não tem/.test(w)).length, 3);
-  assert.equal(r.warnings.length, 3);
+  assert.equal(r.warnings.filter((w) => !/Radar não tem|Brasil/.test(w)).length, 0);
 });
 t("Prompt: nomes novos (Ponto Cego, Descoberta), Radar com 4 campos e nenhuma menção ao nome antigo", () => {
   assert.ok(!/Ângulo Morto|ÂNGULO MORTO/.test(AI_PROMPT), "prompt ainda cita Ângulo Morto");
   for (const trecho of ["# PONTO CEGO", "Descoberta:", "O \"No Radar\" NÃO tem ponto cego", "estes 4 campos"]) assert.ok(AI_PROMPT.includes(trecho), trecho);
   assert.ok(!/Nota 1[\s\S]*?Ponto cego:[\s\S]*?Nota 2/.test(AI_PROMPT.split("## 13.")[1].split("Regras do formato")[0]), "molde do Radar com Ponto cego");
+});
+
+// ---- 10. Recado da IA, Radar geográfico, desfecho e "Para aplicar agora"
+const completo = () => base + nota(1) + nota(2) + nota(3) + resto;
+t("Recado da IA colado no texto é apagado com aviso; digitado à mão, bloqueia o envio", () => {
+  const recado = "No trecho do corte, substitua a passagem inicial por esta versão, que também inclui a pergunta isolada exigida pelo prompt:";
+  const { c, r } = build(completo().replace("Texto:\nUm.", `Texto:\nUm.\n${recado}\nDois.`));
+  assert.deepEqual(c.angulo.corpo.map((b) => b.x), ["Um.", "Dois."]);
+  assert.ok(r.warnings.some((w) => /recado da IA/.test(w)));
+  c.angulo.corpo.push({ t: "p", x: recado });
+  assert.ok(missingFields(c, { skipLinks: true }).some((m) => /recado da IA/.test(m)));
+  assert.deepEqual(leakProblems({ angulo: { corpo: [{ t: "p", x: "O professor pediu que ela substitua o medo por curiosidade." }] } }), []);
+});
+t("Radar: tema fora de Brasil/Mundo e falta de manchete brasileira bloqueiam o envio", () => {
+  const { c } = build(completo());
+  c.radar[0].tag = "Comportamento"; c.radar[1].tag = "Mundo"; c.radar[2].tag = "Mundo";
+  const m = missingFields(c);
+  assert.ok(m.some((x) => /nota 1: o tema é “Comportamento”/.test(x)));
+  assert.ok(m.some((x) => /falta a manchete do Brasil/.test(x)));
+});
+t("E-mail: desfecho vem dentro do Ponto Cego, antes do Radar; sem os nomes antigos", () => {
+  const { c } = build(completo().replace("# FORA DE SÉRIE", "# DESFECHO DO PONTO CEGO"));
+  assert.equal(c.foraDeSerie.numero, "62%");
+  const html = buildEditionEmailHtml({ number: "015", edition_date: "2026-12-09", content: c }, { test: true });
+  const d = html.indexOf("O desfecho do Ponto Cego"), a = html.indexOf("Para aplicar agora."), n = html.indexOf(">No Radar<");
+  assert.ok(d > 0 && d < a && a < n, `${d} ${a} ${n}`);
+  assert.ok(!/Fora de Série|Para levar hoje/.test(html));
 });
 
 rmSync(tmp, { recursive: true, force: true });

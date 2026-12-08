@@ -5,7 +5,7 @@ import AdminLayout from "../../../components/AdminLayout";
 import { requireAdmin } from "../../../lib/supabase/requireAdmin";
 import { createAdminClient } from "../../../lib/supabase/adminClient";
 import { adminFetch } from "../../../lib/adminFetch";
-import { EMPTY_CONTENT, EMPTY_LIVRE, isLivre, finalizeLivre, normalizeContent, missingFields, estimateReadMin } from "../../../lib/newsletter/edition";
+import { EMPTY_CONTENT, EMPTY_LIVRE, isLivre, finalizeLivre, normalizeContent, missingFields, estimateReadMin, TEMAS_RADAR } from "../../../lib/newsletter/edition";
 import { sanitizeHtml, markdownToHtml, parseLivre } from "../../../lib/newsletter/html";
 import { LIVRE_PROMPT, LIVRE_TEMPLATE } from "../../../lib/newsletter/prompt";
 import { temas } from "../../../lib/site";
@@ -142,11 +142,11 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
     if (action === "unschedule") setEd((e) => ({ ...e, status: "draft", scheduled_at: null }));
   }
 
-  const tagSel = (value, onChange) => (
+  const tagSel = (value, onChange, nomes = temas.map((t) => t.nome)) => (
     <select className="adm-in" value={value} onChange={(e) => onChange(e.target.value)}>
       {!value ? <option value="">Escolha o tema</option> : null}
-      {!temas.some((t) => t.nome === value) && value ? <option>{value}</option> : null}
-      {temas.map((t) => <option key={t.id}>{t.nome}</option>)}
+      {!nomes.includes(value) && value ? <option>{value}</option> : null}
+      {nomes.map((n) => <option key={n}>{n}</option>)}
     </select>
   );
 
@@ -323,7 +323,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
               <dt>Espelho do Dia</dt><dd>{c.espelho.texto || <em>vazio</em>}</dd>
               <dt>Ponto Cego</dt><dd>{c.angulo.corpo.filter((b) => b.x.trim()).length} bloco(s) de texto</dd>
               <dt>No Radar</dt><dd>{c.radar.filter((r) => r.titulo.trim()).length} de 3 notas</dd>
-              <dt>Fora de Série</dt><dd>{c.foraDeSerie.titulo || <em>vazio</em>}</dd>
+              <dt>Desfecho do Ponto Cego</dt><dd>{c.foraDeSerie.titulo || <em>vazio</em>}</dd>
               <dt>A Pausa</dt><dd>{c.pausa.indicacao.titulo || <em>vazio</em>}</dd>
             </dl>
           </section>
@@ -361,7 +361,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
               {TIPOS.map(([v, t]) => <button key={v} type="button" className="admin-btn secondary sm" onClick={() => upd((x) => { x.angulo.corpo.push({ t: v, x: "" }); })}>+ {t}</button>)}
             </div>
             <F label="A ideia-chave" hint="A frase que a pessoa vai querer copiar e mandar no WhatsApp."><textarea style={{ minHeight: 60 }} value={c.angulo.ideiaChave} onChange={(e) => upd((x) => { x.angulo.ideiaChave = e.target.value; })} /></F>
-            <F label="Para levar hoje"><textarea style={{ minHeight: 60 }} value={c.angulo.paraLevar} onChange={(e) => upd((x) => { x.angulo.paraLevar = e.target.value; })} /></F>
+            <F label="Para aplicar agora"><textarea style={{ minHeight: 60 }} value={c.angulo.paraLevar} onChange={(e) => upd((x) => { x.angulo.paraLevar = e.target.value; })} /></F>
             <F label="Fontes (uma por linha)" hint="Cole o link na mesma linha. Ex.: Título, Veículo (2015) https://... O link chega clicável no e-mail e no site."><textarea value={c.angulo.fontes.join("\n")} onChange={(e) => upd((x) => { x.angulo.fontes = e.target.value.split("\n"); })} /></F>
           </section>
 
@@ -371,7 +371,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
               <div className="adm-note" key={i}>
                 <strong style={{ fontSize: ".85rem" }}>Nota {i + 1}</strong>
                 <div className="adm-grid2" style={{ marginTop: 8 }}>
-                  <F label="Tema">{tagSel(r.tag, (v) => upd((x) => { x.radar[i].tag = v; }))}</F>
+                  <F label="Tema">{tagSel(r.tag, (v) => upd((x) => { x.radar[i].tag = v; }), TEMAS_RADAR)}</F>
                   <F label="Título"><input className="adm-in" value={r.titulo} onChange={(e) => upd((x) => { x.radar[i].titulo = e.target.value; })} /></F>
                 </div>
                 <F label="Texto"><textarea style={{ minHeight: 70 }} value={r.texto} onChange={(e) => upd((x) => { x.radar[i].texto = e.target.value; })} /></F>
@@ -382,7 +382,7 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
           </section>
 
           <section className="adm-sec">
-            <h2>Fora de Série</h2><p className="sub">Um dado, estudo ou curiosidade inesperada que rende conversa.</p>
+            <h2>Desfecho do Ponto Cego</h2><p className="sub">O número ou detalhe inesperado que fecha a história principal. Aparece logo depois do texto do Ponto Cego.</p>
             <div className="adm-grid2">
               <F label="Número em destaque" hint="Ex.: ≈ 50%"><input className="adm-in" value={c.foraDeSerie.numero} onChange={(e) => upd((x) => { x.foraDeSerie.numero = e.target.value; })} /></F>
               <F label="Legenda do número"><input className="adm-in" value={c.foraDeSerie.legenda} onChange={(e) => upd((x) => { x.foraDeSerie.legenda = e.target.value; })} /></F>
