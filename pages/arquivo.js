@@ -9,6 +9,7 @@ export async function getServerSideProps({ res }) {
 }
 
 export default function Arquivo({ cards }) {
+  const menor = cards.length ? Math.min(...cards.map((c) => Number(c.id) || 0)) : 0;
   return (
     <SiteLayout title="Arquivo" description="Arquivo do Ponto Cego: todas as edições da newsletter gratuita sobre a psicologia por trás da notícia, uma ideia em cada edição." current="arquivo" path="/arquivo">
       <div className="wrap">
@@ -17,6 +18,7 @@ export default function Arquivo({ cards }) {
           <h1 tabIndex={-1}>Edições anteriores</h1>
           <p className="muted">Uma ideia em cada edição, em uma frase.{cards.length > 0 ? ` ${cards.length} ${cards.length === 1 ? "edição publicada" : "edições publicadas"}, da mais recente para a primeira.` : ""}</p>
         </header>
+        {menor > 1 && <p className="arq-nota">Nosso arquivo público começa na edição nº {String(menor).padStart(3, "0")}. As edições anteriores ainda não estão publicadas aqui; quando entrarem, aparecem nesta lista com a data original.</p>}
         <div className="arq">
           <Chips />
           <EditionList

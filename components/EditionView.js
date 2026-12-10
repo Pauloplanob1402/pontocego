@@ -14,7 +14,7 @@ const Fontes = ({ fontes }) => fontes.length > 0 ? (
   <section className="lt-src" aria-label="Fontes e referências">
     <h2>Fontes e referências</h2>
     <ul>{fontes.map((x, n) => <li key={n} dangerouslySetInnerHTML={{ __html: sourceToHtml(x) }} />)}</ul>
-    <p className="lt-src-nota">Viu um erro? <a href={`mailto:${S.emailContato}`}>Peça uma correção</a> — corrigimos de forma visível, conforme nossos <Link href="/padroes-editoriais">padrões editoriais</Link>.</p>
+    <p className="lt-src-nota">Viu um erro? <a href={`mailto:${S.emailContato}`}>Peça uma correção</a> — corrigimos de forma visível, conforme nossos <Link href="/padroes-editoriais">padrões editoriais</Link> e registradas em <Link href="/correcoes">Correções</Link>.</p>
   </section>
 ) : null;
 

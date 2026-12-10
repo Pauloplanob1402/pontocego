@@ -24,7 +24,7 @@ export default function TemaPage({ tema, cards }) {
           <Chips ativo={tema.id} />
           <EditionList
             cards={cards}
-            vazio={<EmptyState titulo={`Nada sobre ${tema.nome.toLowerCase()} ainda.`} texto="Veja o que já saiu em outros temas." href="/arquivo" link="Ver todas as edições" />}
+            vazio={<EmptyState titulo={`Ainda não publicamos sobre ${tema.nome.toLowerCase()}.`} texto="Esta seção entra no menu quando a primeira edição do tema sair. Enquanto isso, veja o que já publicamos." href="/arquivo" link="Ver todas as edições" />}
           />
         </div>
       </div>
