@@ -47,14 +47,31 @@ function FimDaEdicao({ assinante }) {
   );
 }
 
-export default function EditionView({ e: dado, prev = null, next = null }) {
+const Relacionadas = ({ related = [] }) => related.length > 0 ? (
+  <section className="lt-related" aria-label="Mais nesta seção">
+    <header><span className="kicker">Mais nesta seção</span></header>
+    <ul className="lista">
+      {related.map((r) => (
+        <li key={r.id}>
+          <Link href={`/edicoes/${r.id}`} onClick={() => trackEvent("clique_edicao", { origem: "edicao-relacionada", edicao: r.id })}>
+            <span className="meta">{r.categoria ? r.categoria + " · " : ""}nº {r.id} · {shortDate(r.date)} · {r.readMin} min</span>
+            <h3>{r.title}</h3>
+            {r.pontoCego && <p className="lista-dek">{r.pontoCego}</p>}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  </section>
+) : null;
+
+export default function EditionView({ e: dado, prev = null, next = null, related = [] }) {
   // A página pública traz só o começo da edição (e.locked). Assinante: a edição completa chega por /api/leitura.
   const { edition: e, assinante } = useFullEdition(dado);
-  if (e.format === "livre") return <LivreView e={e} prev={prev} next={next} assinante={assinante} />;
-  return <LegacyView e={e} prev={prev} next={next} assinante={assinante} />;
+  if (e.format === "livre") return <LivreView e={e} prev={prev} next={next} assinante={assinante} related={related} />;
+  return <LegacyView e={e} prev={prev} next={next} assinante={assinante} related={related} />;
 }
 
-function LivreView({ e, prev, next, assinante }) {
+function LivreView({ e, prev, next, assinante, related = [] }) {
   const { copy } = useSite();
   const permalink = `${appUrl()}/edicoes/${e.id}`;
   const wa = (t) => waUrl(quoteShareText({ text: t, permalink }));
@@ -98,12 +115,13 @@ function LivreView({ e, prev, next, assinante }) {
         {prev && (<Link className="pv" href={`/edicoes/${prev.id}`} onClick={() => trackEvent("clique_edicao", { origem: "edicao-anterior", edicao: prev.id })}><span className="dir">← Edição anterior</span><span className="tt">{prev.title}</span><span className="dt">nº {prev.id} · {shortDate(prev.date)}</span></Link>)}
         {next && (<Link className="nx" href={`/edicoes/${next.id}`} onClick={() => trackEvent("clique_edicao", { origem: "edicao-proxima", edicao: next.id })}><span className="dir">Próxima edição →</span><span className="tt">{next.title}</span><span className="dt">nº {next.id} · {shortDate(next.date)}</span></Link>)}
       </nav>
+      <Relacionadas related={related} />
       <Link className="mais lt-all" href="/arquivo">Ver todas as edições →</Link>
     </article>
   );
 }
 
-function LegacyView({ e, prev = null, next = null, assinante = false }) {
+function LegacyView({ e, prev = null, next = null, assinante = false, related = [] }) {
   const { copy } = useSite();
   const permalink = `${appUrl()}/edicoes/${e.id}`;
   const quote = (t) => `“${t}” — ${S.nome} · ${S.dominio}`;
@@ -230,6 +248,7 @@ function LegacyView({ e, prev = null, next = null, assinante = false }) {
           </Link>
         )}
       </nav>
+      <Relacionadas related={related} />
       <Link className="mais lt-all" href="/arquivo">Ver todas as edições →</Link>
     </article>
   );

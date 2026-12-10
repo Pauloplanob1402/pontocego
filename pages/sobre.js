@@ -30,8 +30,10 @@ export default function Sobre() {
           <ul className="send">{PRINCIPIOS.map(([t, d]) => <li key={t}><b>{t}.</b> {d}</li>)}</ul>
           <h2>Compromisso com a verdade</h2>
           <p>Citamos as fontes, separamos fato de interpretação e corrigimos erros de forma visível. Os detalhes estão nos nossos <Link href="/padroes-editoriais">padrões editoriais</Link> — inclusive como usamos inteligência artificial e como pedir uma correção.</p>
+          <h2>Correções</h2>
+          <p>Errou, a gente corrige de forma visível, na própria edição, com nota e data — nunca em silêncio. Viu um erro? Escreva para <a href={`mailto:${S.emailContato}`}>{S.emailContato}</a>. A política completa está nos <Link href="/padroes-editoriais">padrões editoriais</Link>.</p>
           <h2>Contato</h2>
-          <p>Sugestões, dúvidas e correções: <a href={`mailto:${S.emailContato}`}>{S.emailContato}</a>.</p>
+          <p>Sugestões, dúvidas e correções: <a href={`mailto:${S.emailContato}`}>{S.emailContato}</a>. Lemos tudo e respondemos.</p>
         </div>
         <section className="home-sec estreita" aria-label="Assinar">
           <SubscribeBox variant="final" />

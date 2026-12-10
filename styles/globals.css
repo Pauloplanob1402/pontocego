@@ -449,3 +449,62 @@ footer nav a{min-height:2.75rem;display:inline-flex;align-items:center}
   :root{--ink-2:#3D3B35;--rule:#B9B2A0}
   a{text-decoration:underline}
 }
+
+/* ===== Credibilidade de jornal de referência (padrão, sem copiar marca/layout) ===== */
+:root{--rule-dark:#141413;--measure:42rem}
+.dateline{font-size:.76rem}
+.dateline-ed{letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--ink)}
+.masthead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding-top:18px;padding-bottom:14px}
+.nameplate{font-family:var(--serif);font-weight:900;font-size:clamp(2rem,6vw,3.4rem);letter-spacing:-.02em;line-height:1;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:.35em;justify-self:center;text-align:center}
+.nameplate .logo-mark{width:.9em;height:.9em}
+.mast-side{display:flex;align-items:center;gap:8px}
+.mast-left{justify-content:flex-start}
+.mast-right{justify-content:flex-end}
+.mast-tag{font-family:var(--serif);font-style:italic;font-size:.92rem;color:var(--ink-2);max-width:15rem;line-height:1.35}
+.sectionbar{border-top:1px solid var(--rule);border-bottom:3px double var(--ink)}
+.sectionbar .nav{display:none}
+@media (min-width:820px){
+  .sectionbar .nav{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 6px;margin:0;padding:4px 0}
+  .sectionbar .nav a{font:600 .8rem var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--ink);text-decoration:none;padding:9px 10px;border-bottom:2px solid transparent}
+  .sectionbar .nav a:hover{text-decoration:underline;text-underline-offset:4px}
+  .sectionbar .nav [aria-current="page"]{border-bottom-color:var(--terra)}
+  .menu-btn{display:none}
+}
+@media (max-width:819px){
+  .masthead{grid-template-columns:auto 1fr auto;padding-top:12px;padding-bottom:10px}
+  .mast-left{display:none}
+  .nameplate{justify-self:start;font-size:1.7rem}
+  .sectionbar .mnav{border-top:0}
+}
+/* Primeira página */
+.home-sec.frontpage{max-width:var(--w)}
+.fp-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 18px;padding-bottom:10px;border-bottom:3px double var(--ink)}
+.fp-note{font-size:.82rem;color:var(--ink-2)}
+.fp-grid{display:grid;grid-template-columns:1fr;gap:8px 36px}
+.fp-side{margin-top:18px}
+.fp-side>.kicker,.fp-archive>.kicker{display:block;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.fp-archive{margin-top:36px}
+@media (min-width:900px){
+  .fp-grid{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}
+  .fp-side{margin-top:14px;border-left:1px solid var(--rule);padding-left:28px}
+  .lista-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:0 32px}
+  .lista-cols a{border-left:0;padding-left:0}
+}
+/* Leitura: medida e ritmo de jornal */
+.leitura{max-width:var(--measure)}
+.lt-body,.lv-body{font-size:1.08rem}
+.lt-story .dek,.lv-head .dek{font-family:var(--serif);font-style:italic}
+.lt-related{margin-top:clamp(36px,7vw,56px)}
+.lt-related>header{padding-bottom:10px;border-bottom:1px solid var(--ink)}
+.lt-related .lista a{padding-left:0;border-left:0}
+/* Rodapé institucional */
+footer{border-top:3px double var(--ink);padding-top:34px}
+.f-mast{max-width:34rem}
+.f-cols{display:grid;grid-template-columns:1fr;gap:26px;margin-top:30px;padding-top:24px;border-top:1px solid var(--rule)}
+.f-cols nav{display:flex;flex-direction:column;align-items:flex-start}
+.f-cols h2{font:700 .72rem var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);margin-bottom:10px}
+.f-cols a{color:var(--ink-2);text-decoration:none;min-height:2.4rem;display:inline-flex;align-items:center}
+.f-cols a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+@media (min-width:720px){.f-cols{grid-template-columns:repeat(3,1fr)}}
+/* Imagens de conteúdo: proporção estável, sem estourar a coluna */
+.leitura img{max-width:100%;height:auto}

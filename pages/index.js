@@ -11,9 +11,9 @@ import { trackEvent } from "../lib/analytics";
 
 export async function getServerSideProps({ res }) {
   cacheHeaders(res);
-  const all = await getPublished({ limit: 4 });
+  const all = await getPublished({ limit: 7 });
   // Home só precisa de 4 cartões: busca só essas. A leitura completa fica em /edicoes/[numero].
-  return { props: { cards: all.slice(0, 4).map(toCard) } };
+  return { props: { cards: all.slice(0, 7).map(toCard) } };
 }
 
 export default function Home({ cards }) {
@@ -28,7 +28,9 @@ export default function Home({ cards }) {
     else if (["arquivo", "sobre", "assinar"].includes(h)) router.replace(`/${h}`);
   }, [router]);
 
-  const [latest, ...older] = cards;
+  const [latest, ...rest] = cards;
+  const older = rest.slice(0, 3);
+  const arquivo = rest.slice(3);
 
   return (
     <SiteLayout current="hoje" path="/" description="Newsletter gratuita, 2 vezes por semana: uma história de 6 minutos sobre a psicologia por trás da notícia — o viés, o medo ou o desejo que ninguém contou.">
@@ -46,8 +48,9 @@ export default function Home({ cards }) {
         </section>
 
         {latest && (
-          <section className="home-sec" aria-label="Edição mais recente">
-            <span className="kicker">Leia a edição mais recente</span>
+          <section className="home-sec frontpage" aria-label="Primeira página">
+            <div className="fp-head"><span className="kicker">Primeira página</span><span className="fp-note">A edição mais recente e as anteriores</span></div>
+            <div className="fp-grid"><div className="fp-lead">
             <Link className="today" href={`/edicoes/${latest.id}`} onClick={() => trackEvent("clique_edicao", { origem: "home-amostra", edicao: latest.id })}>
               <span className="meta">{latest.categoria ? latest.categoria + " · " : ""}Edição nº {latest.id} · {longDate(latest.date)} · {latest.readMin} min</span>
               <h2>{latest.title}</h2>
@@ -55,8 +58,8 @@ export default function Home({ cards }) {
               <p>{latest.pontoCego}</p>
               <span className="go">Ler a edição →</span>
             </Link>
-            {older.length > 0 && (
-              <>
+            </div>{older.length > 0 && (
+              <div className="fp-side"><span className="kicker">Edições anteriores</span>
                 <ul className="lista">
                   {older.map((e) => (
                     <li key={e.id}>
@@ -68,7 +71,22 @@ export default function Home({ cards }) {
                     </li>
                   ))}
                 </ul>
-              </>
+              </div>
+            )}</div>
+            {arquivo.length > 0 && (
+              <div className="fp-archive"><span className="kicker">Do arquivo</span>
+                <ul className="lista lista-cols">
+                  {arquivo.map((e) => (
+                    <li key={e.id}>
+                      <Link href={`/edicoes/${e.id}`} onClick={() => trackEvent("clique_edicao", { origem: "home-arquivo", edicao: e.id })}>
+                        <span className="meta">{e.categoria ? e.categoria + " · " : ""}nº {e.id} · {shortDate(e.date)} · {e.readMin} min</span>
+                        <h3>{e.title}</h3>
+                        {e.pontoCego && <p className="lista-dek">{e.pontoCego}</p>}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
             <Link className="mais" href="/arquivo">Ver todas as edições →</Link>
           </section>

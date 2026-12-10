@@ -70,7 +70,7 @@ export default function SiteLayout({ children, title, description, current, edit
         {path === "/" && (
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
             "@context": "https://schema.org", "@type": "WebSite", name: S.nome, url, description: desc, inLanguage: "pt-BR",
-            publisher: { "@type": "Organization", name: "Equipe Ponto Cego", url, email: S.emailContato },
+            publisher: { "@type": "NewsMediaOrganization", name: S.nome, url, email: S.emailContato, logo: { "@type": "ImageObject", url: url + "/logo-512.png", width: 512, height: 512 }, publishingPrinciples: url + "/padroes-editoriais", correctionsPolicy: url + "/padroes-editoriais" },
           }).replace(/</g, "\\u003c") }} />
         )}
         <link rel="alternate" type="application/rss+xml" title={`${S.nome} (RSS)`} href={url + "/feed.xml"} />
@@ -78,7 +78,7 @@ export default function SiteLayout({ children, title, description, current, edit
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
             "@context": "https://schema.org", "@type": "Article", headline: article.title, description: desc,
             datePublished: String(article.date).slice(0, 10), inLanguage: "pt-BR", mainEntityOfPage: url + path,
-            image: url + "/og.png", author: { "@type": "Organization", name: "Equipe Ponto Cego" }, publisher: { "@type": "Organization", name: S.nome, url },
+            image: url + "/og.png", author: { "@type": "Organization", name: "Equipe Ponto Cego", url: url + "/sobre" }, publisher: { "@type": "NewsMediaOrganization", name: S.nome, url, logo: { "@type": "ImageObject", url: url + "/logo-512.png", width: 512, height: 512 }, publishingPrinciples: url + "/padroes-editoriais", correctionsPolicy: url + "/padroes-editoriais" },
             // Edição com cadastro: avisa o Google que o resto exige e-mail (o corte não é "cloaking"). cssSelector = .gate-card.
             ...(article.gated ? { isAccessibleForFree: false, hasPart: { "@type": "WebPageElement", isAccessibleForFree: false, cssSelector: ".gate-card" } } : {}),
           }).replace(/</g, "\\u003c") }} />
@@ -86,49 +86,50 @@ export default function SiteLayout({ children, title, description, current, edit
       </Head>
       <a className="skip" href="#app">Ir para o conteúdo</a>
       <header className="site-header">
-        <div className="dateline"><div className="wrap dateline-in"><span>{hoje || "\u00a0"}</span><span className="dateline-cad">Newsletter gratuita · 2 vezes por semana · leitura de 6 minutos</span></div></div>
-        <div className="wrap">
-          <div className="hbar">
-            <Link className="logo" href="/" aria-label={`${S.nome}, início`}><img className="logo-mark" src="/logo.svg" alt="" width="32" height="32" /><span>{S.nome}</span></Link>
-            <nav className="nav" aria-label="Principal">
-              {A("/", "Hoje", "hoje")}
-              {A("/arquivo", "Arquivo", "arquivo")}
-              <div className="dd">
-                <button onClick={(e) => { e.stopPropagation(); setMenu((m) => !m); }} aria-expanded={menu} aria-haspopup="true" aria-current={current === "tema" ? "page" : undefined}>Temas ▾</button>
-                {menu && <div className="menu">{temas.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}</div>}
-              </div>
-              {A("/sobre", "Sobre", "sobre")}
-            </nav>
-            <div className="hright">
-              <Link className="btn sm" href="/assinar">Assinar</Link>
-              <button className="menu-btn" onClick={(e) => { e.stopPropagation(); setMobile((m) => !m); }} aria-expanded={mobile} aria-controls="mnav">{mobile ? "Fechar" : "Menu"}</button>
-            </div>
+        <div className="dateline"><div className="wrap dateline-in"><span>{hoje || "\u00a0"}</span><span className="dateline-cad">Newsletter gratuita · 2 vezes por semana · leitura de 6 minutos</span><span className="dateline-ed">{editionNumber ? `Edição nº ${editionNumber}` : S.dominio}</span></div></div>
+        <div className="wrap masthead">
+          <div className="mast-side mast-left"><span className="mast-tag">{S.tagline}</span></div>
+          <Link className="nameplate" href="/" aria-label={`${S.nome}, início`}><img className="logo-mark" src="/logo.svg" alt="" width="40" height="40" /><span>{S.nome}</span></Link>
+          <div className="mast-side mast-right">
+            <Link className="btn sm" href="/assinar">Assinar grátis</Link>
+            <button className="menu-btn" onClick={(e) => { e.stopPropagation(); setMobile((m) => !m); }} aria-expanded={mobile} aria-controls="mnav">{mobile ? "Fechar" : "Menu"}</button>
           </div>
+        </div>
+        <div className="sectionbar"><div className="wrap">
+          <nav className="nav" aria-label="Seções">
+            {A("/", "Hoje", "hoje")}
+            {temas.map((t) => <Link key={t.id} href={`/tema/${t.id}`} aria-current={current === "tema" ? undefined : undefined}>{t.nome}</Link>)}
+            {A("/arquivo", "Arquivo", "arquivo")}
+            {A("/sobre", "Sobre", "sobre")}
+            {A("/padroes-editoriais", "Padrões editoriais", "padroes")}
+          </nav>
           {mobile && (
             <nav className="mnav" id="mnav" aria-label="Principal (mobile)">
               {A("/", "Edição de hoje", "hoje")}
               {A("/arquivo", "Arquivo", "arquivo")}
               {A("/sobre", "Sobre", "sobre")}
               {A("/padroes-editoriais", "Padrões editoriais", "padroes")}
-              <span className="mlabel">Temas</span>
+              <span className="mlabel">Seções</span>
               <div className="temas">{temas.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}</div>
             </nav>
           )}
-        </div>
+        </div></div>
       </header>
       <main id="app" tabIndex={-1}><div className="view">{children}</div></main>
       <footer id="footer">
         <div className="wrap">
-          <div className="f">
+          <div className="f-mast">
             <Link className="logo" href="/"><img className="logo-mark" src="/logo.svg" alt="" width="32" height="32" /><span>{S.nome}</span></Link>
-            <nav aria-label="Rodapé">
-              <Link href="/arquivo">Arquivo</Link><Link href="/sobre">Sobre</Link><Link href="/padroes-editoriais">Padrões editoriais</Link><Link href="/assinar">Assinar grátis</Link>
-            </nav>
+            <p className="fdesc">{S.tagline} Newsletter gratuita, 2 vezes por semana, escrita pela Equipe Ponto Cego.</p>
           </div>
-          <p className="fdesc">Ponto Cego — a psicologia por trás da notícia, 2 vezes por semana.<br />Escrito pela Equipe Ponto Cego. Fale com a gente: <a href={`mailto:${S.emailContato}`}>{S.emailContato}</a></p>
+          <div className="f-cols">
+            <nav aria-label="Seções"><h2>Seções</h2>{temas.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}<Link href="/arquivo">Arquivo de edições</Link></nav>
+            <nav aria-label="Institucional"><h2>Institucional</h2><Link href="/sobre">Sobre a equipe</Link><Link href="/padroes-editoriais">Padrões editoriais</Link><Link href="/padroes-editoriais">Correções</Link><Link href="/assinar">Assinar grátis</Link></nav>
+            <nav aria-label="Transparência e contato"><h2>Transparência</h2><Link href="/privacidade">Privacidade</Link><Link href="/termos-de-uso">Termos de uso</Link><a href={`mailto:${S.emailContato}`}>{S.emailContato}</a><a href="/feed.xml">RSS</a></nav>
+          </div>
           <div className="fbase">
-            <span>© {new Date().getFullYear()} {S.nome}</span>
-            <span><Link href="/termos-de-uso">Termos</Link> · <Link href="/privacidade">Privacidade</Link> · <a href={`mailto:${S.emailContato}`}>{S.emailContato}</a></span>
+            <span>© {new Date().getFullYear()} {S.nome} · {S.dominio}</span>
+            <span>Escrito pela Equipe Ponto Cego · <a href={`mailto:${S.emailContato}`}>{S.emailContato}</a></span>
           </div>
         </div>
       </footer>
