@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import SubscribeBox from "./SubscribeBox";
 import { useSite } from "./SiteLayout";
-import { AVISO_CAIXA } from "../lib/site";
+import { avisoCaixa } from "../lib/site";
 
 const temFlag = () => /(?:^|;\s*)pc_ok=1/.test(document.cookie);
 
@@ -106,6 +106,7 @@ function JaAssino() {
   const router = useRouter();
   const [aberto, setAberto] = useState(false);
   const [estado, setEstado] = useState("idle"); // idle | enviando | enviado | erro
+  const [remetente, setRemetente] = useState("");
   async function enviar(ev) {
     ev.preventDefault();
     const email = ev.target.elements.email.value.trim();
@@ -116,10 +117,12 @@ function JaAssino() {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, next: router.asPath.split("?")[0], pc_isca: ev.target.elements.pc_isca.value }),
       });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) setRemetente(j.remetente || "");
       setEstado(r.ok ? "enviado" : "erro");
     } catch (_) { setEstado("erro"); }
   }
-  if (estado === "enviado") return <p className="gate-ja ok" role="status">Pronto. Se este e-mail estiver na lista, o link de acesso chega em instantes. {AVISO_CAIXA}</p>;
+  if (estado === "enviado") return <p className="gate-ja ok" role="status">Pronto. Se este e-mail estiver na lista, o link de acesso chega em instantes. {avisoCaixa(remetente)}</p>;
   if (!aberto) return <p className="gate-ja"><button type="button" className="link" onClick={() => setAberto(true)}>Já assino. Receber link de acesso</button></p>;
   return (
     <form className="gate-ja-form" onSubmit={enviar} noValidate>

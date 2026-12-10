@@ -5,6 +5,7 @@ import { cleanEmail, EMAIL_RE } from "../../lib/subscribers";
 import { sendAccessLinkEmail } from "../../lib/email/transactional";
 import { caminhoSeguro } from "../../lib/leitor";
 import { allow, clientIp } from "../../lib/throttle";
+import { remetenteEmail } from "../../lib/site";
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -22,5 +23,5 @@ export default async function handler(req, res) {
       if (sub && sub.status === "active") await sendAccessLinkEmail({ email: sub.email, nome: sub.nome, token: sub.token, next: caminhoSeguro(body.next) });
     } catch (err) { console.error("Erro em /api/entrar-por-email:", err.message); }
   }
-  return res.status(200).json({ ok: true });
+  return res.status(200).json({ ok: true, remetente: remetenteEmail() });
 }

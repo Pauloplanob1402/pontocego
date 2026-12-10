@@ -22,6 +22,7 @@ const load = (p) => import(pathToFileURL(join(tmp, "lib", p)).href);
 const { parseEdition, applyOps, TEMPLATE, AI_PROMPT, mapTemaSinonimo } = await load("newsletter/paste.js");
 const { EMPTY_CONTENT, normalizeContent, missingFields, leakProblems } = await load("newsletter/edition.js");
 const { buildEditionEmailHtml } = await load("newsletter/emailTemplate.js");
+const { avisoCaixa, AVISO_CAIXA } = await load("site.js");
 
 let ok = 0;
 const t = (nome, fn) => { try { fn(); ok++; console.log("  ok  " + nome); } catch (e) { console.error("FALHOU: " + nome + "\n" + e.message); process.exitCode = 1; } };
@@ -353,6 +354,12 @@ t("Rascunho já salvo com a citação dentro do Apoio se conserta sozinho", () =
   assert.equal(c.citacao.frase, "Poupe tanto quanto ganha.");
   assert.equal(c.citacao.fonte, "Memórias, Arquivo (2012) https://arquivo.org/9");
   assert.deepEqual(leakProblems(c), []);
+});
+
+t("Aviso de caixa pede para salvar o remetente explícito nos contatos", () => {
+  assert.ok(AVISO_CAIXA.includes("salve edicao@ptcego.com.br nos seus contatos"));
+  assert.ok(avisoCaixa("oi@ptcego.com.br").includes("salve oi@ptcego.com.br nos seus contatos"));
+  assert.ok(AVISO_CAIXA.includes("Spam/Promoções") && AVISO_CAIXA.includes("Não é spam"));
 });
 
 rmSync(tmp, { recursive: true, force: true });

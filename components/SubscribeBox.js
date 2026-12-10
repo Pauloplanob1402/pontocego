@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { site as S } from "../lib/site";
 import { useSite } from "./SiteLayout";
-import { AVISO_CAIXA } from "../lib/site";
+import { avisoCaixa } from "../lib/site";
 import { storeName } from "../lib/useReader";
 import { trackEvent } from "../lib/analytics";
 
@@ -34,7 +34,7 @@ export default function SubscribeBox({ variant = "final", botao = "Quero receber
       trackEvent("assinatura_enviada", { origem, pagina: router.pathname });
       const primeiro = j.nome || "";
       if (primeiro) storeName(primeiro); // quem já tinha nome na lista continua sendo chamado por ele neste aparelho
-      setSub({ done: true, email, nome: primeiro, pending: !!j.pending, acesso: j.acesso || "" });
+      setSub({ done: true, email, nome: primeiro, pending: !!j.pending, acesso: j.acesso || "", remetente: j.remetente || "" });
       if (j.acesso === "liberado") window.dispatchEvent(new Event("pc-acesso")); // sem confirmação por e-mail: abre a edição completa já
       showToast(j.pending ? "Falta só confirmar no seu e-mail." : "Pronto. Você está na lista.");
     } catch (_) {
@@ -45,6 +45,7 @@ export default function SubscribeBox({ variant = "final", botao = "Quero receber
   }
 
   const oi = sub.nome ? `${sub.nome}, ` : "";
+  const AVISO_CAIXA = avisoCaixa(sub.remetente);
   const msgAcesso = sub.acesso === "liberado" ? "Abrindo a edição completa…"
     : sub.acesso === "link" ? `Enviamos um link de acesso para ${sub.email}. Abra-o para ler a edição completa. ${AVISO_CAIXA}` : "";
   const titOk = sub.acesso === "liberado" ? `${oi}abrindo a edição` : sub.acesso === "link" ? "Você já está na lista" : sub.pending ? `${oi}falta um clique` : `Pronto${sub.nome ? `, ${sub.nome}` : ""}. Você está na lista`;
