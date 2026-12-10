@@ -31,7 +31,7 @@ export default function Sobre() {
           <h2>Compromisso com a verdade</h2>
           <p>Citamos as fontes, separamos fato de interpretação e corrigimos erros de forma visível. Os detalhes estão nos nossos <Link href="/padroes-editoriais">padrões editoriais</Link> — inclusive como usamos inteligência artificial e como pedir uma correção.</p>
           <h2>Correções</h2>
-          <p>Errou, a gente corrige de forma visível, na própria edição, com nota e data — nunca em silêncio. Viu um erro? Escreva para <a href={`mailto:${S.emailContato}`}>{S.emailContato}</a>. A política completa está nos <Link href="/padroes-editoriais">padrões editoriais</Link>.</p>
+          <p>Errou, a gente corrige de forma visível, na própria edição, com nota e data — nunca em silêncio. Viu um erro? Escreva para <a href={`mailto:${S.emailContato}`}>{S.emailContato}</a>. O registro fica em <Link href="/correcoes">Correções</Link> e a política completa nos <Link href="/padroes-editoriais">padrões editoriais</Link>.</p>
           <h2>Contato</h2>
           <p>Sugestões, dúvidas e correções: <a href={`mailto:${S.emailContato}`}>{S.emailContato}</a>. Lemos tudo e respondemos.</p>
         </div>

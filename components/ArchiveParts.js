@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { temas } from "../lib/site";
+import { temasMenu } from "../lib/site";
 import { EditionCard } from "./EditionView";
 
 /** Filtro por tema: links (cada tema tem sua URL). Rolagem horizontal no mobile. */
@@ -17,7 +17,7 @@ export function Chips({ ativo }) {
     <nav className="filtro" aria-label="Filtrar por tema">
       <div className="filtro-in" ref={row}>
         <Link className="chip" href="/arquivo" aria-current={!ativo ? "page" : undefined}>Todos</Link>
-        {temas.map((t) => (
+        {temasMenu.map((t) => (
           <Link key={t.id} className="chip" href={`/tema/${t.id}`} aria-current={ativo === t.id ? "page" : undefined}>{t.nome}</Link>
         ))}
       </div>

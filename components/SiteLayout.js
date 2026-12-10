@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, useRef } from "react";
 import Head from "next/head";
 import Link from "next/link";
-import { site as S, temas } from "../lib/site";
+import { site as S, temasMenu } from "../lib/site";
 
 const Ctx = createContext(null);
 export const useSite = () => useContext(Ctx);
@@ -70,7 +70,7 @@ export default function SiteLayout({ children, title, description, current, edit
         {path === "/" && (
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
             "@context": "https://schema.org", "@type": "WebSite", name: S.nome, url, description: desc, inLanguage: "pt-BR",
-            publisher: { "@type": "NewsMediaOrganization", name: S.nome, url, email: S.emailContato, logo: { "@type": "ImageObject", url: url + "/logo-512.png", width: 512, height: 512 }, publishingPrinciples: url + "/padroes-editoriais", correctionsPolicy: url + "/padroes-editoriais" },
+            publisher: { "@type": "NewsMediaOrganization", name: S.nome, url, email: S.emailContato, logo: { "@type": "ImageObject", url: url + "/logo-512.png", width: 512, height: 512 }, publishingPrinciples: url + "/padroes-editoriais", correctionsPolicy: url + "/correcoes" },
           }).replace(/</g, "\\u003c") }} />
         )}
         <link rel="alternate" type="application/rss+xml" title={`${S.nome} (RSS)`} href={url + "/feed.xml"} />
@@ -78,7 +78,7 @@ export default function SiteLayout({ children, title, description, current, edit
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
             "@context": "https://schema.org", "@type": "Article", headline: article.title, description: desc,
             datePublished: String(article.date).slice(0, 10), inLanguage: "pt-BR", mainEntityOfPage: url + path,
-            image: url + "/og.png", author: { "@type": "Organization", name: "Equipe Ponto Cego", url: url + "/sobre" }, publisher: { "@type": "NewsMediaOrganization", name: S.nome, url, logo: { "@type": "ImageObject", url: url + "/logo-512.png", width: 512, height: 512 }, publishingPrinciples: url + "/padroes-editoriais", correctionsPolicy: url + "/padroes-editoriais" },
+            image: url + "/og.png", author: { "@type": "Organization", name: "Equipe Ponto Cego", url: url + "/sobre" }, publisher: { "@type": "NewsMediaOrganization", name: S.nome, url, logo: { "@type": "ImageObject", url: url + "/logo-512.png", width: 512, height: 512 }, publishingPrinciples: url + "/padroes-editoriais", correctionsPolicy: url + "/correcoes" },
             // Edição com cadastro: avisa o Google que o resto exige e-mail (o corte não é "cloaking"). cssSelector = .gate-card.
             ...(article.gated ? { isAccessibleForFree: false, hasPart: { "@type": "WebPageElement", isAccessibleForFree: false, cssSelector: ".gate-card" } } : {}),
           }).replace(/</g, "\\u003c") }} />
@@ -98,7 +98,7 @@ export default function SiteLayout({ children, title, description, current, edit
         <div className="sectionbar"><div className="wrap">
           <nav className="nav" aria-label="Seções">
             {A("/", "Hoje", "hoje")}
-            {temas.map((t) => <Link key={t.id} href={`/tema/${t.id}`} aria-current={current === "tema" ? undefined : undefined}>{t.nome}</Link>)}
+            {temasMenu.map((t) => <Link key={t.id} href={`/tema/${t.id}`} aria-current={current === "tema" ? undefined : undefined}>{t.nome}</Link>)}
             {A("/arquivo", "Arquivo", "arquivo")}
             {A("/sobre", "Sobre", "sobre")}
             {A("/padroes-editoriais", "Padrões editoriais", "padroes")}
@@ -110,7 +110,7 @@ export default function SiteLayout({ children, title, description, current, edit
               {A("/sobre", "Sobre", "sobre")}
               {A("/padroes-editoriais", "Padrões editoriais", "padroes")}
               <span className="mlabel">Seções</span>
-              <div className="temas">{temas.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}</div>
+              <div className="temas">{temasMenu.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}</div>
             </nav>
           )}
         </div></div>
@@ -123,8 +123,8 @@ export default function SiteLayout({ children, title, description, current, edit
             <p className="fdesc">{S.tagline} Newsletter gratuita, 2 vezes por semana, escrita pela Equipe Ponto Cego.</p>
           </div>
           <div className="f-cols">
-            <nav aria-label="Seções"><h2>Seções</h2>{temas.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}<Link href="/arquivo">Arquivo de edições</Link></nav>
-            <nav aria-label="Institucional"><h2>Institucional</h2><Link href="/sobre">Sobre a equipe</Link><Link href="/padroes-editoriais">Padrões editoriais</Link><Link href="/padroes-editoriais">Correções</Link><Link href="/assinar">Assinar grátis</Link></nav>
+            <nav aria-label="Seções"><h2>Seções</h2>{temasMenu.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}<Link href="/arquivo">Arquivo de edições</Link></nav>
+            <nav aria-label="Institucional"><h2>Institucional</h2><Link href="/sobre">Sobre a equipe</Link><Link href="/padroes-editoriais">Padrões editoriais</Link><Link href="/correcoes">Correções</Link><Link href="/assinar">Assinar grátis</Link></nav>
             <nav aria-label="Transparência e contato"><h2>Transparência</h2><Link href="/privacidade">Privacidade</Link><Link href="/termos-de-uso">Termos de uso</Link><a href={`mailto:${S.emailContato}`}>{S.emailContato}</a><a href="/feed.xml">RSS</a></nav>
           </div>
           <div className="fbase">

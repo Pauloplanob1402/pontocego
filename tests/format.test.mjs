@@ -22,7 +22,8 @@ const load = (p) => import(pathToFileURL(join(tmp, "lib", p)).href);
 const { parseEdition, applyOps, TEMPLATE, AI_PROMPT, mapTemaSinonimo } = await load("newsletter/paste.js");
 const { EMPTY_CONTENT, normalizeContent, missingFields, leakProblems } = await load("newsletter/edition.js");
 const { buildEditionEmailHtml } = await load("newsletter/emailTemplate.js");
-const { avisoCaixa, AVISO_CAIXA } = await load("site.js");
+const { avisoCaixa, AVISO_CAIXA, temasMenu } = await load("site.js");
+const { teaserOf } = await load("newsletter/teaser.js");
 
 let ok = 0;
 const t = (nome, fn) => { try { fn(); ok++; console.log("  ok  " + nome); } catch (e) { console.error("FALHOU: " + nome + "\n" + e.message); process.exitCode = 1; } };
@@ -360,6 +361,25 @@ t("Aviso de caixa pede para salvar o remetente explícito nos contatos", () => {
   assert.ok(AVISO_CAIXA.includes("salve edicao@ptcego.com.br nos seus contatos"));
   assert.ok(avisoCaixa("oi@ptcego.com.br").includes("salve oi@ptcego.com.br nos seus contatos"));
   assert.ok(AVISO_CAIXA.includes("Spam/Promoções") && AVISO_CAIXA.includes("Não é spam"));
+});
+
+t("Menu não mostra seção vazia: Política fora até ter edição, tema continua existindo", () => {
+  assert.ok(!temasMenu.some((x) => x.id === "politica"));
+  assert.ok(temas.some((x) => x.id === "politica"));
+});
+
+t("Teaser: fontes da história e do Radar públicas, desfecho continua fora", () => {
+  const e = { id: "015", date: "2026-12-10", readMin: 6, espelho: { texto: "q?", sub: "" },
+    angulo: { titulo: "T", dek: "d", corpo: [{ t: "p", x: "Um dois três quatro cinco seis sete oito nove dez onze doze treze catorze quinze." }], ideiaChave: "segredo", fontes: ["Estudo, Revista (2020) https://exemplo.com/estudo"] },
+    radar: [{ tag: "Brasil", titulo: "Nota", texto: "texto trancado", fontes: ["Matéria, Veículo (2026) https://exemplo.com/nota"] }],
+    foraDeSerie: { numero: "99%", legenda: "l", titulo: "t", texto: "resolução", fonte: "Fonte do desfecho https://exemplo.com/desfecho" },
+    pausa: { texto: "", pergunta: "", indicacao: { tipo: "Para ler" } } };
+  const tz = teaserOf(e);
+  assert.deepEqual(tz.angulo.fontes, e.angulo.fontes);
+  assert.deepEqual(tz.radar[0].fontes, e.radar[0].fontes);
+  assert.equal(tz.radar[0].texto, "");
+  assert.equal(tz.angulo.ideiaChave, "");
+  assert.ok(!JSON.stringify(tz).includes("exemplo.com/desfecho"));
 });
 
 rmSync(tmp, { recursive: true, force: true });

@@ -26,7 +26,7 @@ export default function PadroesEditoriais() {
 
           <h2>Correções</h2>
           <p>Erramos? Corrigimos de forma visível. A correção entra na própria edição, com nota dizendo o que estava errado, o que mudou e a data da correção — nunca apagamos o erro em silêncio. Erros que mudam o sentido da história são avisados também aos assinantes.</p>
-          <p>Viu um erro, uma fonte errada ou uma atribuição incorreta? Escreva para <a href={`mailto:${S.emailContato}`}>{S.emailContato}</a>. Lemos tudo e respondemos.</p>
+          <p>O registro público fica na página de <Link href="/correcoes">Correções</Link>. Viu um erro, uma fonte errada ou uma atribuição incorreta? Escreva para <a href={`mailto:${S.emailContato}`}>{S.emailContato}</a>. Lemos tudo e respondemos.</p>
 
           <h2>Uso de inteligência artificial</h2>
           <p>Usamos ferramentas de inteligência artificial como apoio de trabalho: sugerir assuntos e livros, organizar rascunhos e revisar texto. A escolha da pauta, a conferência das fontes, a edição final e a decisão de publicar são da equipe, que responde pelo que sai. Nenhuma edição é publicada sem revisão humana, e citações e números só entram depois de conferidos na fonte.</p>

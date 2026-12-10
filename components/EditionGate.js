@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import SubscribeBox from "./SubscribeBox";
 import { useSite } from "./SiteLayout";
 import { avisoCaixa } from "../lib/site";
+import { sourceToHtml } from "../lib/newsletter/html";
 
 const temFlag = () => /(?:^|;\s*)pc_ok=1/.test(document.cookie);
 
@@ -64,7 +65,7 @@ export function LockedTeasers({ e }) {
       <header><span className="kicker">Também na edição de hoje</span></header>
       <ul>
         {radar.map((r, n) => (
-          <li key={n}><Lock /><span className="gt-k">No Radar{r.tag ? ` · ${r.tag}` : ""}</span><span className="gt-t">{r.titulo}</span></li>
+          <li key={n}><Lock /><span className="gt-k">No Radar{r.tag ? ` · ${r.tag}` : ""}</span><span className="gt-t">{r.titulo}</span>{(r.fontes || []).length > 0 && <span className="gt-src">Fontes: {r.fontes.map((x, k) => <span key={k}>{k > 0 && " · "}<span dangerouslySetInnerHTML={{ __html: sourceToHtml(x, "") }} /></span>)}</span>}</li>
         ))}
         {tipo && <li><Lock /><span className="gt-k">A Pausa</span><span className="gt-t">{tipo === "Para ler" ? "O livro do dia e uma pergunta só para você" : "A indicação do dia e uma pergunta só para você"}</span></li>}
       </ul>
@@ -76,7 +77,7 @@ export function LockedTeasers({ e }) {
 export function GateCard({ e }) {
   const livre = e.format === "livre";
   const itens = livre
-    ? ["O resto do texto, até o fim", "A ideia que fica", "Fontes e contexto", "As próximas edições, 2 vezes por semana, no seu e-mail"]
+    ? ["O resto do texto, até o fim", "A ideia que fica", "As próximas edições, 2 vezes por semana, no seu e-mail"]
     : [
       "O resto da história e a ideia-chave",
       e.foraDeSerie && e.foraDeSerie.numero ? "O desfecho: o número que ninguém espera" : null,
@@ -94,7 +95,6 @@ export function GateCard({ e }) {
         <p className="gate-sub">Esta edição continua para assinantes gratuitos. Deixe seu e-mail e abra o texto completo na hora. Depois, você recebe o Ponto Cego 2 vezes por semana.</p>
         <ul className="gate-list">{itens.map((t) => <li key={t}>{t}</li>)}</ul>
         <SubscribeBox variant="hero" botao="Abrir a edição grátis" />
-        <p className="gate-fine">Sem spam. Confirme em 1 clique no e-mail que enviamos. Cancele quando quiser.</p>
         <JaAssino />
       </section>
     </>
