@@ -3,6 +3,7 @@ import { subscribeFromSite, cleanEmail, cleanName, isValidName, firstName, EMAIL
 import { gravarAcesso, caminhoSeguro } from "../../lib/leitor";
 import { sendAccessLinkEmail } from "../../lib/email/transactional";
 import { allow, clientIp } from "../../lib/throttle";
+import { remetenteEmail } from "../../lib/site";
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -30,7 +31,8 @@ export default async function handler(req, res) {
       try { await sendAccessLinkEmail({ email, nome: r.nome, token: r.token, next }); } catch (err) { console.error("Link de acesso falhou:", err.message); }
     }
     // O token nunca sai na resposta: só o servidor e o e-mail do próprio leitor o conhecem.
-    return res.status(200).json({ ok: true, pending: r.pending, nome: firstName(nome), acesso: r.created ? "liberado" : "link" });
+    // remetente é o endereço público de envio: a tela de sucesso pede para o leitor salvá-lo nos contatos.
+    return res.status(200).json({ ok: true, pending: r.pending, nome: firstName(nome), acesso: r.created ? "liberado" : "link", remetente: remetenteEmail() });
   } catch (err) {
     console.error("Erro em /api/subscribe:", err.message);
     return res.status(500).json({ ok: false, erro: "falha_no_cadastro" });
