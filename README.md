@@ -43,6 +43,7 @@ Rode `supabase/migration_003_referrals.sql` no SQL Editor do Supabase (uma vez; 
 
 ### 4. Provedor de e-mail (Sender ou Brevo)
 O envio usa o provedor escolhido em `EMAIL_PROVIDER` (`sender` ou `brevo`, padrão `sender`). Dá para deixar as chaves dos dois na Vercel e trocar só essa variável (depois, Redeploy). Modo `both` (somar os limites grátis): a Sender recebe os leitores mais antigos até `SENDER_DAILY_LIMIT` (450) e o excedente vai pelo Brevo até `BREVO_DAILY_LIMIT` (280). Cada leitor recebe por um provedor só (sem e-mail em dobro). Se a lista passar de 730, o envio é bloqueado antes de sair qualquer e-mail. Se um provedor falhar no meio, a edição fica "falhou" e o reenvio pula a parte que já saiu. E-mails avulsos (confirmação, senha, teste) usam sempre a Sender.
+Remetente único das edições e e-mails automáticos: `edicao@ptcego.com.br` (`SENDER_FROM_EMAIL`, `BREVO_FROM_EMAIL` e `EMAIL_PUBLIC_SENDER`). Contato e resposta: `oi@ptcego.com.br` (`EMAIL_REPLY_TO`). Na campanha da Sender o campo `reply_to` é o endereço exibido como remetente, então o código manda `edicao@` nele; na Brevo os campos são separados e a resposta da campanha vai para `oi@`.
 Antes de cada envio o sistema espelha a lista do Supabase no provedor ativo, então a troca não perde leitores.
 Cuidado ao trocar: quem cancelou pelo rodapé de um provedor só é descoberto enquanto as chaves desse provedor estiverem cadastradas (Sender: lido do grupo; Brevo: pelo webhook). Por isso, mantenha as chaves dos dois.
 
