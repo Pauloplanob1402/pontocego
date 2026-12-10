@@ -9,6 +9,7 @@ import { waUrl, quoteShareText } from "../lib/share";
 import { sanitizeHtml, sourceToHtml } from "../lib/newsletter/html";
 import { trackEvent } from "../lib/analytics";
 import { categoriaPrincipal } from "../lib/categoria";
+import { radarVisivel } from "../lib/newsletter/teaser";
 
 const Fontes = ({ fontes }) => fontes.length > 0 ? (
   <section className="lt-src" aria-label="Fontes e referências">
@@ -199,7 +200,9 @@ function LegacyView({ e, prev = null, next = null, assinante = false, related = 
 
       {e.locked && <LockedTeasers e={e} />}
 
-      {!e.locked && <section className="lt-sec lt-radar" aria-label="No Radar">
+      {!e.locked && !radarVisivel(e) && <p className="muted">O Radar desta edição era do dia e saiu do arquivo; a história e as fontes ficam.</p>}
+
+      {!e.locked && (e.radar || []).some((r) => r.titulo) && <section className="lt-sec lt-radar" aria-label="No Radar">
         <header><span className="kicker">No Radar</span></header>
         <h2>O que está em alta no Brasil e no mundo</h2>
         {e.radar.map((r, n) => (
