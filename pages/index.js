@@ -49,7 +49,7 @@ export default function Home({ cards }) {
           <section className="home-sec" aria-label="Edição mais recente">
             <span className="kicker">Leia a edição mais recente</span>
             <Link className="today" href={`/edicoes/${latest.id}`} onClick={() => trackEvent("clique_edicao", { origem: "home-amostra", edicao: latest.id })}>
-              <span className="meta">Edição nº {latest.id} · {longDate(latest.date)} · {latest.readMin} min</span>
+              <span className="meta">{latest.categoria ? latest.categoria + " · " : ""}Edição nº {latest.id} · {longDate(latest.date)} · {latest.readMin} min</span>
               <h2>{latest.title}</h2>
               {latest.espelho && <p>{latest.espelho}</p>}
               <p>{latest.pontoCego}</p>
@@ -61,8 +61,9 @@ export default function Home({ cards }) {
                   {older.map((e) => (
                     <li key={e.id}>
                       <Link href={`/edicoes/${e.id}`} onClick={() => trackEvent("clique_edicao", { origem: "home-lista", edicao: e.id })}>
-                        <span className="meta">nº {e.id} · {shortDate(e.date)} · {e.readMin} min</span>
+                        <span className="meta">{e.categoria ? e.categoria + " · " : ""}nº {e.id} · {shortDate(e.date)} · {e.readMin} min</span>
                         <h3>{e.title}</h3>
+                        {e.pontoCego && <p className="lista-dek">{e.pontoCego}</p>}
                       </Link>
                     </li>
                   ))}

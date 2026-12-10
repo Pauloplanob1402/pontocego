@@ -8,6 +8,15 @@ import { useFullEdition, GateCard, LockedTeasers } from "./EditionGate";
 import { waUrl, quoteShareText } from "../lib/share";
 import { sanitizeHtml, sourceToHtml } from "../lib/newsletter/html";
 import { trackEvent } from "../lib/analytics";
+import { categoriaPrincipal } from "../lib/categoria";
+
+const Fontes = ({ fontes }) => fontes.length > 0 ? (
+  <section className="lt-src" aria-label="Fontes e referências">
+    <h2>Fontes e referências</h2>
+    <ul>{fontes.map((x, n) => <li key={n} dangerouslySetInnerHTML={{ __html: sourceToHtml(x) }} />)}</ul>
+    <p className="lt-src-nota">Viu um erro? <a href={`mailto:${S.emailContato}`}>Peça uma correção</a> — corrigimos de forma visível, conforme nossos <Link href="/padroes-editoriais">padrões editoriais</Link>.</p>
+  </section>
+) : null;
 
 const dt = (iso, o) => new Date(String(iso).slice(0, 10) + "T12:00:00").toLocaleDateString("pt-BR", o);
 export const longDate = (iso) => dt(iso, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -32,7 +41,7 @@ function FimDaEdicao({ assinante }) {
   return (
     <section className="lt-assina" aria-label="Assinar">
       <span className="kicker">Newsletter</span>
-      <h2>A próxima chega quando você menos esperar</h2>
+      <h2>Receba 2 vezes por semana, de graça</h2>
       <SubscribeBox variant="hero" />
     </section>
   );
@@ -61,7 +70,7 @@ function LivreView({ e, prev, next, assinante }) {
         <span className="lv-tag">{e.tag || "Ponto Cego"}</span>
         <h1 tabIndex={-1}>{e.title}</h1>
         {e.dek && <p className="dek">{e.dek}</p>}
-        <div className="lt-byline">Por {e.autor || S.nome}</div>
+        <div className="lt-byline">Por <b>Equipe Ponto Cego</b> · {longDate(e.date)} · {e.readMin} min de leitura</div>
       </header>
       {e.pontoCego && (
         <aside className="lv-pc" aria-label="A descoberta">
@@ -82,7 +91,7 @@ function LivreView({ e, prev, next, assinante }) {
           </div>
         </aside>
       )}
-      {fontes.length > 0 && <details className="lt-src"><summary>Fontes e contexto</summary><ul>{fontes.map((x, n) => <li key={n} dangerouslySetInnerHTML={{ __html: sourceToHtml(x) }} />)}</ul></details>}
+      <Fontes fontes={fontes} />
       <ShareBar title={e.title} pontoCego={e.pontoCego} permalink={permalink} min={e.readMin} />
       {!e.locked && <FimDaEdicao assinante={assinante} />}
       <nav className="lt-nav" aria-label="Outras edições">
@@ -127,10 +136,10 @@ function LegacyView({ e, prev = null, next = null, assinante = false }) {
       )}
 
       <section className="lt-story" aria-label="O Ponto Cego">
-        <span className="kicker">O Ponto Cego{a.tag ? ` · ${a.tag}` : ""}</span>
+        <span className="kicker">O Ponto Cego · {categoriaPrincipal(e).nome || temaNome(categoriaPrincipal(e).id)}</span>
         <h1 tabIndex={-1}>{a.titulo}</h1>
         <p className="dek">{a.dek}</p>
-        <div className="lt-byline">Por {a.autor}</div>
+        <div className="lt-byline">Por <b>Equipe Ponto Cego</b> · {longDate(e.date)} · {e.readMin} min de leitura</div>
 
         <div className={`lt-body${e.locked ? " is-cut" : ""}`}>
           {a.corpo.filter((b) => String(b.x || "").trim()).map((b, n) => b.t === "h" ? <h3 key={n}>{b.x}</h3>
@@ -167,9 +176,7 @@ function LegacyView({ e, prev = null, next = null, assinante = false }) {
         </aside>}
 
         {!e.locked && <div className="lt-take"><span className="kicker">Para aplicar agora</span><p>{a.paraLevar}</p></div>}
-        {fontes.length > 0 && (
-          <details className="lt-src"><summary>Fontes e contexto</summary><ul>{fontes.map((x, n) => <li key={n} dangerouslySetInnerHTML={{ __html: sourceToHtml(x) }} />)}</ul></details>
-        )}
+        <Fontes fontes={fontes} />
       </section>
 
       {e.locked && <LockedTeasers e={e} />}
@@ -234,7 +241,7 @@ export function EditionCard({ e }) {
     <Link className="ed-card" href={`/edicoes/${e.id}`} onClick={() => trackEvent("clique_edicao", { origem: "arquivo", edicao: e.id })}>
       <span className="ed-meta">
         {tags.map((t) => <span className="ed-tema" key={t}>{e.categoria || temaNome(t)}</span>)}
-        <span>{shortDate(e.date)} · {e.readMin} min</span>
+        <span>nº {e.id} · {shortDate(e.date)} · {e.readMin} min</span>
       </span>
       <h2>{e.title}</h2>
       {e.pontoCego && <p>{e.pontoCego}</p>}

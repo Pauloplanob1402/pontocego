@@ -7,6 +7,8 @@ const Ctx = createContext(null);
 export const useSite = () => useContext(Ctx);
 
 export default function SiteLayout({ children, title, description, current, editionNumber, path = "/", noindex = false, article = null }) {
+  const [hoje, setHoje] = useState("");
+  useEffect(() => { const d = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); setHoje(d.charAt(0).toUpperCase() + d.slice(1)); }, []);
   const [menu, setMenu] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [toast, setToastText] = useState("");
@@ -84,6 +86,7 @@ export default function SiteLayout({ children, title, description, current, edit
       </Head>
       <a className="skip" href="#app">Ir para o conteúdo</a>
       <header className="site-header">
+        <div className="dateline"><div className="wrap dateline-in"><span>{hoje || "\u00a0"}</span><span className="dateline-cad">Newsletter gratuita · 2 vezes por semana · leitura de 6 minutos</span></div></div>
         <div className="wrap">
           <div className="hbar">
             <Link className="logo" href="/" aria-label={`${S.nome}, início`}><img className="logo-mark" src="/logo.svg" alt="" width="32" height="32" /><span>{S.nome}</span></Link>
@@ -106,6 +109,7 @@ export default function SiteLayout({ children, title, description, current, edit
               {A("/", "Edição de hoje", "hoje")}
               {A("/arquivo", "Arquivo", "arquivo")}
               {A("/sobre", "Sobre", "sobre")}
+              {A("/padroes-editoriais", "Padrões editoriais", "padroes")}
               <span className="mlabel">Temas</span>
               <div className="temas">{temas.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}</div>
             </nav>
@@ -118,7 +122,7 @@ export default function SiteLayout({ children, title, description, current, edit
           <div className="f">
             <Link className="logo" href="/"><img className="logo-mark" src="/logo.svg" alt="" width="32" height="32" /><span>{S.nome}</span></Link>
             <nav aria-label="Rodapé">
-              <Link href="/arquivo">Arquivo</Link><Link href="/sobre">Sobre</Link><Link href="/assinar">Assinar grátis</Link>
+              <Link href="/arquivo">Arquivo</Link><Link href="/sobre">Sobre</Link><Link href="/padroes-editoriais">Padrões editoriais</Link><Link href="/assinar">Assinar grátis</Link>
             </nav>
           </div>
           <p className="fdesc">Ponto Cego — a psicologia por trás da notícia, 2 vezes por semana.<br />Escrito pela Equipe Ponto Cego. Fale com a gente: <a href={`mailto:${S.emailContato}`}>{S.emailContato}</a></p>

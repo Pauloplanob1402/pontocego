@@ -15,7 +15,7 @@ export default function Arquivo({ cards }) {
         <header className="pagehead">
           <span className="kicker">Arquivo</span>
           <h1 tabIndex={-1}>Edições anteriores</h1>
-          <p className="muted">Uma ideia em cada edição, em uma frase.</p>
+          <p className="muted">Uma ideia em cada edição, em uma frase.{cards.length > 0 ? ` ${cards.length} ${cards.length === 1 ? "edição publicada" : "edições publicadas"}, da mais recente para a primeira.` : ""}</p>
         </header>
         <div className="arq">
           <Chips />
