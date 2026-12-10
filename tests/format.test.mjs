@@ -23,7 +23,7 @@ const { parseEdition, applyOps, TEMPLATE, AI_PROMPT, mapTemaSinonimo } = await l
 const { EMPTY_CONTENT, normalizeContent, missingFields, leakProblems } = await load("newsletter/edition.js");
 const { buildEditionEmailHtml } = await load("newsletter/emailTemplate.js");
 const { avisoCaixa, AVISO_CAIXA, temasMenu } = await load("site.js");
-const { teaserOf } = await load("newsletter/teaser.js");
+const { teaserOf, unmark } = await load("newsletter/teaser.js");
 
 let ok = 0;
 const t = (nome, fn) => { try { fn(); ok++; console.log("  ok  " + nome); } catch (e) { console.error("FALHOU: " + nome + "\n" + e.message); process.exitCode = 1; } };
@@ -380,6 +380,24 @@ t("Teaser: fontes da história e do Radar públicas, desfecho continua fora", ()
   assert.equal(tz.radar[0].texto, "");
   assert.equal(tz.angulo.ideiaChave, "");
   assert.ok(!JSON.stringify(tz).includes("exemplo.com/desfecho"));
+});
+
+t("Radar fora do arquivo: edição anterior a 10/12/2026 sai sem Radar no teaser e na leitura completa", () => {
+  const e = { id: "004", date: "2026-09-29", readMin: 6, espelho: { texto: "q?", sub: "" },
+    angulo: { titulo: "T", dek: "d", corpo: [{ t: "p", x: "Um dois três quatro cinco seis sete oito nove dez onze doze treze catorze quinze." }], fontes: [] },
+    radar: [{ tag: "Brasil", titulo: "Notícia de dezembro", texto: "x", fontes: ["Veículo (2026) https://exemplo.com/nota"] }],
+    foraDeSerie: {}, pausa: { indicacao: {} } };
+  assert.deepEqual(teaserOf(e).radar, []);
+  assert.deepEqual(unmark(e).radar, []);
+});
+
+t("Radar fica: edição de 10/12/2026 mantém o Radar no teaser e na leitura completa", () => {
+  const e = { id: "016", date: "2026-12-10", readMin: 6, espelho: { texto: "q?", sub: "" },
+    angulo: { titulo: "T", dek: "d", corpo: [{ t: "p", x: "Um dois três quatro cinco seis sete oito nove dez onze doze treze catorze quinze." }], fontes: [] },
+    radar: [{ tag: "Brasil", titulo: "Nota do dia", texto: "x", fontes: ["Veículo (2026) https://exemplo.com/nota"] }],
+    foraDeSerie: {}, pausa: { indicacao: {} } };
+  assert.equal(teaserOf(e).radar[0].titulo, "Nota do dia");
+  assert.equal(unmark(e).radar[0].titulo, "Nota do dia");
 });
 
 rmSync(tmp, { recursive: true, force: true });
