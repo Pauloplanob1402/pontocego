@@ -35,7 +35,8 @@ export default function SiteLayout({ children, title, description, current, edit
   }, [showToast]);
 
   const fullTitle = title ? `${title} · ${S.nome}` : `${S.nome} — ${S.tagline}`;
-  const desc = description || "O detalhe psicológico por trás do que move o mundo. Newsletter sobre política, tecnologia, comportamento, cultura e mundo.";
+  const descBruta = description || "Newsletter gratuita, 2 vezes por semana: uma história de 6 minutos sobre a psicologia por trás da notícia.";
+  const desc = descBruta.length > 180 ? descBruta.slice(0, 177).trimEnd() + "…" : descBruta;
   const url = (process.env.NEXT_PUBLIC_APP_URL || S.url).replace(/\/$/, "");
   const A = (href, text, key) => <Link href={href} aria-current={current === key ? "page" : undefined}>{text}</Link>;
 
@@ -56,17 +57,26 @@ export default function SiteLayout({ children, title, description, current, edit
         <meta property="og:image" content={url + "/og.png"} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={`${S.nome} — ${S.tagline}`} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={fullTitle} />
         <meta name="twitter:description" content={desc} />
         <meta name="twitter:image" content={url + "/og.png"} />
+        <meta name="twitter:image:alt" content={`${S.nome} — ${S.tagline}`} />
         {article && <meta property="article:published_time" content={String(article.date).slice(0, 10)} />}
+        {article?.section && <meta property="article:section" content={article.section} />}
+        {path === "/" && (
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+            "@context": "https://schema.org", "@type": "WebSite", name: S.nome, url, description: desc, inLanguage: "pt-BR",
+            publisher: { "@type": "Organization", name: "Equipe Ponto Cego", url, email: S.emailContato },
+          }).replace(/</g, "\\u003c") }} />
+        )}
         <link rel="alternate" type="application/rss+xml" title={`${S.nome} (RSS)`} href={url + "/feed.xml"} />
         {article && (
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
             "@context": "https://schema.org", "@type": "Article", headline: article.title, description: desc,
             datePublished: String(article.date).slice(0, 10), inLanguage: "pt-BR", mainEntityOfPage: url + path,
-            image: url + "/og.png", author: { "@type": "Organization", name: S.nome }, publisher: { "@type": "Organization", name: S.nome, url },
+            image: url + "/og.png", author: { "@type": "Organization", name: "Equipe Ponto Cego" }, publisher: { "@type": "Organization", name: S.nome, url },
             // Edição com cadastro: avisa o Google que o resto exige e-mail (o corte não é "cloaking"). cssSelector = .gate-card.
             ...(article.gated ? { isAccessibleForFree: false, hasPart: { "@type": "WebPageElement", isAccessibleForFree: false, cssSelector: ".gate-card" } } : {}),
           }).replace(/</g, "\\u003c") }} />

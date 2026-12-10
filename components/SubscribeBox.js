@@ -5,12 +5,15 @@ import { site as S } from "../lib/site";
 import { useSite } from "./SiteLayout";
 import { AVISO_CAIXA } from "../lib/site";
 import { storeName } from "../lib/useReader";
+import { trackEvent } from "../lib/analytics";
 
 export default function SubscribeBox({ variant = "final", botao = "Quero receber grátis" }) {
   const hero = variant === "hero";
   const id = useId();
   const { sub, setSub, showToast } = useSite();
-  const naEdicao = useRouter().pathname === "/edicoes/[numero]"; // no muro: depois de assinar, a edição abre completa
+  const router = useRouter();
+  const naEdicao = router.pathname === "/edicoes/[numero]"; // no muro: depois de assinar, a edição abre completa
+  const origem = naEdicao ? "edicao" : `${router.pathname}:${variant}`;
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -18,7 +21,7 @@ export default function SubscribeBox({ variant = "final", botao = "Quero receber
     e.preventDefault();
     const f = e.target;
     const email = f.elements.email.value.trim();
-    if (!/^\S+@\S+\.\S+$/.test(email)) { setErr("Confira o e-mail. Ele precisa ter um @ e um ponto."); f.elements.email.focus(); return; }
+    if (!/^\S+@\S+\.\S+$/.test(email)) { trackEvent("assinatura_falha", { origem, motivo: "email_invalido" }); setErr("Confira o e-mail. Ele precisa ter um @ e um ponto."); f.elements.email.focus(); return; }
     setErr(""); setBusy(true);
     try {
       const r = await fetch("/api/subscribe", {
@@ -26,14 +29,16 @@ export default function SubscribeBox({ variant = "final", botao = "Quero receber
         body: JSON.stringify({ email, next: naEdicao ? window.location.pathname : "", pc_isca: f.elements.pc_isca ? f.elements.pc_isca.value : "" }),
       });
       const j = await r.json().catch(() => ({}));
-      if (r.status === 400 && j.erro === "email_invalido") { setErr("Confira o e-mail. Ele precisa ter um @ e um ponto."); setBusy(false); return; }
-      if (!r.ok || !j.ok) throw new Error();
+      if (r.status === 400 && j.erro === "email_invalido") { trackEvent("assinatura_falha", { origem, motivo: "email_invalido" }); setErr("Confira o e-mail. Ele precisa ter um @ e um ponto."); setBusy(false); return; }
+      if (!r.ok || !j.ok) throw new Error("servidor");
+      trackEvent("assinatura_enviada", { origem, pagina: router.pathname });
       const primeiro = j.nome || "";
       if (primeiro) storeName(primeiro); // quem já tinha nome na lista continua sendo chamado por ele neste aparelho
       setSub({ done: true, email, nome: primeiro, pending: !!j.pending, acesso: j.acesso || "" });
       if (j.acesso === "liberado") window.dispatchEvent(new Event("pc-acesso")); // sem confirmação por e-mail: abre a edição completa já
       showToast(j.pending ? "Falta só confirmar no seu e-mail." : "Pronto. Você está na lista.");
     } catch (_) {
+      trackEvent("assinatura_falha", { origem, motivo: _.message === "servidor" ? "servidor" : "rede" });
       setErr("Não foi possível agora. Tente de novo em instantes.");
     }
     setBusy(false);

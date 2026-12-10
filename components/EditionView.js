@@ -7,6 +7,7 @@ import ShareBar from "./ShareBar";
 import { useFullEdition, GateCard, LockedTeasers } from "./EditionGate";
 import { waUrl, quoteShareText } from "../lib/share";
 import { sanitizeHtml, sourceToHtml } from "../lib/newsletter/html";
+import { trackEvent } from "../lib/analytics";
 
 const dt = (iso, o) => new Date(String(iso).slice(0, 10) + "T12:00:00").toLocaleDateString("pt-BR", o);
 export const longDate = (iso) => dt(iso, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -85,8 +86,8 @@ function LivreView({ e, prev, next, assinante }) {
       <ShareBar title={e.title} pontoCego={e.pontoCego} permalink={permalink} min={e.readMin} />
       {!e.locked && <FimDaEdicao assinante={assinante} />}
       <nav className="lt-nav" aria-label="Outras edições">
-        {prev && (<Link className="pv" href={`/edicoes/${prev.id}`}><span className="dir">← Edição anterior</span><span className="tt">{prev.title}</span><span className="dt">nº {prev.id} · {shortDate(prev.date)}</span></Link>)}
-        {next && (<Link className="nx" href={`/edicoes/${next.id}`}><span className="dir">Próxima edição →</span><span className="tt">{next.title}</span><span className="dt">nº {next.id} · {shortDate(next.date)}</span></Link>)}
+        {prev && (<Link className="pv" href={`/edicoes/${prev.id}`} onClick={() => trackEvent("clique_edicao", { origem: "edicao-anterior", edicao: prev.id })}><span className="dir">← Edição anterior</span><span className="tt">{prev.title}</span><span className="dt">nº {prev.id} · {shortDate(prev.date)}</span></Link>)}
+        {next && (<Link className="nx" href={`/edicoes/${next.id}`} onClick={() => trackEvent("clique_edicao", { origem: "edicao-proxima", edicao: next.id })}><span className="dir">Próxima edição →</span><span className="tt">{next.title}</span><span className="dt">nº {next.id} · {shortDate(next.date)}</span></Link>)}
       </nav>
       <Link className="mais lt-all" href="/arquivo">Ver todas as edições →</Link>
     </article>
@@ -208,14 +209,14 @@ function LegacyView({ e, prev = null, next = null, assinante = false }) {
 
       <nav className="lt-nav" aria-label="Outras edições">
         {prev && (
-          <Link className="pv" href={`/edicoes/${prev.id}`}>
+          <Link className="pv" href={`/edicoes/${prev.id}`} onClick={() => trackEvent("clique_edicao", { origem: "edicao-anterior", edicao: prev.id })}>
             <span className="dir">← Edição anterior</span>
             <span className="tt">{prev.title}</span>
             <span className="dt">nº {prev.id} · {shortDate(prev.date)}</span>
           </Link>
         )}
         {next && (
-          <Link className="nx" href={`/edicoes/${next.id}`}>
+          <Link className="nx" href={`/edicoes/${next.id}`} onClick={() => trackEvent("clique_edicao", { origem: "edicao-proxima", edicao: next.id })}>
             <span className="dir">Próxima edição →</span>
             <span className="tt">{next.title}</span>
             <span className="dt">nº {next.id} · {shortDate(next.date)}</span>
@@ -230,7 +231,7 @@ function LegacyView({ e, prev = null, next = null, assinante = false }) {
 export function EditionCard({ e }) {
   const tags = (e.tags || []).slice(0, 1); // uma categoria principal por edição
   return (
-    <Link className="ed-card" href={`/edicoes/${e.id}`}>
+    <Link className="ed-card" href={`/edicoes/${e.id}`} onClick={() => trackEvent("clique_edicao", { origem: "arquivo", edicao: e.id })}>
       <span className="ed-meta">
         {tags.map((t) => <span className="ed-tema" key={t}>{e.categoria || temaNome(t)}</span>)}
         <span>{shortDate(e.date)} · {e.readMin} min</span>

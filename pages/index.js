@@ -7,6 +7,7 @@ import ReaderGreeting from "../components/ReaderGreeting";
 import { longDate, shortDate } from "../components/EditionView";
 import { getPublished, toCard, cacheHeaders } from "../lib/editions";
 import { secoes, site as S } from "../lib/site";
+import { trackEvent } from "../lib/analytics";
 
 export async function getServerSideProps({ res }) {
   cacheHeaders(res);
@@ -30,7 +31,7 @@ export default function Home({ cards }) {
   const [latest, ...older] = cards;
 
   return (
-    <SiteLayout current="hoje" path="/">
+    <SiteLayout current="hoje" path="/" description="Newsletter gratuita, 2 vezes por semana: uma história de 6 minutos sobre a psicologia por trás da notícia — o viés, o medo ou o desejo que ninguém contou.">
       <div className="wrap">
         <section className="hero" aria-labelledby="hero-t">
           <ReaderGreeting />
@@ -38,7 +39,7 @@ export default function Home({ cards }) {
           <h1 id="hero-t" tabIndex={-1}>{S.heroTitulo}</h1>
           <p className="sub">{S.heroSub}</p>
           {latest && (
-            <p className="hero-latest">Na edição mais recente: {latest.title}. <Link href={`/edicoes/${latest.id}`}>Ler essa edição →</Link></p>
+            <p className="hero-latest">Na edição mais recente: {latest.title}. <Link href={`/edicoes/${latest.id}`} onClick={() => trackEvent("clique_edicao", { origem: "home-hero", edicao: latest.id })}>Ler essa edição →</Link></p>
           )}
           <SubscribeBox variant="hero" />
           <p className="hero-assinatura">Escrito pela Equipe Ponto Cego, para quem quer entender gente, não só manchete.</p>
@@ -46,10 +47,11 @@ export default function Home({ cards }) {
 
         {latest && (
           <section className="home-sec" aria-label="Edição mais recente">
-            <span className="kicker">Leia agora</span>
-            <Link className="today" href={`/edicoes/${latest.id}`}>
+            <span className="kicker">Leia a edição mais recente</span>
+            <Link className="today" href={`/edicoes/${latest.id}`} onClick={() => trackEvent("clique_edicao", { origem: "home-amostra", edicao: latest.id })}>
               <span className="meta">Edição nº {latest.id} · {longDate(latest.date)} · {latest.readMin} min</span>
               <h2>{latest.title}</h2>
+              {latest.espelho && <p>{latest.espelho}</p>}
               <p>{latest.pontoCego}</p>
               <span className="go">Ler a edição →</span>
             </Link>
@@ -58,7 +60,7 @@ export default function Home({ cards }) {
                 <ul className="lista">
                   {older.map((e) => (
                     <li key={e.id}>
-                      <Link href={`/edicoes/${e.id}`}>
+                      <Link href={`/edicoes/${e.id}`} onClick={() => trackEvent("clique_edicao", { origem: "home-lista", edicao: e.id })}>
                         <span className="meta">nº {e.id} · {shortDate(e.date)} · {e.readMin} min</span>
                         <h3>{e.title}</h3>
                       </Link>

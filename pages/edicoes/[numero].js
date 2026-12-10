@@ -3,6 +3,8 @@ import EditionView from "../../components/EditionView";
 import { getEditionPage, cacheHeaders } from "../../lib/editions";
 import { teaserOf, unmark } from "../../lib/newsletter/teaser";
 import { muroAtivo } from "../../lib/leitor";
+import { categoriaPrincipal } from "../../lib/editions";
+import { temas } from "../../lib/site";
 
 export async function getServerSideProps({ params, res }) {
   cacheHeaders(res); // igual para todo mundo (só o começo), por isso pode ficar na CDN
@@ -24,7 +26,7 @@ export default function EdicaoPage({ edition, gated, prev, next }) {
       current="arquivo"
       editionNumber={edition.id}
       path={`/edicoes/${edition.id}`}
-      article={{ title: edition.angulo.titulo, date: edition.date, gated }}
+      article={{ title: edition.angulo.titulo, date: edition.date, gated, section: categoriaPrincipal(edition).nome || (temas.find((t) => t.id === categoriaPrincipal(edition).id) || {}).nome }}
     >
       <div className="wrap">
         <EditionView e={edition} prev={prev} next={next} />
