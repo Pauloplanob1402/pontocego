@@ -1,5 +1,6 @@
 import SiteLayout from "../components/SiteLayout";
 import { Chips, EditionList, EmptyState } from "../components/ArchiveParts";
+import SubscribeBox from "../components/SubscribeBox";
 import { getPublished, toCard, cacheHeaders } from "../lib/editions";
 
 export async function getServerSideProps({ res }) {
@@ -23,6 +24,7 @@ export default function Arquivo({ cards }) {
             vazio={<EmptyState titulo="A primeira edição está chegando." texto="Assine e receba assim que for ao ar." href="/assinar" link="Assinar grátis" />}
           />
         </div>
+        <SubscribeBox variant="final" />
       </div>
     </SiteLayout>
   );

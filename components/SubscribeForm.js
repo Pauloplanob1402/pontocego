@@ -4,7 +4,6 @@ import { BRAND } from '../lib/brand';
 // Formulário de assinatura (gratuito). Envia para /api/subscribe.
 export default function SubscribeForm({ id = 'assine', final = false }) {
   const [email, setEmail] = useState('');
-  const [nome, setNome] = useState('');
   const [hp, setHp] = useState('');
   const [state, setState] = useState('idle'); // idle | loading | ok | error
   const [msg, setMsg] = useState('');
@@ -17,7 +16,7 @@ export default function SubscribeForm({ id = 'assine', final = false }) {
       const res = await fetch('/api/subscribe', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email, nome, website: hp }),
+        body: JSON.stringify({ email, pc_isca: hp }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || 'Não foi possível concluir agora.');
@@ -32,25 +31,24 @@ export default function SubscribeForm({ id = 'assine', final = false }) {
     return (
       <section id={id} className={`subbox ok${final ? ' final' : ''}`} aria-live="polite">
         <h2>Pronto. Você está na lista.</h2>
-        <p className="lead">A próxima edição chega na sua caixa de entrada, de manhã. Se não encontrar, olhe a aba Promoções ou o spam e responda a um e-mail nosso para nos marcar como confiável.</p>
+        <p className="lead">Você recebe o Ponto Cego 2 vezes por semana na sua caixa de entrada. Se não encontrar, olhe a aba Promoções ou o spam e responda a um e-mail nosso para nos marcar como confiável.</p>
       </section>
     );
   }
 
   return (
     <section id={id} className={`subbox${final ? ' final' : ''}`}>
-      <span className="pb-label">Newsletter diária</span>
-      <h2>Receba o Ponto Cego todo dia, de manhã.</h2>
-      <p className="lead">Cinco seções, 5 a 6 minutos de leitura, de graça.</p>
+      <span className="pb-label">Newsletter gratuita · 2 vezes por semana</span>
+      <h2>Receba o Ponto Cego 2 vezes por semana</h2>
+      <p className="lead">Uma história de 6 minutos sobre o detalhe psicológico por trás da notícia. Grátis, direto no seu e-mail.</p>
       <form className="subform" onSubmit={onSubmit}>
-        <input type="text" name="nome" placeholder="Seu nome (opcional)" autoComplete="given-name" value={nome} onChange={(e) => setNome(e.target.value)} aria-label="Seu nome" />
-        <input type="email" name="email" required placeholder="seu@email.com" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Seu e-mail" />
+        <input type="email" name="email" required placeholder="Seu e-mail" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Seu e-mail" />
         <input className="hp" tabIndex={-1} autoComplete="off" name="website" value={hp} onChange={(e) => setHp(e.target.value)} aria-hidden="true" />
-        <button className="btn" type="submit" disabled={state === 'loading'}>{state === 'loading' ? 'Enviando…' : 'Quero receber'}</button>
+        <button className="btn" type="submit" disabled={state === 'loading'}>{state === 'loading' ? 'Enviando…' : 'Quero receber grátis'}</button>
         {state === 'error' && <p className="err" role="alert">{msg}</p>}
       </form>
       <ul className="promise">
-        <li>Uma edição por dia, na sua caixa de entrada.</li>
+        <li>2 vezes por semana, direto no seu e-mail.</li>
         <li>Sem spam. Cancele quando quiser, em um clique.</li>
       </ul>
       <p className="dom">{BRAND.dominio}</p>

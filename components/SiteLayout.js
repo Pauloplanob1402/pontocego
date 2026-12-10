@@ -108,9 +108,10 @@ export default function SiteLayout({ children, title, description, current, edit
           <div className="f">
             <Link className="logo" href="/"><img className="logo-mark" src="/logo.svg" alt="" width="32" height="32" /><span>{S.nome}</span></Link>
             <nav aria-label="Rodapé">
-              <Link href="/arquivo">Arquivo</Link><Link href="/sobre">Sobre</Link><Link href="/assinar">Assinar</Link>
+              <Link href="/arquivo">Arquivo</Link><Link href="/sobre">Sobre</Link><Link href="/assinar">Assinar grátis</Link>
             </nav>
           </div>
+          <p className="fdesc">Ponto Cego — a psicologia por trás da notícia, 2 vezes por semana.<br />Escrito pela Equipe Ponto Cego. Fale com a gente: <a href={`mailto:${S.emailContato}`}>{S.emailContato}</a></p>
           <div className="fbase">
             <span>© {new Date().getFullYear()} {S.nome}</span>
             <span><Link href="/termos-de-uso">Termos</Link> · <Link href="/privacidade">Privacidade</Link> · <a href={`mailto:${S.emailContato}`}>{S.emailContato}</a></span>

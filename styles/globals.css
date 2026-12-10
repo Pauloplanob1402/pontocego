@@ -426,3 +426,6 @@ p,li{text-wrap:pretty}
 .hero-form .subform .btn{width:100%}
 @media (min-width:560px){.hero-form .subform .btn{width:auto}}
 .hero-meta{font-size:.84rem}
+.hero-latest{max-width:34rem;margin:18px auto 20px;font-size:1rem;color:var(--ink-2)}
+.hero-assinatura{font-size:.88rem;color:var(--ink-2);margin-top:10px}
+.fdesc{font-size:.88rem;color:var(--ink-2);line-height:1.6;margin:14px 0 0}

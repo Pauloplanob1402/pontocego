@@ -1,4 +1,4 @@
-// Cadastro de leitores (formulário do site). POST { email, nome, pc_isca } — nome é obrigatório; "pc_isca" é a isca anti-robô.
+// Cadastro de leitores (formulário do site). POST { email, pc_isca } — um campo só; nome é opcional (coluna anulável, provedores aceitam sem nome). "pc_isca" é a isca anti-robô.
 import { subscribeFromSite, cleanEmail, cleanName, isValidName, firstName, EMAIL_RE } from "../../lib/subscribers";
 import { gravarAcesso, caminhoSeguro } from "../../lib/leitor";
 import { sendAccessLinkEmail } from "../../lib/email/transactional";
@@ -17,8 +17,8 @@ export default async function handler(req, res) {
   const email = cleanEmail(body.email);
   if (email.length > 254 || !EMAIL_RE.test(email)) return res.status(400).json({ ok: false, erro: "email_invalido" });
 
-  const nome = cleanName(body.nome);
-  if (!isValidName(nome)) return res.status(400).json({ ok: false, erro: "nome_invalido" });
+  const nome = cleanName(body.nome); // opcional: o formulário pede só o e-mail
+  if (nome && !isValidName(nome)) return res.status(400).json({ ok: false, erro: "nome_invalido" });
 
   try {
     const next = caminhoSeguro(body.next); // edição que a pessoa estava lendo: volta para ela depois de confirmar

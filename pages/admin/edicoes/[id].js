@@ -428,8 +428,8 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
             <F label={"A descoberta (uma frase)"} hint={isL ? "Aparece num bloco de destaque no topo do e-mail, no arquivo e no Google. Vazio = usa a linha fina." : "Resumo em uma frase: aparece no arquivo, no pré-cabeçalho do e-mail e no Google."}><textarea style={{ minHeight: 70 }} value={c.pontoCego} onChange={(e) => upd((x) => { x.pontoCego = e.target.value; })} /></F>
             <F label="Assunto do e-mail" hint={isL ? "Vazio = usa o título." : "Vazio = usa o título do Ponto Cego."}><input className="adm-in" value={ed.subject} onChange={(e) => setF("subject", e.target.value)} /></F>
             <F label="Minutos de leitura" hint={`Automático pelo texto: ${estimateReadMin(derived)}. Deixe vazio para usar.`}><input className="adm-in" type="number" min="1" placeholder={String(estimateReadMin(derived))} value={c.readMin} onChange={(e) => upd((x) => { x.readMin = e.target.value; })} /></F>
-            <F label="Temas da edição"><div className="adm-chk">{temas.map((t) => (
-              <label key={t.id}><input type="checkbox" checked={c.tags.includes(t.id)} onChange={(e) => upd((x) => { x.tags = e.target.checked ? [...x.tags, t.id] : x.tags.filter((y) => y !== t.id); })} />{t.nome}</label>
+            <F label="Categoria principal da edição"><div className="adm-chk">{temas.map((t) => (
+              <label key={t.id}><input type="radio" name="categoria-principal" checked={c.tags[0] === t.id} onChange={() => upd((x) => { x.tags = [t.id]; })} />{t.nome}</label>
             ))}</div></F>
             <label className="adm-chk" style={{ marginBottom: 14 }}><label><input type="checkbox" checked={ed.is_pilot} onChange={(e) => setF("is_pilot", e.target.checked)} />Edição piloto (mostra aviso no site)</label></label>
             {faltando.length > 0 && <div className="admin-alert" style={{ fontSize: ".8rem" }}><b>Falta para poder enviar:</b><ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>{faltando.map((f) => <li key={f}>{f}</li>)}</ul></div>}
