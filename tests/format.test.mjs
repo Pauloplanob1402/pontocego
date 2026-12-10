@@ -25,7 +25,7 @@ const { buildEditionEmailHtml } = await load("newsletter/emailTemplate.js");
 
 let ok = 0;
 const t = (nome, fn) => { try { fn(); ok++; console.log("  ok  " + nome); } catch (e) { console.error("FALHOU: " + nome + "\n" + e.message); process.exitCode = 1; } };
-const temas = ["Brasil", "Política", "Tecnologia", "Comportamento", "Cultura", "Mundo"].map((n) => ({ id: n.toLowerCase(), nome: n }));
+const { temas } = await load("site.js"); // temas reais do site: Radar (Brasil/Mundo) NÃO entra aqui
 const get = (o, path) => path.reduce((a, k) => (a == null ? a : a[k]), o);
 const build = (txt) => { const r = parseEdition(txt, temas); return { r, c: applyOps(EMPTY_CONTENT(), r.ops) }; };
 
@@ -163,12 +163,13 @@ t("Resposta real do GPT: cada conteúdo cai no campo certo", () => {
   assert.equal(c.pausa.pergunta, "Que pequena ajuda faria diferença na rotina da sua família?");
   assert.deepEqual(leakProblems(c), [], "nenhum campo pode ter conteúdo de outro");
 });
-t("Resposta real do GPT: temas inventados viram um dos 5 temas, com aviso", () => {
+t("Resposta real do GPT: tema inventado na história mapeia; no Radar só Brasil/Mundo", () => {
   const { c, r } = build(real);
   assert.equal(c.angulo.tag, "Comportamento");
-  assert.deepEqual(c.radar.map((x) => x.tag), ["Política", "Mundo", "Cultura"]);
-  assert.ok(r.warnings.some((w) => /Justiça/.test(w) && /Política/.test(w)));
-  assert.ok(r.warnings.some((w) => /Esporte/.test(w) && /Cultura/.test(w)));
+  // Radar é geográfico: Justiça/Esporte não viram Política/Cultura; ficam vazios com aviso para o editor escolher Brasil ou Mundo.
+  assert.deepEqual(c.radar.map((x) => x.tag), ["", "Mundo", ""]);
+  assert.ok(r.warnings.some((w) => /Justiça/.test(w) && /Brasil/.test(w)));
+  assert.ok(r.warnings.some((w) => /Esporte/.test(w) && /Mundo/.test(w)));
 });
 t("Resposta real do GPT: assunto em CAIXA ALTA vira frase normal, com aviso", () => {
   const { r } = build(real);
@@ -223,8 +224,8 @@ t("Detector: rótulo ou seção dentro de um campo é barrado", () => {
 t("Prompt: a tabela 'Justiça = Política...' é a MESMA do parser", () => {
   const linha = AI_PROMPT.split("\n").find((l) => l.startsWith("- Temas permitidos"));
   assert.ok(linha, "linha de temas não encontrada");
-  const grupos = [...linha.matchAll(/([^.=]+?)\s=\s(Política|Tecnologia|Comportamento|Cultura|Mundo)\./g)];
-  assert.equal(grupos.length, 5);
+  const grupos = [...linha.matchAll(/([^.=]+?)\s=\s(Política|Tecnologia|Comportamento|Cultura|Mundo|Negócios)\./g)];
+  assert.equal(grupos.length, 6);
   for (const [, lista, tema] of grupos) {
     const palavras = lista.replace(/^.*Escolha assim:\s*/, "").split(/,\s*| e /).map((x) => x.trim()).filter(Boolean);
     for (const w of palavras) assert.equal(mapTemaSinonimo(w), tema, `“${w}” deveria mapear para ${tema}`);
@@ -295,6 +296,16 @@ t("Radar: tema fora de Brasil/Mundo e falta de manchete brasileira bloqueiam o e
   const m = missingFields(c);
   assert.ok(m.some((x) => /nota 1: o tema é “Comportamento”/.test(x)));
   assert.ok(m.some((x) => /falta a manchete do Brasil/.test(x)));
+});
+t("Radar: Brasil/Mundo entram mesmo sem serem temas da história; Negócios é tema da história", () => {
+  const { c, r } = build(completo());
+  assert.deepEqual(c.radar.map((x) => x.tag), ["Brasil", "Brasil", "Brasil"]);
+  assert.ok(!r.warnings.some((w) => /falta a manchete do Brasil|não é um dos temas/.test(w)), r.warnings.join(" | "));
+  const neg = build(base.replace("Tema: Cultura", "Tema: Negócios") + nota(1) + nota(2).replace("Tema: Brasil", "Tema: Mundo") + nota(3).replace("Tema: Brasil", "Tema: Mundo") + resto);
+  assert.equal(neg.c.angulo.tag, "Negócios");
+  assert.deepEqual(neg.c.radar.map((x) => x.tag), ["Brasil", "Mundo", "Mundo"]);
+  assert.equal(mapTemaSinonimo("negócios"), "Negócios");
+  assert.equal(mapTemaSinonimo("empresas"), "Negócios");
 });
 t("E-mail: desfecho vem dentro do Ponto Cego, antes do Radar; sem os nomes antigos", () => {
   const { c } = build(completo().replace("# FORA DE SÉRIE", "# DESFECHO DO PONTO CEGO"));
