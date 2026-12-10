@@ -1,3 +1,4 @@
+import Link from "next/link";
 import SiteLayout from "../components/SiteLayout";
 import SubscribeBox from "../components/SubscribeBox";
 import { site as S } from "../lib/site";
@@ -28,7 +29,7 @@ export default function Sobre() {
           <h2>Como escrevemos</h2>
           <ul className="send">{PRINCIPIOS.map(([t, d]) => <li key={t}><b>{t}.</b> {d}</li>)}</ul>
           <h2>Compromisso com a verdade</h2>
-          <p>Citamos as fontes, separamos fato de interpretação e corrigimos erros de forma visível.</p>
+          <p>Citamos as fontes, separamos fato de interpretação e corrigimos erros de forma visível. Os detalhes estão nos nossos <Link href="/padroes-editoriais">padrões editoriais</Link> — inclusive como usamos inteligência artificial e como pedir uma correção.</p>
           <h2>Contato</h2>
           <p>Sugestões, dúvidas e correções: <a href={`mailto:${S.emailContato}`}>{S.emailContato}</a>.</p>
         </div>
