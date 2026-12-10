@@ -228,11 +228,11 @@ function LegacyView({ e, prev = null, next = null, assinante = false }) {
 }
 
 export function EditionCard({ e }) {
-  const tags = (e.tags || []).slice(0, 2);
+  const tags = (e.tags || []).slice(0, 1); // uma categoria principal por edição
   return (
     <Link className="ed-card" href={`/edicoes/${e.id}`}>
       <span className="ed-meta">
-        {tags.map((t) => <span className="ed-tema" key={t}>{temaNome(t)}</span>)}
+        {tags.map((t) => <span className="ed-tema" key={t}>{e.categoria || temaNome(t)}</span>)}
         <span>{shortDate(e.date)} · {e.readMin} min</span>
       </span>
       <h2>{e.title}</h2>

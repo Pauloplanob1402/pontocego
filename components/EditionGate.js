@@ -54,17 +54,15 @@ const Lock = () => (
   </svg>
 );
 
-/** "Também na edição de hoje": aperitivos do que está trancado (o número do desfecho, títulos do Radar, a Pausa). */
+/** "Também na edição de hoje": aperitivos do que está trancado (títulos do Radar, a Pausa). O desfecho NÃO entra: mostrar o número final antes do cadastro entrega a resposta e mata a curiosidade. */
 export function LockedTeasers({ e }) {
   const radar = (e.radar || []).filter((r) => r.titulo);
-  const f = e.foraDeSerie || {};
   const tipo = e.pausa && e.pausa.indicacao && e.pausa.indicacao.tipo;
-  if (!radar.length && !f.numero && !tipo) return null;
+  if (!radar.length && !tipo) return null;
   return (
     <section className="lt-sec gate-teasers" aria-label="Também na edição de hoje">
       <header><span className="kicker">Também na edição de hoje</span></header>
       <ul>
-        {f.numero && <li><Lock /><span className="gt-k">O desfecho do Ponto Cego</span><span className="gt-t"><b className="gt-num">{f.numero}</b> {f.legenda}</span></li>}
         {radar.map((r, n) => (
           <li key={n}><Lock /><span className="gt-k">No Radar{r.tag ? ` · ${r.tag}` : ""}</span><span className="gt-t">{r.titulo}</span></li>
         ))}
@@ -78,13 +76,13 @@ export function LockedTeasers({ e }) {
 export function GateCard({ e }) {
   const livre = e.format === "livre";
   const itens = livre
-    ? ["O resto do texto, até o fim", "A ideia que fica", "Fontes e contexto", "As próximas edições, sem hora marcada, no seu e-mail"]
+    ? ["O resto do texto, até o fim", "A ideia que fica", "Fontes e contexto", "As próximas edições, 2 vezes por semana, no seu e-mail"]
     : [
       "O resto da história e a ideia-chave",
       e.foraDeSerie && e.foraDeSerie.numero ? "O desfecho: o número que ninguém espera" : null,
       (e.radar || []).length ? `No Radar: ${e.radar.length} notas sobre o que está em alta hoje` : null,
       "A Pausa: a indicação do dia e uma pergunta para você",
-      "As próximas edições, sem hora marcada, no seu e-mail",
+      "As próximas edições, 2 vezes por semana, no seu e-mail",
     ].filter(Boolean);
 
   return (
@@ -92,11 +90,11 @@ export function GateCard({ e }) {
       <div className="gate-loading" role="status" aria-live="polite">Abrindo a edição completa…</div>
       <section className="gate-card" aria-label="Continue lendo">
         <span className="kicker">Restam {e.restamMin} min de leitura</span>
-        <h2>Falta o melhor: o ponto cego.</h2>
-        <p className="gate-sub">Continue de graça: deixe seu nome e seu e-mail e a edição abre completa.</p>
+        <h2>Continue lendo de graça</h2>
+        <p className="gate-sub">Esta edição continua para assinantes gratuitos. Deixe seu e-mail e abra o texto completo na hora. Depois, você recebe o Ponto Cego 2 vezes por semana.</p>
         <ul className="gate-list">{itens.map((t) => <li key={t}>{t}</li>)}</ul>
-        <SubscribeBox variant="hero" botao="Ler o resto de graça" />
-        <p className="gate-fine">Grátis por enquanto, sem spam. Cancele quando quiser.</p>
+        <SubscribeBox variant="hero" botao="Abrir a edição grátis" />
+        <p className="gate-fine">Sem spam. Confirme em 1 clique no e-mail que enviamos. Cancele quando quiser.</p>
         <JaAssino />
       </section>
     </>

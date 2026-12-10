@@ -15,11 +15,14 @@ export default function Sobre() {
     <SiteLayout title="Sobre" description="O Ponto Cego é uma newsletter sobre política, tecnologia, comportamento, cultura e mundo, com um olhar psicológico." current="sobre" path="/sobre">
       <div className="wrap">
         <div className="pagehead esq">
-          <h1 tabIndex={-1}>Sobre o Ponto Cego</h1>
-          <p className="muted">Uma newsletter com um olhar psicológico sobre o que as notícias deixam de fora.</p>
+          <h1 tabIndex={-1}>Quem escreve o Ponto Cego</h1>
+          <p className="muted">Somos a Equipe Ponto Cego: jornalistas e curiosos por comportamento humano que acreditam que a notícia conta só metade da história.</p>
         </div>
         <div className="about texto">
-          <p>Em cada edição procuramos o que costuma passar despercebido: vieses, incentivos invisíveis, medos, o desejo de pertencer, mecanismos de poder. Política, tecnologia, comportamento, cultura e mundo.</p>
+          <p>A outra metade está no ponto cego: o viés que distorce a decisão, o medo que trava a conversa, o desejo que move a multidão sem ninguém perceber.</p>
+          <p>Duas vezes por semana, escolhemos uma história — da política à cultura, da tecnologia à vida comum — e mostramos o detalhe psicológico que explica o que aconteceu. Leitura de 6 minutos, direto no seu e-mail, de graça.</p>
+          <p>Se algo aqui te fizer pensar diferente, responde o e-mail. A gente lê tudo.</p>
+          <p>— Equipe Ponto Cego<br /><a href={`mailto:${S.emailContato}`}>{S.emailContato}</a></p>
           <h2>Por que o nome</h2>
           <p>O ponto cego é a região que o olho não enxerga e que o cérebro preenche sem avisar. Nas notícias é igual: sempre há algo parado no canto da cena enquanto todo mundo olha para o mesmo lugar.</p>
           <h2>Como escrevemos</h2>
@@ -30,8 +33,7 @@ export default function Sobre() {
           <p>Sugestões, dúvidas e correções: <a href={`mailto:${S.emailContato}`}>{S.emailContato}</a>.</p>
         </div>
         <section className="home-sec estreita" aria-label="Assinar">
-          <span className="kicker">Receba sem hora marcada</span>
-          <div className="apoio-form esq"><SubscribeBox variant="hero" /></div>
+          <SubscribeBox variant="final" />
         </section>
       </div>
     </SiteLayout>

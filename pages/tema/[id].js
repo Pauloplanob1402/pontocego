@@ -1,13 +1,13 @@
 import SiteLayout from "../../components/SiteLayout";
 import { Chips, EditionList, EmptyState } from "../../components/ArchiveParts";
-import { getPublished, toCard, cacheHeaders } from "../../lib/editions";
+import { getPublished, toCard, cacheHeaders, categoriaPrincipal } from "../../lib/editions";
 import { temas } from "../../lib/site";
 
 export async function getServerSideProps({ params, res }) {
   const tema = temas.find((t) => t.id === params.id);
   if (!tema) return { notFound: true };
   cacheHeaders(res);
-  const cards = (await getPublished()).filter((e) => (e.tags || []).includes(tema.id)).map(toCard);
+  const cards = (await getPublished()).filter((e) => categoriaPrincipal(e).id === tema.id).map(toCard);
   return { props: { tema, cards } };
 }
 

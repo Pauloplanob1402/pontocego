@@ -34,13 +34,14 @@ export default function Home({ cards }) {
       <div className="wrap">
         <section className="hero" aria-labelledby="hero-t">
           <ReaderGreeting />
-          <span className="kicker">Newsletter</span>
+          <span className="kicker">Newsletter gratuita · 2 vezes por semana · leitura de 6 minutos</span>
           <h1 id="hero-t" tabIndex={-1}>{S.heroTitulo}</h1>
           <p className="sub">{S.heroSub}</p>
-          {latest && latest.espelho && (
-            <blockquote className="hero-espelho"><span className="kicker">Espelho do Dia</span><p>{latest.espelho}</p></blockquote>
+          {latest && (
+            <p className="hero-latest">Na edição mais recente: {latest.title}. <Link href={`/edicoes/${latest.id}`}>Ler essa edição →</Link></p>
           )}
           <SubscribeBox variant="hero" />
+          <p className="hero-assinatura">Escrito pela Equipe Ponto Cego, para quem quer entender gente, não só manchete.</p>
         </section>
 
         {latest && (
@@ -69,6 +70,8 @@ export default function Home({ cards }) {
             <Link className="mais" href="/arquivo">Ver todas as edições →</Link>
           </section>
         )}
+
+        <SubscribeBox variant="final" />
 
         <section className="home-sec" aria-label="O que chega na sua caixa de entrada">
           <span className="kicker">Em cada edição</span>
