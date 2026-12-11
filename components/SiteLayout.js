@@ -100,15 +100,11 @@ export default function SiteLayout({ children, title, description, current, edit
             {A("/", "Hoje", "hoje")}
             {temasMenu.map((t) => <Link key={t.id} href={`/tema/${t.id}`} aria-current={current === "tema" ? undefined : undefined}>{t.nome}</Link>)}
             {A("/arquivo", "Arquivo", "arquivo")}
-            {A("/sobre", "Sobre", "sobre")}
-            {A("/padroes-editoriais", "Padrões editoriais", "padroes")}
           </nav>
           {mobile && (
             <nav className="mnav" id="mnav" aria-label="Principal (mobile)">
               {A("/", "Edição de hoje", "hoje")}
               {A("/arquivo", "Arquivo", "arquivo")}
-              {A("/sobre", "Sobre", "sobre")}
-              {A("/padroes-editoriais", "Padrões editoriais", "padroes")}
               <span className="mlabel">Seções</span>
               <div className="temas">{temasMenu.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}</div>
             </nav>
