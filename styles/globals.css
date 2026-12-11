@@ -534,3 +534,33 @@ footer{border-top:3px double var(--ink);padding-top:34px}
   .lt-src,.gate-teasers{overflow-wrap:anywhere}
   .f-cols a{min-height:2.75rem}
 }
+
+/* ===== Letras maiores (pedido do Plano, 10/12/2026) =====
+   Base 17px -> 18px e reforço nos textos que ficavam pequenos.
+   Menu continua em uma linha no desktop (7 itens); se faltar largura,
+   a regra anterior rola na horizontal em vez de quebrar. */
+html{font-size:18px}
+.kicker{font-size:.78rem}
+.dateline{font-size:.88rem}
+.mast-tag{font-size:1.02rem}
+.hero .sub{font-size:clamp(1.2rem,4vw,1.55rem);max-width:27rem}
+.hero-meta{font-size:.92rem}
+.hero-latest{font-size:1.08rem}
+.lt-body,.lv-body{font-size:1.18rem;line-height:1.8}
+.lt-story .dek{font-size:1.28rem}
+.lv-head .dek{font-size:1.38rem}
+.lt-byline,.lt-meta{font-size:.9rem}
+.lt-src{font-size:.95rem}
+.ed-card p{font-size:1.05rem}
+.ed-meta{font-size:.88rem}
+.lista-dek{font-size:1.02rem}
+.today p{font-size:1.12rem}
+footer{font-size:.95rem}
+.fbase{font-size:.88rem}
+.fdesc{font-size:.96rem}
+@media (min-width:820px){
+  .sectionbar .nav a{font-size:.92rem;padding:10px 10px}
+}
+@media (min-width:820px) and (max-width:1100px){
+  .sectionbar .nav a{font-size:.82rem;padding:10px 7px}
+}
