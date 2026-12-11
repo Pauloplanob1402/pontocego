@@ -564,3 +564,15 @@ footer{font-size:.95rem}
 @media (min-width:820px) and (max-width:1100px){
   .sectionbar .nav a{font-size:.82rem;padding:10px 7px}
 }
+
+/* Chavinha de áudio (components/OuvirEdicao.js): a voz do aparelho lê a edição. Alvos de toque de 48px. */
+.ouvir-edicao{margin:16px 0 22px;padding:12px 14px;border:1px solid var(--rule);border-left:3px solid var(--terra);background:var(--paper-2);border-radius:2px}
+.ouvir-edicao.is-destaque{outline:3px solid var(--terra);outline-offset:3px}
+.ouvir-edicao-linha{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.ouvir-edicao-botao{min-height:48px;padding:10px 18px;font:600 .9rem var(--sans);border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:2px;cursor:pointer}
+.ouvir-edicao-botao.principal{background:var(--ink);color:var(--paper)}
+.ouvir-edicao-botao:hover{background:var(--ink);color:var(--paper)}
+.ouvir-edicao-opcao{display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--ink-2)}
+.ouvir-edicao-opcao select{min-height:48px;font:inherit;padding:6px 8px;border:1px solid var(--ink-2);background:#fff;border-radius:2px;color:var(--ink)}
+.ouvir-edicao-aviso{margin:8px 0 0;font-size:.82rem;line-height:1.55;color:var(--ink-2)}
+@media (max-width:640px){.ouvir-edicao-botao.principal{flex:1 1 100%}}

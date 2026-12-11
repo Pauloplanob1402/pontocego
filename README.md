@@ -107,3 +107,12 @@ Chaves só nas variáveis da Vercel. O painel exige login e confere a função d
 4. Webhook (cancelamentos pelo rodapé do Brevo): Webhooks > Marketing > Add. URL `https://www.ptcego.com.br/api/brevo/webhook?secret=SEU_BREVO_WEBHOOK_SECRET` (mesmo texto em `BREVO_WEBHOOK_SECRET`). Marque unsubscribe, hard bounce e spam.
 5. Plano gratuito: 300 e-mails por dia.
 6. Variáveis do Brevo no e-mail: `{{ contact.TOKEN }}` e `{{ unsubscribe }}` (ajustáveis por `BREVO_TOKEN_TAG` / `BREVO_UNSUB_TAG`).
+
+## Chavinha de áudio ("Ouvir esta edição")
+`components/OuvirEdicao.js`, a mesma engenharia da chavinha do Sem Mimimi. A voz é a do aparelho do leitor (speechSynthesis do navegador): custo zero, sem API e sem arquivo de áudio.
+- Fica logo abaixo da linha "Edição nº…", nos dois formatos (livre e o de seções).
+- Lê o que está na tela na hora do toque: quem não assinou ouve só o trecho aberto e, no fim, o convite para deixar o e-mail; o assinante ouve tudo. Ouve os nomes das seções; pula botões, fontes, links, compartilhar e navegação.
+- Voz feminina ou masculina (quando o aparelho tem as duas, a escolha fica guardada) e 4 velocidades.
+- O e-mail ganhou o link "🎧 Ouvir esta edição" no topo. Ele abre a edição com `?ouvir=1` (passando por `/api/entrar` no caso do assinante), e a chavinha aparece em destaque esperando o toque (o navegador não deixa a voz começar sozinha).
+- Medição (Vercel Analytics): `audio_edicao_ouvir` (origem `email` ou `site`) e `audio_edicao_fim` (`trecho` ou `completa`).
+- Estilo: fim de `styles/globals.css`.

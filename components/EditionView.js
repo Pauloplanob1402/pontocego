@@ -4,6 +4,7 @@ import { useSite } from "./SiteLayout";
 import SubscribeBox from "./SubscribeBox";
 import ReaderGreeting from "./ReaderGreeting";
 import ShareBar from "./ShareBar";
+import OuvirEdicao from "./OuvirEdicao";
 import { useFullEdition, GateCard, LockedTeasers } from "./EditionGate";
 import { waUrl, quoteShareText } from "../lib/share";
 import { sanitizeHtml, sourceToHtml } from "../lib/newsletter/html";
@@ -84,6 +85,7 @@ function LivreView({ e, prev, next, assinante, related = [] }) {
         <b>Edição nº {e.id}</b><span>{longDate(e.date)}</span><span>{e.readMin} min de leitura</span>
         {e.piloto && <span className="pilot">Piloto · conteúdo ilustrativo</span>}
       </div>
+      <OuvirEdicao numero={e.id} locked={Boolean(e.locked)} />
       <header className="lv-head">
         <span className="lv-tag">{e.tag || "Ponto Cego"}</span>
         <h1 tabIndex={-1}>{e.title}</h1>
@@ -137,6 +139,7 @@ function LegacyView({ e, prev = null, next = null, assinante = false, related = 
         <b>Edição nº {e.id}</b><span>{longDate(e.date)}</span><span>{e.readMin} min de leitura</span>
         {e.piloto && <span className="pilot">Piloto · conteúdo ilustrativo</span>}
       </div>
+      <OuvirEdicao numero={e.id} locked={Boolean(e.locked)} />
 
       <section className="lt-espelho" aria-label="Espelho do Dia">
         <span className="kicker">Espelho do Dia</span>
