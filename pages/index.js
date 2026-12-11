@@ -48,6 +48,18 @@ export default function Home({ cards }) {
         </section>
 
         {latest && (
+          <section className="ouvir-edicao" aria-label="Ouvir a edição" style={{ maxWidth: "50rem", margin: "8px auto 0" }}>
+            <div className="ouvir-edicao-linha">
+              <strong>🎧 Dá para ouvir a edição</strong>
+              <Link className="ouvir-edicao-botao principal" href={`/edicoes/${latest.id}?ouvir=1`} onClick={() => trackEvent("clique_ouvir", { origem: "home", edicao: latest.id })} style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}>
+                Ouvir a edição mais recente
+              </Link>
+            </div>
+            <p className="ouvir-edicao-aviso">Sem tempo de ler? Ouça no café, no carro ou na caminhada, com pausar e continuar. A voz é a do seu aparelho.</p>
+          </section>
+        )}
+
+        {latest && (
           <section className="home-sec frontpage" aria-label="Primeira página">
             <div className="fp-head"><span className="kicker">Primeira página</span><span className="fp-note">A edição mais recente e as anteriores</span></div>
             <div className="fp-grid"><div className="fp-lead">
