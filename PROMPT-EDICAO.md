@@ -61,7 +61,7 @@ O site corta a edição no ponto em que o leitor mais quer continuar e pede o e-
 - Bons pontos de corte: a decisão que ninguém esperava, o número que contradiz a versão conhecida, a frase de alguém que muda o sentido da cena. Mau ponto: o fim de uma explicação.
 - Use [corte] UMA vez só. Não mude nem comente o marcador: o sistema o remove do e-mail e da leitura completa.
 
-## 7. TAMANHO (escolha pelo "Tamanho de hoje" no final; se vier em branco, use CAFÉ)
+## 7. TAMANHO (escolha pelo "Tamanho de hoje" no final; se vier em branco, use CAFÉ+)
 Os tetos abaixo são em palavras. Conte as palavras de cada bloco antes de responder e corte o que passar. Cortar é melhor do que enrolar.
 
 CAFÉ (4 min de leitura, 800 a 900 palavras no total)
@@ -273,6 +273,6 @@ Se o campo ficar em branco, escolha o assunto do Ponto Cego entre os mais quente
 
 Se o campo "Textos meus de referência" vier preenchido, identifique vocabulário, ritmo, tamanho das frases e expressões recorrentes desses textos e escreva a edição com essas características, sem copiar frases e sem inventar experiências. Se vier em branco, ignore.
 
-Tamanho de hoje: CAFÉ
+Tamanho de hoje: CAFÉ+
 Textos meus de referência (opcional, até 3 trechos): 
 Tema de hoje: 
