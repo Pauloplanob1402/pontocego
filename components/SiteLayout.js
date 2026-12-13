@@ -100,6 +100,7 @@ export default function SiteLayout({ children, title, description, current, edit
             {A("/", "Hoje", "hoje")}
             {temasMenu.map((t) => <Link key={t.id} href={`/tema/${t.id}`} aria-current={current === "tema" ? undefined : undefined}>{t.nome}</Link>)}
             {A("/arquivo", "Arquivo", "arquivo")}
+            {A("/empresas", "Empresas", "empresas")}
           </nav>
           {mobile && (
             <nav className="mnav" id="mnav" aria-label="Principal (mobile)">
@@ -119,7 +120,7 @@ export default function SiteLayout({ children, title, description, current, edit
             <p className="fdesc">{S.tagline} Newsletter gratuita, 2 vezes por semana, escrita pela Equipe Ponto Cego.</p>
           </div>
           <div className="f-cols">
-            <nav aria-label="Seções"><h2>Seções</h2>{temasMenu.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}<Link href="/arquivo">Arquivo de edições</Link></nav>
+            <nav aria-label="Seções"><h2>Seções</h2>{temasMenu.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}<Link href="/arquivo">Arquivo de edições</Link><Link href="/empresas">Empresa que viu o ponto cego</Link></nav>
             <nav aria-label="Institucional"><h2>Institucional</h2><Link href="/sobre">Sobre a equipe</Link><Link href="/padroes-editoriais">Padrões editoriais</Link><Link href="/correcoes">Correções</Link><Link href="/assinar">Assinar grátis</Link></nav>
             <nav aria-label="Transparência e contato"><h2>Transparência</h2><Link href="/privacidade">Privacidade</Link><Link href="/termos-de-uso">Termos de uso</Link><a href={`mailto:${S.emailContato}`}>{S.emailContato}</a><a href="/feed.xml">RSS</a></nav>
           </div>
