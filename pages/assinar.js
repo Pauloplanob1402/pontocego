@@ -11,7 +11,7 @@ export default function Assinar() {
           <p className="muted">Duas vezes por semana, uma história de 6 minutos sobre a psicologia por trás da notícia. Sem spam, sem custo, cancele quando quiser.</p>
         </div>
         <div className="apoio-form"><SubscribeBox variant="hero" /></div>
-        <p className="muted" style={{ textAlign: "center" }}>Você confirma em 1 clique no e-mail que enviamos. Se não chegar em alguns minutos, confira a caixa de spam.</p>
+        <p className="muted" style={{ textAlign: "center" }}>Se o e-mail de confirmação não chegar em alguns minutos, confira a caixa de spam.</p>
         <section className="home-sec" aria-label="O que chega na sua caixa de entrada">
           <span className="kicker">O que você recebe</span>
           <ol className="passos">

@@ -402,3 +402,17 @@ t("Radar fica: edição de 10/12/2026 mantém o Radar no teaser e na leitura com
 
 rmSync(tmp, { recursive: true, force: true });
 console.log(`\n${ok} testes ok${process.exitCode ? ", COM FALHAS" : ""}`);
+// ---- Filtro anti-erro de estagiário: frase visível repetida na mesma página
+t("nenhuma página repete a mesma frase de confirmação/cadastro", () => {
+  const arquivos = ["pages/assinar.js", "pages/index.js", "components/SubscribeBox.js", "lib/site.js"];
+  const frases = ["Você confirma em 1 clique", "Cancele quando quiser", "Grátis, sem spam"];
+  for (const f of arquivos) {
+    const txt = readFileSync(join(root, f), "utf8");
+    for (const frase of frases) {
+      const n = txt.split(frase).length - 1;
+      assert.ok(n <= 1, f + " repete: " + frase);
+    }
+  }
+  const assinar = readFileSync(join(root, "pages/assinar.js"), "utf8");
+  assert.ok(!assinar.includes("Você confirma em 1 clique"), "assinar.js duplica o aviso do SubscribeBox");
+});
