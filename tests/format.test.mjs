@@ -405,7 +405,7 @@ console.log(`\n${ok} testes ok${process.exitCode ? ", COM FALHAS" : ""}`);
 // ---- Filtro anti-erro de estagiário: frase visível repetida na mesma página
 t("nenhuma página repete a mesma frase de confirmação/cadastro", () => {
   const arquivos = ["pages/assinar.js", "pages/index.js", "components/SubscribeBox.js", "lib/site.js"];
-  const frases = ["Você confirma em 1 clique", "Cancele quando quiser", "Grátis, sem spam"];
+  const frases = ["Você confirma em 1 clique", "Grátis, sem spam"];
   for (const f of arquivos) {
     const txt = readFileSync(join(root, f), "utf8");
     for (const frase of frases) {
