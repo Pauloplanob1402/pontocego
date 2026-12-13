@@ -1,5 +1,6 @@
 import SiteLayout from "../components/SiteLayout";
 import SubscribeBox from "../components/SubscribeBox";
+import OuvirEdicao from "../components/OuvirEdicao";
 import { EMPRESAS } from "../lib/empresas";
 import { site as S } from "../lib/site";
 
@@ -15,13 +16,15 @@ export default function Empresas() {
           <article key={e.id} className="about texto" aria-label={e.titulo}>
             <p className="muted">{e.selo} · {e.cidade}</p>
             <h2>{e.titulo}</h2>
+            <OuvirEdicao />
             {e.paragrafos.map((p, i) => <p key={i}>{p}</p>)}
+            {e.compartilhar && <p><strong>Para compartilhar:</strong> {e.compartilhar} <a href={`https://wa.me/?text=${encodeURIComponent(e.compartilhar + " https://www.ptcego.com.br/empresas")}`} target="_blank" rel="noopener noreferrer">Mandar no WhatsApp</a></p>}
             <p className="muted">Fonte: <a href={e.fonte.url} target="_blank" rel="noopener noreferrer">{e.fonte.nome}</a></p>
           </article>
         ))}
         <div className="about texto">
           <h2>Conhece uma empresa assim?</h2>
-          <p>A gente traz em destaque quem fez e ainda faz, com nome, cidade e foto, sempre com autorização. Nada sai sem a empresa ver antes e aprovar. Indique pelo e-mail <a href={`mailto:${S.emailContato}`}>{S.emailContato}</a>.</p>
+          <p>A gente traz em destaque quem fez e ainda faz, com nome, cidade e foto, sempre com autorização. Nada sai sem a empresa ver antes e aprovar. Conte pelo e-mail <a href={`mailto:${S.emailContato}?subject=${encodeURIComponent("Minha empresa viu o ponto cego")}&body=${encodeURIComponent("Empresa:\nCidade:\nDono ou dona:\nO que a empresa não estava enxergando:\nA cena em que percebeu:\nO que mudou:\nFoto: mando em anexo, se autorizar\nAutorizo a edição a revisar e me mostrar antes de publicar: sim/não")}`}>{S.emailContato}</a>. Sem autorização e aprovação prévia, a história não sai.</p>
         </div>
         <section className="home-sec estreita" aria-label="Assinar">
           <SubscribeBox variant="final" />

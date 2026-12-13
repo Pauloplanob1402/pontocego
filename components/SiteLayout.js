@@ -106,6 +106,7 @@ export default function SiteLayout({ children, title, description, current, edit
             <nav className="mnav" id="mnav" aria-label="Principal (mobile)">
               {A("/", "Edição de hoje", "hoje")}
               {A("/arquivo", "Arquivo", "arquivo")}
+              {A("/empresas", "Empresas", "empresas")}
               <span className="mlabel">Seções</span>
               <div className="temas">{temasMenu.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}</div>
             </nav>
