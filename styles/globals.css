@@ -71,7 +71,7 @@ main{display:block;padding-bottom:60px}
 .subbox h2{font-size:1.5rem;margin:6px 0 8px}
 .subbox .lead{color:var(--ink-2);font-size:.95rem}
 .subform{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
-.subform input{flex:1;min-width:14rem;padding:.75em 1em;border:1px solid var(--ink-2);background:#fff;border-radius:2px;font:inherit;font-size:1rem;min-height:2.9rem}
+.subform input{flex:1 1 12rem;min-width:min(14rem,100%);max-width:100%;padding:.75em 1em;border:1px solid var(--ink-2);background:#fff;border-radius:2px;font:inherit;font-size:1rem;min-height:2.9rem}
 .subform .err{width:100%;color:var(--terra-dk);font-weight:600;font-size:.86rem;text-align:left}
 .promise{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:.86rem;color:var(--ink-2);text-align:left}
 .promise li::before{content:"—  ";color:var(--navy)}
@@ -331,7 +331,7 @@ footer .logo{font-size:1.45rem}
 /* ETAPA 1 (evolução) — nome do leitor, saudação e compartilhar */
 .hero-form{max-width:42rem}
 .hero-form .subform .f-nome{flex:.75 1 0}
-.subform .f-nome{min-width:9rem}
+.subform .f-nome{min-width:min(9rem,100%)}
 .reader-hi{font:500 1rem var(--sans);color:var(--ink-2);margin:0 0 14px}
 .reader-hi b{color:var(--ink);font-weight:700}
 .hero .reader-hi{margin:0 0 10px}
@@ -576,3 +576,11 @@ footer{font-size:.95rem}
 .ouvir-edicao-opcao select{min-height:48px;font:inherit;padding:6px 8px;border:1px solid var(--ink-2);background:#fff;border-radius:2px;color:var(--ink)}
 .ouvir-edicao-aviso{margin:8px 0 0;font-size:.82rem;line-height:1.55;color:var(--ink-2)}
 @media (max-width:640px){.ouvir-edicao-botao.principal{flex:1 1 100%}}
+/* Nada cortado nas bordas em nenhum celular (320px+) */
+img,video,iframe{max-width:100%}
+.btn{max-width:100%;overflow-wrap:break-word}
+input,select,textarea{max-width:100%}
+@media (max-width:480px){
+  .subform{flex-direction:column}
+  .subform input,.subform .btn{width:100%;flex:none}
+}
