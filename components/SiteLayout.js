@@ -70,7 +70,7 @@ export default function SiteLayout({ children, title, description, current, edit
         {path === "/" && (
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
             "@context": "https://schema.org", "@type": "WebSite", name: S.nome, url, description: desc, inLanguage: "pt-BR",
-            publisher: { "@type": "NewsMediaOrganization", name: S.nome, url, email: S.emailContato, logo: { "@type": "ImageObject", url: url + "/logo-512.png", width: 512, height: 512 }, publishingPrinciples: url + "/padroes-editoriais", correctionsPolicy: url + "/correcoes" },
+            publisher: { "@type": "NewsMediaOrganization", name: S.nome, url, email: S.emailContato, sameAs: ["https://instagram.com/newsptcego"], logo: { "@type": "ImageObject", url: url + "/logo-512.png", width: 512, height: 512 }, publishingPrinciples: url + "/padroes-editoriais", correctionsPolicy: url + "/correcoes" },
           }).replace(/</g, "\\u003c") }} />
         )}
         <link rel="alternate" type="application/rss+xml" title={`${S.nome} (RSS)`} href={url + "/feed.xml"} />
@@ -119,6 +119,7 @@ export default function SiteLayout({ children, title, description, current, edit
           <div className="f-mast">
             <Link className="logo" href="/"><img className="logo-mark" src="/logo.svg" alt="" width="32" height="32" /><span>{S.nome}</span></Link>
             <p className="fdesc">{S.tagline} Newsletter gratuita, 2 vezes por semana, escrita pela Equipe Ponto Cego.</p>
+            <p className="fdesc"><strong>Siga nas redes sociais:</strong> <a href="https://instagram.com/newsptcego" target="_blank" rel="noopener" style={{ color: "var(--ink)", fontWeight: 700, textUnderlineOffset: 3 }}>Instagram @newsptcego</a></p>
           </div>
           <div className="f-cols">
             <nav aria-label="Seções"><h2>Seções</h2>{temasMenu.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}<Link href="/arquivo">Arquivo de edições</Link><Link href="/empresas">Empresa que viu o ponto cego</Link></nav>
