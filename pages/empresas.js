@@ -13,8 +13,8 @@ export default function Empresas() {
           <p className="muted">Histórias reais de empresas que viraram o jogo quando enxergaram o que não estavam vendo. Cada fato confirmado em fonte pública, com o link ao lado. Sem propaganda, sem número inventado.</p>
         </div>
         {EMPRESAS.map((e) => (
-          <article key={e.id} className="about texto" aria-label={e.titulo}>
-            <p className="muted">{e.selo} · {e.cidade}</p>
+          <article key={e.id} className="about texto empresa-historia" aria-label={e.titulo}>
+            <p className="muted empresa-selo">{e.selo} · {e.cidade}</p>
             <h2>{e.titulo}</h2>
             <OuvirEdicao />
             {e.paragrafos.map((p, i) => <p key={i}>{p}</p>)}

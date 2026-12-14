@@ -416,3 +416,13 @@ t("nenhuma página repete a mesma frase de confirmação/cadastro", () => {
   const assinar = readFileSync(join(root, "pages/assinar.js"), "utf8");
   assert.ok(!assinar.includes("Você confirma em 1 clique"), "assinar.js duplica o aviso do SubscribeBox");
 });
+
+// ---- Filtro anti-erro de estagiário: selo/cidade pertence à história de baixo
+t("empresas: divisória antes do selo, título sem filete próprio", () => {
+  const page = readFileSync(join(root, "pages/empresas.js"), "utf8");
+  const css = readFileSync(join(root, "styles/globals.css"), "utf8");
+  assert.ok(page.includes("empresa-historia"), "artigo da empresa sem classe própria");
+  assert.ok(page.indexOf("empresa-selo") < page.indexOf("<h2>{e.titulo}</h2>"), "selo precisa vir antes do título da mesma história");
+  assert.ok(css.includes(".about.texto.empresa-historia{border-top:1px solid var(--rule)"), "divisória precisa ficar no artigo, antes do selo");
+  assert.ok(css.includes(".about.texto.empresa-historia h2{border-top:0"), "título não pode ter filete depois do selo");
+});
