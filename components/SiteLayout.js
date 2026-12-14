@@ -125,6 +125,7 @@ export default function SiteLayout({ children, title, description, current, edit
             <nav aria-label="Institucional"><h2>Institucional</h2><Link href="/sobre">Sobre a equipe</Link><Link href="/padroes-editoriais">Padrões editoriais</Link><Link href="/correcoes">Correções</Link><Link href="/assinar">Assinar grátis</Link></nav>
             <nav aria-label="Transparência e contato"><h2>Transparência</h2><Link href="/privacidade">Privacidade</Link><Link href="/termos-de-uso">Termos de uso</Link><a href={`mailto:${S.emailContato}`}>{S.emailContato}</a><a href="/feed.xml">RSS</a></nav>
           </div>
+          <p className="cross-invite">Tem pai, mãe ou alguém com 60+ que quer notícia sem gritaria, com letra grande e botão de ouvir? <a href="https://vozdamanha.com.br/?origem=ponto-cego-rodape">Conheça o Voz da Manhã</a>. Cadastro separado, só se a pessoa quiser.</p>
           <div className="fbase">
             <span>© {new Date().getFullYear()} {S.nome} · {S.dominio}</span>
             <span>Escrito pela Equipe Ponto Cego · <a href={`mailto:${S.emailContato}`}>{S.emailContato}</a></span>
