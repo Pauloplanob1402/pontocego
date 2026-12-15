@@ -10,6 +10,7 @@ export default function SiteLayout({ children, title, description, current, edit
   const [hoje, setHoje] = useState("");
   useEffect(() => { const d = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); setHoje(d.charAt(0).toUpperCase() + d.slice(1)); }, []);
   const [menu, setMenu] = useState(false);
+  const [letreiroPausado, setLetreiroPausado] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [toast, setToastText] = useState("");
   const [sub, setSub] = useState({ done: false, email: "", nome: "", pending: false });
@@ -41,6 +42,19 @@ export default function SiteLayout({ children, title, description, current, edit
   const desc = descBruta.length > 180 ? descBruta.slice(0, 177).trimEnd() + "…" : descBruta;
   const url = (process.env.NEXT_PUBLIC_APP_URL || S.url).replace(/\/$/, "");
   const A = (href, text, key) => <Link href={href} aria-current={current === key ? "page" : undefined}>{text}</Link>;
+  const letreiroItens = [
+    { href: "/edicoes/026", rotulo: "Edição nº 026:", texto: "O 9 que parece desconto — preço em 9 é sempre mais barato?" },
+    { href: "/empresas", rotulo: "Empresas:", texto: "histórias de quem saiu do zero e viu o próprio ponto cego" },
+    { href: "/empresas/argenta", rotulo: "Argenta:", texto: "o posto que abriu no fim de semana e enxergou o banheiro" },
+    { href: "/empresas/wellvin", rotulo: "Wellvin, de Sapiranga:", texto: "a marca que valoriza tempero de verdade e para a gôndola" },
+  ];
+  const letreiroLista = (copia) => (
+    <span className={copia ? "letreiro-copia" : undefined} aria-hidden={copia || undefined} style={{ display: "contents" }}>
+      {letreiroItens.map((i) => (
+        <Link key={(copia ? "c-" : "") + i.href} href={i.href} tabIndex={copia ? -1 : undefined}><b>{i.rotulo}</b> {i.texto}</Link>
+      ))}
+    </span>
+  );
 
   return (
     <Ctx.Provider value={{ sub, setSub, showToast, copy }}>
@@ -85,6 +99,16 @@ export default function SiteLayout({ children, title, description, current, edit
         )}
       </Head>
       <a className="skip" href="#app">Ir para o conteúdo</a>
+      <div className={"letreiro" + (letreiroPausado ? " pausado" : "")} aria-label="Destaques do Ponto Cego">
+        <span className="letreiro-rotulo" aria-hidden="true">Hoje</span>
+        <div className="letreiro-janela">
+          <div className="letreiro-trilho">
+            {letreiroLista(false)}
+            {letreiroLista(true)}
+          </div>
+        </div>
+        <button type="button" className="letreiro-pausa" aria-pressed={letreiroPausado} aria-label={letreiroPausado ? "Continuar o letreiro de destaques" : "Pausar o letreiro de destaques"} onClick={() => setLetreiroPausado((v) => !v)}>{letreiroPausado ? "Continuar" : "Pausar"}</button>
+      </div>
       <header className="site-header">
         <div className="dateline"><div className="wrap dateline-in"><span>{hoje || "\u00a0"}</span><span className="dateline-cad">Newsletter gratuita · 2 vezes por semana · leitura de 6 minutos</span><span className="dateline-ed">{editionNumber ? `Edição nº ${editionNumber}` : S.dominio}</span></div></div>
         <div className="wrap masthead">
