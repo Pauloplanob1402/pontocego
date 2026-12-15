@@ -629,3 +629,4 @@ input,select,textarea{max-width:100%}
 .seguir-facebook{margin-top:clamp(36px,7vw,56px);padding:20px;border:1px solid var(--rule);border-top:4px solid var(--ink);background:var(--paper-2);overflow-wrap:break-word}
 .seguir-facebook p{margin:8px 0 0;font-size:1rem;line-height:1.6;color:var(--ink-2)}
 .seguir-facebook a{color:var(--ink);font-weight:700;text-underline-offset:3px}
+.resposta-curta h2{font:700 .68rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}

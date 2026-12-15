@@ -62,11 +62,11 @@ function RespostaCurta({ e, dek }) {
   texto = texto.trim();
   if (!texto || texto === String(dek || "").trim()) return null;
   return (
-    <aside className="resposta-curta" aria-label="A resposta curta">
-      <span className="pb-label">A resposta curta</span>
+    <section className="resposta-curta" aria-label="A resposta curta">
+      <h2>A resposta curta</h2>
       <p>{texto}</p>
       <p className="muted">A história inteira, com a fonte e o que ela muda na sua próxima decisão, continua abaixo.</p>
-    </aside>
+    </section>
   );
 }
 
