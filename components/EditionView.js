@@ -53,8 +53,14 @@ function FimDaEdicao({ assinante }) {
  *  sem deixar e-mail (e o Google indexa a resposta, não só a pergunta). Usa só o campo pontoCego, que já é
  *  público no teaser — nunca o desfecho nem a ideia-chave. Sem pontoCego curto e diferente do dek, não aparece. */
 function RespostaCurta({ e, dek }) {
-  const texto = String(e.pontoCego || "").trim();
-  if (!texto || texto.length > 240 || texto === String(dek || "").trim() || texto === String(e.title || "").trim()) return null;
+  const bruto = String(e.pontoCego || "").trim();
+  if (!bruto || bruto === String(dek || "").trim() || bruto === String(e.title || "").trim()) return null;
+  // pontoCego pode ser um parágrafo: a resposta aberta são as primeiras frases, até ~200 caracteres.
+  const frases = bruto.match(/[^.!?…]+(?:[.!?…]+["”')\]]*)(?:\s+|$)|[^.!?…]+$/g) || [bruto];
+  let texto = "";
+  for (const f of frases) { if (texto && (texto + f).trim().length > 200) break; texto += f; }
+  texto = texto.trim();
+  if (!texto || texto === String(dek || "").trim()) return null;
   return (
     <aside className="resposta-curta" aria-label="A resposta curta">
       <span className="pb-label">A resposta curta</span>
