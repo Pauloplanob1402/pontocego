@@ -276,6 +276,10 @@ footer nav a{color:var(--ink)}
 .about.texto h2{font-size:1.25rem;margin-top:22px;padding-top:18px}
 /* Empresas: a divisória vem antes do selo/cidade, para o selo pertencer à história de baixo, nunca à anterior */
 .about.texto.empresa-historia{border-top:1px solid var(--rule);margin-top:36px;padding-top:24px}
+/* Prateleira: respiro maior entre uma empresa e outra, sem sufocar no celular */
+.about.texto.empresa-historia.empresa-prateleira{margin-top:clamp(56px,9vw,84px);padding-top:clamp(36px,6vw,52px)}
+.about.texto.empresa-prateleira + .about.texto{margin-top:clamp(56px,9vw,84px)}
+.about.texto.empresa-prateleira + .about.texto h2{margin-top:0;padding-top:clamp(36px,6vw,52px)}
 .about.texto.empresa-historia h2{border-top:0;margin-top:0;padding-top:0}
 .about.texto .empresa-selo{margin:0;font-weight:700}
 .about.texto p{line-height:1.7}

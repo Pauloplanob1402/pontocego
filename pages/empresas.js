@@ -13,7 +13,7 @@ export default function Empresas() {
           <p className="muted">Histórias reais de empresas que viraram o jogo quando enxergaram o que não estavam vendo. Cada fato confirmado em fonte pública, com o link ao lado. Sem propaganda, sem número inventado.</p>
         </div>
         {EMPRESAS.map((e) => (
-          <article key={e.id} id={e.id} className="about texto empresa-historia" aria-label={e.titulo} style={{scrollMarginTop:"110px"}}>
+          <article key={e.id} id={e.id} className="about texto empresa-historia empresa-prateleira" aria-label={e.titulo} style={{scrollMarginTop:"110px"}}>
             <p className="muted empresa-selo">{e.selo} · {e.cidade}</p>
             <h2><a href={`/empresas/${e.id}`}>{e.titulo}</a></h2>
             <OuvirEdicao />
