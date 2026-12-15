@@ -1,10 +1,36 @@
+import { useEffect, useMemo, useState } from "react";
 import SiteLayout from "../components/SiteLayout";
 import SubscribeBox from "../components/SubscribeBox";
 import OuvirEdicao from "../components/OuvirEdicao";
 import { EMPRESAS } from "../lib/empresas";
 import { site as S } from "../lib/site";
 
+// Uma história pode ser de duas cidades ("São Paulo e Campina Grande"): entra no filtro das duas.
+const cidadesDe = (e) => String(e.cidade || "").split(/\s+e\s+/).map((c) => c.trim()).filter(Boolean);
+
 export default function Empresas() {
+  const [cidade, setCidade] = useState("");
+  const cidades = useMemo(() => {
+    const contagem = new Map();
+    EMPRESAS.forEach((e) => cidadesDe(e).forEach((c) => contagem.set(c, (contagem.get(c) || 0) + 1)));
+    return [...contagem.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR"))
+      .map(([nome, n]) => ({ nome, n }));
+  }, []);
+  const visiveis = cidade ? EMPRESAS.filter((e) => cidadesDe(e).includes(cidade)) : EMPRESAS;
+
+  // Link direto do filtro: /empresas?cidade=Sapiranga abre já filtrado (quem chega pela história local).
+  useEffect(() => {
+    const c = new URLSearchParams(window.location.search).get("cidade");
+    if (c && cidades.some((x) => x.nome === c)) setCidade(c);
+  }, [cidades]);
+
+  const escolher = (c) => {
+    setCidade(c);
+    const url = c ? `/empresas?cidade=${encodeURIComponent(c)}` : "/empresas";
+    window.history.replaceState(null, "", url);
+  };
+
   return (
     <SiteLayout title="Empresa que viu o ponto cego" description="Histórias reais de empresas que se superaram ao enxergar o próprio ponto cego, com fonte pública em cada fato." current="empresas" path="/empresas">
       <div className="wrap">
@@ -12,7 +38,22 @@ export default function Empresas() {
           <h1 tabIndex={-1}>Empresa que viu o ponto cego</h1>
           <p className="muted">Histórias reais de empresas que viraram o jogo quando enxergaram o que não estavam vendo. Cada fato confirmado em fonte pública, com o link ao lado. Sem propaganda, sem número inventado.</p>
         </div>
-        {EMPRESAS.map((e) => (
+        <div className="filtro filtro-cidade" role="group" aria-label="Filtrar histórias por cidade">
+          <div className="filtro-in">
+            <button type="button" className="chip" aria-pressed={!cidade} onClick={() => escolher("")}>Todas as cidades</button>
+            {cidades.map(({ nome, n }) => (
+              <button key={nome} type="button" className="chip" aria-pressed={cidade === nome} onClick={() => escolher(cidade === nome ? "" : nome)}>
+                {nome}{n > 1 ? ` (${n})` : ""}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="muted filtro-contagem" role="status" aria-live="polite">
+          {cidade
+            ? `${visiveis.length} ${visiveis.length === 1 ? "história" : "histórias"} de ${cidade}.`
+            : `${EMPRESAS.length} histórias na prateleira.`}
+        </p>
+        {visiveis.map((e) => (
           <article key={e.id} id={e.id} className="about texto empresa-historia empresa-prateleira" aria-label={e.titulo} style={{scrollMarginTop:"110px"}}>
             <p className="muted empresa-selo">{e.selo} · {e.cidade}</p>
             <h2><a href={`/empresas/${e.id}`}>{e.titulo}</a></h2>

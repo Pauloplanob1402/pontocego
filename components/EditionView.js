@@ -49,6 +49,31 @@ function FimDaEdicao({ assinante }) {
   );
 }
 
+/** Resposta curta e aberta, antes do convite de cadastro: quem chega pelo Google lê a resposta da pergunta
+ *  sem deixar e-mail (e o Google indexa a resposta, não só a pergunta). Usa só o campo pontoCego, que já é
+ *  público no teaser — nunca o desfecho nem a ideia-chave. Sem pontoCego curto e diferente do dek, não aparece. */
+function RespostaCurta({ e, dek }) {
+  const texto = String(e.pontoCego || "").trim();
+  if (!texto || texto.length > 240 || texto === String(dek || "").trim() || texto === String(e.title || "").trim()) return null;
+  return (
+    <aside className="resposta-curta" aria-label="A resposta curta">
+      <span className="pb-label">A resposta curta</span>
+      <p>{texto}</p>
+      <p className="muted">A história inteira, com a fonte e o que ela muda na sua próxima decisão, continua abaixo.</p>
+    </aside>
+  );
+}
+
+/** Fim da edição: quem ainda não quer deixar o e-mail acompanha pela Página do Facebook. */
+function SeguirFacebook() {
+  return (
+    <section className="seguir-facebook" aria-label="Seguir no Facebook">
+      <span className="kicker">Prefere acompanhar pelas redes?</span>
+      <p>Siga o <a href="https://facebook.com/ptcego" target="_blank" rel="noopener">Ponto Cego no Facebook</a>: a pergunta de cada edição aparece lá, e você responde nos comentários.</p>
+    </section>
+  );
+}
+
 const Relacionadas = ({ related = [] }) => related.length > 0 ? (
   <section className="lt-related" aria-label="Mais nesta seção">
     <header><span className="kicker">Mais nesta seção</span></header>
@@ -114,6 +139,7 @@ function LivreView({ e, prev, next, assinante, related = [] }) {
       <Fontes fontes={fontes} />
       <ShareBar title={e.title} pontoCego={e.pontoCego} permalink={permalink} min={e.readMin} />
       {!e.locked && <FimDaEdicao assinante={assinante} />}
+      <SeguirFacebook />
       <nav className="lt-nav" aria-label="Outras edições">
         {prev && (<Link className="pv" href={`/edicoes/${prev.id}`} onClick={() => trackEvent("clique_edicao", { origem: "edicao-anterior", edicao: prev.id })}><span className="dir">← Edição anterior</span><span className="tt">{prev.title}</span><span className="dt">nº {prev.id} · {shortDate(prev.date)}</span></Link>)}
         {next && (<Link className="nx" href={`/edicoes/${next.id}`} onClick={() => trackEvent("clique_edicao", { origem: "edicao-proxima", edicao: next.id })}><span className="dir">Próxima edição →</span><span className="tt">{next.title}</span><span className="dt">nº {next.id} · {shortDate(next.date)}</span></Link>)}
@@ -176,6 +202,7 @@ function LegacyView({ e, prev = null, next = null, assinante = false, related = 
             ) : <p key={n}>{b.x}</p>)}
         </div>
 
+        {e.locked && <RespostaCurta e={e} dek={a.dek} />}
         {e.locked && <GateCard e={e} />}
 
         {!e.locked && (f.numero || f.titulo) && <div className="lt-fora lt-desfecho">
@@ -237,6 +264,7 @@ function LegacyView({ e, prev = null, next = null, assinante = false, related = 
 
       <ShareBar title={e.title || a.titulo} pontoCego={e.pontoCego} permalink={permalink} min={e.readMin} />
       {!e.locked && <FimDaEdicao assinante={assinante} />}
+      <SeguirFacebook />
 
       <nav className="lt-nav" aria-label="Outras edições">
         {prev && (

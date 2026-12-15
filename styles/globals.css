@@ -616,3 +616,16 @@ input,select,textarea{max-width:100%}
   .letreiro-trilho a{font-size:.95rem;padding-right:2rem}
   .letreiro-pausa{padding:.45rem .55rem;font-size:.85rem}
 }
+
+/* Melhorias 15/12/2026: filtro por cidade, resposta curta aberta e seguir no Facebook */
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.filtro-cidade{margin-top:8px}
+@media (min-width:820px){.filtro-cidade .filtro-in{justify-content:flex-start}}
+.filtro-contagem{margin-top:14px;font-size:.92rem}
+.resposta-curta{margin:0 0 28px;padding:18px 20px;border-left:4px solid var(--terra);background:var(--paper-2);text-align:left;overflow-wrap:break-word}
+.resposta-curta p{margin:6px 0 0;font-family:var(--serif);font-weight:700;font-size:1.18rem;line-height:1.45;color:var(--ink)}
+.resposta-curta p.muted{font-family:var(--sans);font-weight:400;font-size:.95rem;line-height:1.55;color:var(--ink-2)}
+.pc-ok .resposta-curta{display:none}
+.seguir-facebook{margin-top:clamp(36px,7vw,56px);padding:20px;border:1px solid var(--rule);border-top:4px solid var(--ink);background:var(--paper-2);overflow-wrap:break-word}
+.seguir-facebook p{margin:8px 0 0;font-size:1rem;line-height:1.6;color:var(--ink-2)}
+.seguir-facebook a{color:var(--ink);font-weight:700;text-underline-offset:3px}
