@@ -408,10 +408,10 @@ p,li{text-wrap:pretty}
 
 /* Aperitivos do que está trancado */
 .gate-teasers ul{list-style:none;margin:0;padding:0}
-.gate-teasers li{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:3px;padding:15px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.gate-teasers li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:3px;padding:15px 0;border-bottom:1px solid var(--rule);align-items:baseline}
 .gate-teasers .gate-lock{grid-row:1/3;align-self:center;color:var(--ink-2)}
-.gate-teasers .gt-k{grid-column:2;font:700 .68rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
-.gate-teasers .gt-t{grid-column:2;font-family:var(--serif);font-weight:700;font-size:1.15rem;line-height:1.25}
+.gate-teasers .gt-k{grid-column:2;min-width:0;font:700 .68rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.gate-teasers .gt-t{grid-column:2;min-width:0;font-family:var(--serif);font-weight:700;font-size:1.15rem;line-height:1.25}
 .gate-teasers .gt-num{font-weight:900;color:var(--terra-dk)}
 
 /* Assinante: <html class="pc-ok"> (script do _document) troca o convite por "Abrindo…" sem piscar */
@@ -526,7 +526,7 @@ footer{border-top:3px double var(--ink);padding-top:34px}
 }
 /* Fontes públicas fora da trava e fontes do Radar no teaser */
 .lt-src li,.gt-src{overflow-wrap:anywhere}
-.gt-src{display:block;font-size:.8rem;color:var(--ink-2);margin-top:2px}
+.gt-src{display:block;grid-column:2;min-width:0;font-size:.8rem;color:var(--ink-2);margin-top:2px}
 .gt-src a{color:inherit}
 /* Nota honesta do arquivo (edições anteriores ainda não publicadas) */
 .arq-nota{max-width:48rem;margin:0 auto 18px;padding:12px 16px;border-left:3px solid var(--terra);background:var(--paper-2,#faf7f0);font-size:.92rem;line-height:1.55;color:var(--ink-2)}
@@ -536,7 +536,7 @@ footer{border-top:3px double var(--ink);padding-top:34px}
   .nameplate{font-size:clamp(1.45rem,7vw,1.7rem)}
   .dateline-in{justify-content:center;text-align:center}
   .gate-card,.subbox{max-width:100%}
-  .lt-src,.gate-teasers{overflow-wrap:anywhere}
+  .lt-src,.gate-teasers{overflow-wrap:break-word}
   .f-cols a{min-height:2.75rem}
 }
 

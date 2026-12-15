@@ -438,3 +438,11 @@ t("empresas: compartilhar WhatsApp abre direto na história, texto uma vez e URL
   assert.ok(detail.includes("description={e.compartilhar"), "prévia precisa da descrição da empresa");
   assert.ok(detail.includes('path={"/empresas/" + e.id}'), "og:url precisa ser da história");
 });
+
+// ---- Filtro anti-erro de estagiário: "Também na edição" não espreme no celular
+t("gate-teasers: fontes na coluna do texto, sem espremer a grade", () => {
+  const css = readFileSync(join(root, "styles/globals.css"), "utf8");
+  assert.ok(css.includes("grid-template-columns:auto minmax(0,1fr)"), "coluna do texto precisa poder encolher");
+  assert.ok(css.includes(".gt-src{display:block;grid-column:2;min-width:0;"), "fontes precisam ficar na coluna do texto, não na do cadeado");
+  assert.ok(!css.includes(".gate-teasers{overflow-wrap:anywhere}"), "overflow-wrap:anywhere espreme a grade no celular");
+});
