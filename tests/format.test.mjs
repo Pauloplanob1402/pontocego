@@ -24,6 +24,7 @@ const { EMPTY_CONTENT, normalizeContent, missingFields, leakProblems } = await l
 const { buildEditionEmailHtml } = await load("newsletter/emailTemplate.js");
 const { avisoCaixa, AVISO_CAIXA, temasMenu } = await load("site.js");
 const { teaserOf, unmark } = await load("newsletter/teaser.js");
+const { editionShareText } = await load("share.js");
 
 let ok = 0;
 const t = (nome, fn) => { try { fn(); ok++; console.log("  ok  " + nome); } catch (e) { console.error("FALHOU: " + nome + "\n" + e.message); process.exitCode = 1; } };
@@ -445,4 +446,22 @@ t("gate-teasers: fontes na coluna do texto, sem espremer a grade", () => {
   assert.ok(css.includes("grid-template-columns:auto minmax(0,1fr)"), "coluna do texto precisa poder encolher");
   assert.ok(css.includes(".gt-src{display:block;grid-column:2;min-width:0;"), "fontes precisam ficar na coluna do texto, não na do cadeado");
   assert.ok(!css.includes(".gate-teasers{overflow-wrap:anywhere}"), "overflow-wrap:anywhere espreme a grade no celular");
+});
+
+// ---- Contágio, parte 1: mandar a pergunta para um amigo no WhatsApp
+t("compartilhar edição: mensagem leva a pergunta, pede a resposta e separa o link", () => {
+  const msg = editionShareText({
+    title: "O 9 que parece desconto",
+    pergunta: "Preço terminado em 9 é sempre mais barato?",
+    permalink: "https://www.ptcego.com.br/edicoes/026",
+    min: 6,
+  });
+  assert.ok(msg.startsWith("Eu li esta pergunta no Ponto Cego e lembrei de você:"));
+  assert.ok(msg.includes("\n\nPreço terminado em 9 é sempre mais barato?\n\n"));
+  assert.ok(msg.includes("Qual é a sua resposta? https://www.ptcego.com.br/edicoes/026?utm_source=whatsapp&utm_medium=compartilhar"));
+  const bar = readFileSync(join(root, "components/ShareBar.js"), "utf8");
+  assert.ok(bar.includes("Você percebeu o ponto cego?"), "ShareBar precisa da chamada do Contágio");
+  assert.ok(bar.includes("Mandar a pergunta no WhatsApp"), "botão precisa dizer a pessoa certa e a ação");
+  const view = readFileSync(join(root, "components/EditionView.js"), "utf8");
+  assert.ok(view.includes("pergunta={e.espelho?.texto"), "edição precisa passar a pergunta do espelho");
 });

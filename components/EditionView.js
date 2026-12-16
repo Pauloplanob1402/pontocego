@@ -143,7 +143,7 @@ function LivreView({ e, prev, next, assinante, related = [] }) {
         </aside>
       )}
       <Fontes fontes={fontes} />
-      <ShareBar title={e.title} pontoCego={e.pontoCego} permalink={permalink} min={e.readMin} />
+      <ShareBar title={e.title} pontoCego={e.pontoCego} pergunta={e.espelho?.texto || e.dek || e.title} permalink={permalink} min={e.readMin} />
       {!e.locked && <FimDaEdicao assinante={assinante} />}
       <SeguirFacebook />
       <nav className="lt-nav" aria-label="Outras edições">
@@ -268,7 +268,7 @@ function LegacyView({ e, prev = null, next = null, assinante = false, related = 
         </div>
       </section>}
 
-      <ShareBar title={e.title || a.titulo} pontoCego={e.pontoCego} permalink={permalink} min={e.readMin} />
+      <ShareBar title={e.title || a.titulo} pontoCego={e.pontoCego} pergunta={e.espelho?.texto || a.dek || e.title || a.titulo} permalink={permalink} min={e.readMin} />
       {!e.locked && <FimDaEdicao assinante={assinante} />}
       <SeguirFacebook />
 
