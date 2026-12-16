@@ -630,3 +630,20 @@ input,select,textarea{max-width:100%}
 .seguir-facebook p{margin:8px 0 0;font-size:1rem;line-height:1.6;color:var(--ink-2)}
 .seguir-facebook a{color:var(--ink);font-weight:700;text-underline-offset:3px}
 .resposta-curta h2{font:700 .68rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+
+/* chegada minimalista: novato à vontade, um passo por vez */
+.boas-vindas{font-size:1.02rem;color:var(--ink-2);margin:0 0 14px;max-width:34rem}
+.boas-vindas b{color:var(--ink)}
+@media(min-width:820px){.boas-vindas{margin-left:auto;margin-right:auto}}
+.chegada-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+@media(min-width:820px){.chegada-cta{justify-content:center}}
+.chegada-cta .btn{min-height:3.2rem;display:inline-flex;align-items:center;justify-content:center}
+.passos-chegada{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+@media(min-width:820px){.passos-chegada{justify-content:center}}
+.passos-chegada li{border:1px solid var(--rule);border-radius:99px;padding:7px 14px;font:600 .88rem var(--sans)}
+.passos-chegada li b{color:var(--terra-dk)}
+@media(max-width:640px){
+  .chegada-cta .btn{flex:1 1 100%;width:100%}
+  .passos-chegada li{flex:1 1 100%;text-align:center}
+  .hero{padding-top:22px}
+}

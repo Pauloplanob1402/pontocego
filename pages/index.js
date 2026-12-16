@@ -37,27 +37,27 @@ export default function Home({ cards }) {
       <div className="wrap">
         <section className="hero" aria-labelledby="hero-t">
           <ReaderGreeting />
+          <p className="boas-vindas"><b>Chegou agora? Sem pressa.</b> Comece por uma pergunta. O cadastro vem depois, só se você gostar.</p>
           <span className="kicker">Newsletter gratuita · 2 vezes por semana · leitura de 6 minutos</span>
           <h1 id="hero-t" tabIndex={-1}>{S.heroTitulo}</h1>
           <p className="sub">{S.heroSub}</p>
           {latest && (
-            <p className="hero-latest">Na edição mais recente: {latest.title}. <Link href={`/edicoes/${latest.id}`} onClick={() => trackEvent("clique_edicao", { origem: "home-hero", edicao: latest.id })}>Ler essa edição →</Link></p>
+            <>
+              <p className="hero-latest">Na edição mais recente: <b>{latest.title}</b>.</p>
+              <div className="chegada-cta">
+                <Link className="btn chegada-principal" href={`/edicoes/${latest.id}`} onClick={() => trackEvent("clique_edicao", { origem: "home-chegada", edicao: latest.id })}>Ler a edição de hoje →</Link>
+                <Link className="btn btn-ghost" href={`/edicoes/${latest.id}?ouvir=1`} onClick={() => trackEvent("clique_ouvir", { origem: "home-chegada", edicao: latest.id })}>Ouvir a edição</Link>
+              </div>
+              <ol className="passos-chegada" aria-label="Como começar">
+                <li><b>1</b> Leia em 6 minutos</li>
+                <li><b>2</b> Responda a pergunta</li>
+                <li><b>3</b> Gostou? Receba grátis</li>
+              </ol>
+            </>
           )}
-          <SubscribeBox variant="hero" />
           <p className="hero-assinatura">Escrito pela Equipe Ponto Cego, para quem quer entender gente, não só manchete.</p>
         </section>
 
-        {latest && (
-          <section className="ouvir-edicao" aria-label="Ouvir a edição" style={{ maxWidth: "50rem", margin: "8px auto 0" }}>
-            <div className="ouvir-edicao-linha">
-              <strong>🎧 Dá para ouvir a edição</strong>
-              <Link className="ouvir-edicao-botao principal" href={`/edicoes/${latest.id}?ouvir=1`} onClick={() => trackEvent("clique_ouvir", { origem: "home", edicao: latest.id })} style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}>
-                Ouvir a edição mais recente
-              </Link>
-            </div>
-            <p className="ouvir-edicao-aviso">Sem tempo de ler? Ouça no café, no carro ou na caminhada, com pausar e continuar. A voz é a do seu aparelho.</p>
-          </section>
-        )}
 
         {latest && (
           <section className="home-sec frontpage" aria-label="Primeira página">
