@@ -24,7 +24,7 @@ const { EMPTY_CONTENT, normalizeContent, missingFields, leakProblems } = await l
 const { buildEditionEmailHtml } = await load("newsletter/emailTemplate.js");
 const { avisoCaixa, AVISO_CAIXA, temasMenu } = await load("site.js");
 const { teaserOf, unmark } = await load("newsletter/teaser.js");
-const { editionShareText } = await load("share.js");
+const { editionShareText, triggerLine } = await load("share.js");
 
 let ok = 0;
 const t = (nome, fn) => { try { fn(); ok++; console.log("  ok  " + nome); } catch (e) { console.error("FALHOU: " + nome + "\n" + e.message); process.exitCode = 1; } };
@@ -464,4 +464,16 @@ t("compartilhar edição: mensagem leva a pergunta, pede a resposta e separa o l
   assert.ok(bar.includes("Mandar a pergunta no WhatsApp"), "botão precisa dizer a pessoa certa e a ação");
   const view = readFileSync(join(root, "components/EditionView.js"), "utf8");
   assert.ok(view.includes("pergunta={e.espelho?.texto"), "edição precisa passar a pergunta do espelho");
+});
+
+// ---- Contágio, parte 2: gatilho de uma linha no fim da edição
+t("gatilho: cena do dia a dia sai da própria edição, uma linha só", () => {
+  assert.equal(triggerLine({ title: "O 9 que parece desconto", pergunta: "Preço terminado em 9 é sempre mais barato?" }),
+    "Da próxima vez que um preço terminar em 9, lembra desta pergunta.");
+  assert.equal(triggerLine({ pergunta: "Você pagaria isso no Pix sem sentir?" }),
+    "Da próxima vez que pagar no Pix sem sentir, lembra desta edição.");
+  assert.equal(triggerLine({ title: "Um tema qualquer" }),
+    "Da próxima vez que essa cena aparecer no seu dia, lembra desta pergunta.");
+  const bar = readFileSync(join(root, "components/ShareBar.js"), "utf8");
+  assert.ok(bar.includes("triggerLine({ title, pontoCego, pergunta })"), "ShareBar precisa mostrar o gatilho no fim da edição");
 });
