@@ -125,12 +125,14 @@ export default function SiteLayout({ children, title, description, current, edit
             {temasMenu.map((t) => <Link key={t.id} href={`/tema/${t.id}`} aria-current={current === "tema" ? undefined : undefined}>{t.nome}</Link>)}
             {A("/arquivo", "Arquivo", "arquivo")}
             {A("/empresas", "Empresas", "empresas")}
+            {A("/gente-que-faz", "Gente que faz", "gente-que-faz")}
           </nav>
           {mobile && (
             <nav className="mnav" id="mnav" aria-label="Principal (mobile)">
               {A("/", "Edição de hoje", "hoje")}
               {A("/arquivo", "Arquivo", "arquivo")}
               {A("/empresas", "Empresas", "empresas")}
+              {A("/gente-que-faz", "Gente que faz", "gente-que-faz")}
               <span className="mlabel">Seções</span>
               <div className="temas">{temasMenu.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}</div>
             </nav>
@@ -147,7 +149,7 @@ export default function SiteLayout({ children, title, description, current, edit
             <p className="fdesc">Ainda não quer deixar o e-mail? Siga o <a href="https://facebook.com/ptcego" target="_blank" rel="noopener" style={{ color: "var(--ink)", fontWeight: 700, textUnderlineOffset: 3 }}>Ponto Cego no Facebook</a> e responda à pergunta de cada edição nos comentários.</p>
           </div>
           <div className="f-cols">
-            <nav aria-label="Seções"><h2>Seções</h2>{temasMenu.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}<Link href="/arquivo">Arquivo de edições</Link><Link href="/empresas">Empresa que viu o ponto cego</Link></nav>
+            <nav aria-label="Seções"><h2>Seções</h2>{temasMenu.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}<Link href="/arquivo">Arquivo de edições</Link><Link href="/empresas">Empresas que enxergam</Link><Link href="/gente-que-faz">Gente que faz história</Link></nav>
             <nav aria-label="Institucional"><h2>Institucional</h2><Link href="/sobre">Sobre a equipe</Link><Link href="/padroes-editoriais">Padrões editoriais</Link><Link href="/correcoes">Correções</Link><Link href="/assinar">Assinar grátis</Link></nav>
             <nav aria-label="Transparência e contato"><h2>Transparência</h2><Link href="/privacidade">Privacidade</Link><Link href="/termos-de-uso">Termos de uso</Link><a href={`mailto:${S.emailContato}`}>{S.emailContato}</a></nav>
           </div>

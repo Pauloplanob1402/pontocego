@@ -647,3 +647,11 @@ input,select,textarea{max-width:100%}
   .passos-chegada li{flex:1 1 100%;text-align:center}
   .hero{padding-top:22px}
 }
+
+/* Gente que faz história — preto, branco e laranja, respiro no celular */
+.gente-topo{border-bottom:3px solid var(--terra);padding-bottom:clamp(22px,5vw,36px)}
+.gente-topo p{margin-top:10px;overflow-wrap:break-word}
+.gente-kicker{font:700 .72rem var(--sans);letter-spacing:.14em;color:var(--terra-dk)}
+.gente-sec{margin-top:clamp(44px,8vw,64px)}
+.gente-perguntas{margin:14px 0;padding-left:1.4em;line-height:1.7}
+.gente-perguntas li{margin-top:8px;overflow-wrap:break-word}

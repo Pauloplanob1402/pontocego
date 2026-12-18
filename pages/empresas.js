@@ -32,11 +32,13 @@ export default function Empresas() {
   };
 
   return (
-    <SiteLayout title="Empresa que viu o ponto cego" description="Histórias reais de empresas que se superaram ao enxergar o próprio ponto cego, com fonte pública em cada fato." current="empresas" path="/empresas">
+    <SiteLayout title="Empresas que enxergam" description="Histórias escolhidas uma por vez. Cada fato com fonte pública. Quem está aqui, viu antes." current="empresas" path="/empresas">
       <div className="wrap">
         <div className="pagehead esq">
-          <h1 tabIndex={-1}>Empresa que viu o ponto cego</h1>
-          <p className="muted">Histórias reais de empresas que viraram o jogo quando enxergaram o que não estavam vendo. Cada fato confirmado em fonte pública, com o link ao lado. Sem propaganda, sem número inventado.</p>
+          <h1 tabIndex={-1}>Empresas que enxergam.</h1>
+          <p className="muted">Histórias escolhidas uma por vez.</p>
+          <p className="muted">Cada fato com fonte pública. Sem propaganda, sem número inventado.</p>
+          <p><strong>Quem está aqui, viu antes.</strong></p>
         </div>
         <div className="filtro filtro-cidade" role="group" aria-label="Filtrar histórias por cidade">
           <div className="filtro-in">
@@ -51,7 +53,7 @@ export default function Empresas() {
         <p className="muted filtro-contagem" role="status" aria-live="polite">
           {cidade
             ? `${visiveis.length} ${visiveis.length === 1 ? "história" : "histórias"} de ${cidade}.`
-            : `${EMPRESAS.length} histórias na prateleira.`}
+            : `${EMPRESAS.length} histórias. Uma por vez.`}
         </p>
         {visiveis.map((e) => (
           <article key={e.id} id={e.id} className="about texto empresa-historia empresa-prateleira" aria-label={e.titulo} style={{scrollMarginTop:"110px"}}>
