@@ -45,6 +45,8 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
   const [colado, setColado] = useState("");
   const [limpar, setLimpar] = useState(true);
   const [pasteInfo, setPasteInfo] = useState(null);
+  const [radarColado, setRadarColado] = useState("");
+  const [radarInfo, setRadarInfo] = useState(null);
   const [showFields, setShowFields] = useState(!!edition.id);
   const c = ed.content;
   const isL = isLivre(c);
@@ -167,6 +169,27 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
         : `Preenchi ${r.filled} campo(s). Veja o resumo abaixo e use "Revisar campos" se quiser ajustar.`,
       ignored: r.ignored,
       warnings: r.warnings,
+    });
+  }
+  // Colar só o Radar (ex.: notas do dia que chegam depois da edição já colada):
+  // reaproveita o mesmo leitor da edição inteira e aplica só as operações do Radar,
+  // sem tocar no resto da edição. As 3 notas atuais são substituídas pelo texto colado.
+  function preencherRadar() {
+    if (!radarColado.trim()) return setRadarInfo({ erro: true, t: "Cole o bloco do Radar na caixa primeiro." });
+    const texto = /^\s*#?\s*no radar\b/im.test(radarColado) ? radarColado : "# NO RADAR\n" + radarColado;
+    const r = parseEdition(texto, temas);
+    const ops = r.ops.filter((o) => o.path[0] === "radar");
+    const notas = new Set(ops.map((o) => o.path[1])).size;
+    if (!notas) return setRadarInfo({ erro: true, t: "Não encontrei nenhuma nota nesse texto. Confira se veio com Nota 1, Título:, Tema:, Texto: e Fontes:." });
+    setEd((e) => {
+      const base = JSON.parse(JSON.stringify(e.content));
+      base.radar = base.radar.map(() => ({ tag: "", titulo: "", texto: "", fontes: [] }));
+      return { ...e, content: applyOps(base, ops) };
+    });
+    setRadarInfo({
+      t: `Pronto: ${notas} nota(s) do Radar preenchida(s) abaixo. Confira e clique em Salvar.`,
+      warnings: (r.warnings || []).filter((w) => /^No Radar/.test(w)),
+      ignored: r.ignored,
     });
   }
   async function copiar(texto, ok) {
@@ -375,6 +398,21 @@ export default function EditorEdicao({ adminUser, edition, activeCount, adminEma
 
           <section className="adm-sec">
             <h2>No Radar</h2><p className="sub">Três notas curtas sobre o que está em alta hoje: título, tema, texto e fontes.</p>
+            <details className="adm-paste" open>
+              <summary>Colar Radar inteiro</summary>
+              <p className="sub">Cole aqui o bloco inteiro do Radar (as 3 notas de uma vez) e clique em <b>Preencher as 3 notas</b>. Só o Radar muda; o resto da edição fica como está.</p>
+              <textarea className="adm-paste-box" placeholder={"# NO RADAR\nNota 1\nTítulo: ...\nTema: Brasil\nTexto: ...\nFontes:\n- Título da matéria, Veículo (18/12) https://...\n- Título da matéria, Veículo (18/12) https://...\nNota 2\n..."} value={radarColado} onChange={(e) => setRadarColado(e.target.value)} disabled={locked} />
+              <div className="adm-actions">
+                <button type="button" className="admin-btn" onClick={preencherRadar} disabled={locked}>Preencher as 3 notas</button>
+              </div>
+              {radarInfo && (
+                <div className={`admin-alert ${radarInfo.erro ? "error" : "ok"}`} style={{ marginTop: 12 }}>
+                  {radarInfo.t}
+                  {radarInfo.warnings && radarInfo.warnings.length > 0 && <div style={{ marginTop: 8, fontSize: ".88rem", fontWeight: 600 }}>Confira antes de salvar:<ul style={{ margin: "4px 0 0 18px", fontWeight: 400 }}>{radarInfo.warnings.map((w, k) => <li key={k}>{w}</li>)}</ul></div>}
+                  {radarInfo.ignored && radarInfo.ignored.length > 0 && <div style={{ marginTop: 6, fontSize: ".82rem" }}>Linhas que não consegui encaixar em nenhum campo: {radarInfo.ignored.map((l) => `\"${l.slice(0, 50)}\"`).join(" · ")}</div>}
+                </div>
+              )}
+            </details>
             {c.radar.map((r, i) => (
               <div className="adm-note" key={i}>
                 <strong style={{ fontSize: ".85rem" }}>Nota {i + 1}</strong>
