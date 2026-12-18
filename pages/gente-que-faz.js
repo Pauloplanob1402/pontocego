@@ -20,7 +20,6 @@ export default function GenteQueFaz() {
           <p><strong>O sinal.</strong> Saiu de Itapira, no interior de São Paulo, e chegou à capital em 2003.</p>
           <p>Estudou Direito no Largo São Francisco, fez mestrado e doutorado na USP e construiu carreira entre academia, livros e mídia.</p>
           <p>O ponto cego, a virada e as palavras dele só entram aqui se ele confirmar. Nada inventado.</p>
-          <p className="muted"><strong>Transparência:</strong> Tiago Pavinatto é parceiro do Sem Mimimi, projeto tocado com Paulo Nascimento, responsável editorial do Ponto Cego.</p>
           <p className="muted">Fonte pública: <a href="https://www.saopaulo.sp.leg.br/iah/fulltext/parecer/CONJ0924-2023.pdf" target="_blank" rel="noopener noreferrer">Câmara Municipal de São Paulo, Parecer Conjunto nº 924/2023</a></p>
         </article>
 
