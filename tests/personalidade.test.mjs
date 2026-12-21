@@ -43,7 +43,14 @@ assert.doesNotMatch(capaLib, /ptcego\.com\.br\/gente-que-faz/, "rodapé antigo f
 assert.match(gente, /gente-capa-credito/, "crédito junto ao card em /gente-que-faz");
 assert.match(gente, /CAPA_ATUAL\.fotoCredito/, "crédito da foto no card do Luciano");
 const css = readFileSync(new URL("../styles/globals.css", import.meta.url), "utf8");
-assert.match(css, /justify-content:safe center/, "menu desktop não corta aba");
-assert.match(css, /\.sectionbar \.nav a\{font-size:\.8rem/, "menu desktop cabe em 1920");
+assert.match(css, /Correção v3/, "correção v3 do menu presente");
+assert.match(css, /\.sectionbar \.nav\{flex-wrap:wrap!important;overflow:visible!important/, "menu em duas linhas, sem corte nem rolagem escondida");
+assert.match(pagina, /<figure className="personalidade-capa">/, "capa em figure");
+assert.match(pagina, /<figcaption className="personalidade-credito">\{capa\.fotoCredito\}/, "crédito DOM abaixo da capa");
+assert.match(pagina, /personalidade-arquivo-fig/, "arquivo com crédito abaixo da miniatura");
+assert.equal(CAPA_ATUAL.capa, "/api/capa-personalidade-do-mes-v3", "URL nova v3 fura cache antigo");
+const rotaV3 = readFileSync(new URL("../pages/api/capa-personalidade-do-mes-v3.js", import.meta.url), "utf8");
+assert.match(rotaV3, /X-Capa-Versao.*v3-2026-12-21/, "rota v3 identificável em produção");
+assert.match(rotaV3, /createHash\("sha256"\)/, "ETag por hash da imagem");
 
 console.log("personalidade: capa dez/2026, Luciano primeiro, crédito, fontes e menus ok");

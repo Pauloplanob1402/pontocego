@@ -26,10 +26,10 @@ export default function PersonalidadeDoMes() {
     >
       <div className="wrap">
         <section className="personalidade-hero" aria-label={`Personalidade do Mês de ${capa.mes}: ${capa.nome}`}>
-          <div className="personalidade-capa">
+          <figure className="personalidade-capa">
             <img src={capa.capa} alt={capa.capaAlt} width="1080" height="1350" />
-            <p className="personalidade-credito">{capa.fotoCredito}</p>
-          </div>
+            <figcaption className="personalidade-credito">{capa.fotoCredito} Sem marcação.</figcaption>
+          </figure>
           <div className="personalidade-intro">
             <p className="gente-kicker">PONTO CEGO · GENTE QUE FAZ HISTÓRIA</p>
             <h1 tabIndex={-1}>Personalidade do Mês</h1>
@@ -93,7 +93,7 @@ export default function PersonalidadeDoMes() {
           <div className="personalidade-arquivo">
             {CAPAS.map((item) => (
               <article key={item.id} className="personalidade-arquivo-item">
-                <img src={item.capa} alt={item.capaAlt} width="1080" height="1350" loading="lazy" />
+                <figure className="personalidade-arquivo-fig"><img src={item.capa} alt={item.capaAlt} width="1080" height="1350" loading="lazy" /><figcaption className="personalidade-credito">{item.fotoCredito}</figcaption></figure>
                 <div>
                   <p className="muted empresa-selo">{item.mes.toUpperCase()}</p>
                   <h3>{item.nome}</h3>

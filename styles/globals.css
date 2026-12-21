@@ -706,3 +706,18 @@ input,select,textarea{max-width:100%}
 .gente-capa-fig{margin:0;max-width:320px}
 .gente-capa-credito{font-size:.78rem;color:var(--ink-2);margin-top:8px;overflow-wrap:break-word}
 @media(max-width:430px){.gente-capa-fig{max-width:100%}}
+
+
+/* Correção v3 21/12/2026: menu nunca corta nas pontas.
+   Dez itens em duas linhas centradas; sem nowrap, sem rolagem escondida. */
+@media(min-width:820px){
+  .sectionbar .nav{flex-wrap:wrap!important;overflow:visible!important;justify-content:center;row-gap:0;column-gap:2px;max-width:100%}
+  .sectionbar .nav a{white-space:normal;text-align:center;font-size:.78rem;line-height:1.25;padding:8px 7px;letter-spacing:.025em}
+}
+@media(min-width:820px) and (max-width:1100px){
+  .sectionbar .nav a{font-size:.72rem;padding:8px 5px;letter-spacing:.015em}
+}
+.personalidade-capa,.personalidade-arquivo-fig{margin:0;min-width:0}
+.personalidade-capa figcaption,.personalidade-arquivo-fig figcaption,.gente-capa-fig figcaption{display:block;width:100%;clear:both}
+.personalidade-arquivo-fig img{width:112px}
+@media(max-width:430px){.personalidade-arquivo-fig img{width:88px}}
