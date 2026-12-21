@@ -16,7 +16,7 @@ export async function getStaticProps({ params }) {
 export default function Empresa({ empresa: e }) {
   const url = "https://www.ptcego.com.br/empresas/" + e.id;
   return (
-    <SiteLayout title={e.titulo} description={e.compartilhar || e.titulo} current="empresas" path={"/empresas/" + e.id}>
+    <SiteLayout title={e.titulo} description={e.resumo || e.compartilhar || e.titulo} current="empresas" path={"/empresas/" + e.id}>
       <div className="wrap">
         <p><a href="/empresas">← Todas as empresas</a></p>
         <article id={e.id} className="about texto empresa-historia" aria-label={e.titulo} style={{scrollMarginTop:"110px"}}>
@@ -24,6 +24,12 @@ export default function Empresa({ empresa: e }) {
           <h1>{e.titulo}</h1>
           <OuvirEdicao />
           {e.paragrafos.map((p, i) => <p key={i}>{p}</p>)}
+          {e.soEmpresa && (
+            <aside className="empresa-so" aria-label="O que só a empresa pode contar">
+              <p className="empresa-so-rotulo">O que só a empresa pode contar</p>
+              <p>{e.soEmpresa}</p>
+            </aside>
+          )}
           {e.compartilhar && <p><strong>Para compartilhar:</strong> {e.compartilhar} <a href={`https://wa.me/?text=${encodeURIComponent(e.compartilhar + "\n\n" + url)}`} target="_blank" rel="noopener noreferrer">Mandar no WhatsApp</a></p>}
           <p className="muted">Fonte: <a href={e.fonte.url} target="_blank" rel="noopener noreferrer">{e.fonte.nome}</a></p>
         </article>

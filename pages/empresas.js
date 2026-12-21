@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import SiteLayout from "../components/SiteLayout";
 import SubscribeBox from "../components/SubscribeBox";
-import OuvirEdicao from "../components/OuvirEdicao";
 import { EMPRESAS } from "../lib/empresas";
 import { site as S } from "../lib/site";
 
@@ -59,9 +58,8 @@ export default function Empresas() {
           <article key={e.id} id={e.id} className="about texto empresa-historia empresa-prateleira" aria-label={e.titulo} style={{scrollMarginTop:"110px"}}>
             <p className="muted empresa-selo">{e.selo} · {e.cidade}</p>
             <h2><a href={`/empresas/${e.id}`}>{e.titulo}</a></h2>
-            <OuvirEdicao />
-            {e.paragrafos.map((p, i) => <p key={i}>{p}</p>)}
-            {e.compartilhar && <p><strong>Para compartilhar:</strong> {e.compartilhar} <a href={`https://wa.me/?text=${encodeURIComponent(e.compartilhar + "\n\n" + "https://www.ptcego.com.br/empresas/" + e.id)}`} target="_blank" rel="noopener noreferrer">Mandar no WhatsApp</a></p>}
+            {e.paragrafos.slice(0, 2).map((p, i) => <p key={i}>{p}</p>)}
+            <p><a className="empresa-ler" href={`/empresas/${e.id}`}>Ler a história inteira →</a></p>
             <p className="muted">Fonte: <a href={e.fonte.url} target="_blank" rel="noopener noreferrer">{e.fonte.nome}</a></p>
           </article>
         ))}

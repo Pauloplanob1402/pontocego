@@ -282,6 +282,11 @@ footer nav a{color:var(--ink)}
 .about.texto.empresa-prateleira + .about.texto h2{margin-top:0;padding-top:clamp(36px,6vw,52px)}
 .about.texto.empresa-historia h2{border-top:0;margin-top:0;padding-top:0}
 .about.texto .empresa-selo{margin:0;font-weight:700}
+.about.texto .empresa-ler{font-weight:700;color:var(--terra-dk)}
+.about.texto .empresa-so{background:var(--ink);color:var(--paper);padding:20px 22px;margin:10px 0}
+.about.texto .empresa-so-rotulo{font:700 .68rem var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#E07A55;margin-bottom:8px}
+.about.texto .empresa-so p:last-child{font-family:var(--serif);font-size:1.12rem;line-height:1.55}
+@media (max-width:430px){.about.texto .empresa-so{padding:18px 16px}}
 .about.texto p{line-height:1.7}
 .about.texto .send li{padding-top:8px}
 .about.texto .send li b{font-family:var(--sans);font-size:1rem}

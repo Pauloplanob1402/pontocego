@@ -3,8 +3,16 @@
   "version": "2.0.0",
   "private": true,
   "description": "Ponto Cego — newsletter diária (Next.js + Supabase + Sender)",
-  "engines": { "node": ">=18" },
-  "scripts": { "dev": "next dev", "build": "next build", "start": "next start", "test": "node tests/format.test.mjs", "prompt:sync": "node scripts/sync-prompt.mjs" },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node tests/format.test.mjs && node tests/empresas.test.mjs",
+    "prompt:sync": "node scripts/sync-prompt.mjs"
+  },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.45.4",
