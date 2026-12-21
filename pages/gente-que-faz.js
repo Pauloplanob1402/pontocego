@@ -1,4 +1,6 @@
+import Link from "next/link";
 import SiteLayout from "../components/SiteLayout";
+import { CAPA_ATUAL } from "../lib/personalidade";
 import SubscribeBox from "../components/SubscribeBox";
 
 export default function GenteQueFaz() {
@@ -12,6 +14,23 @@ export default function GenteQueFaz() {
           <p className="muted">Quem viu o próprio ponto cego, construiu a si mesmo e abriu porta para outro andar também.</p>
           <p><strong>Quem está aqui, foi visto fazendo.</strong></p>
         </div>
+
+        <article className="about texto empresa-historia gente-capa" aria-label="Luciano Hang, Personalidade do Mês de dezembro de 2026, sinal detectado">
+          <Link className="gente-capa-link" href="/personalidade-do-mes" aria-label="Abrir a capa Personalidade do Mês: Luciano Hang">
+            <img src={CAPA_ATUAL.capa} alt={CAPA_ATUAL.capaAlt} width="1080" height="1350" />
+          </Link>
+          <div>
+            <p className="muted empresa-selo">PERSONALIDADE DO MÊS · DEZEMBRO DE 2026</p>
+            <p className="muted empresa-selo">{CAPA_ATUAL.selo}</p>
+            <h2>Luciano Hang</h2>
+            <p><strong>Quem é?</strong> O menino que aprendeu a ler aos 12 anos e construiu uma loja que o Brasil inteiro reconhece de longe.</p>
+            <p><strong>O ponto cego.</strong> Por muitos anos, quem aparecia era a loja. O dono, não.</p>
+            <p><strong>A virada.</strong> Em 2016, ele saiu dos bastidores e assumiu o próprio rosto na campanha “De quem é a Havan?”.</p>
+            <p>O ponto cego, a virada e as palavras dele só entram aqui se ele confirmar. Nada inventado.</p>
+            <p><Link className="empresa-ler" href="/personalidade-do-mes">Ler a capa e a história inteira →</Link></p>
+            <p className="muted">{CAPA_ATUAL.fotoCredito} Sem marcação.</p>
+          </div>
+        </article>
 
         <article className="about texto empresa-historia" aria-label="Tiago Pavinatto, sinal detectado">
           <p className="muted empresa-selo">SINAL DETECTADO · 18/12/2026 · SEM FOTO, SÓ FONTE PÚBLICA</p>
@@ -42,7 +61,7 @@ export default function GenteQueFaz() {
 
         <section className="about texto gente-sec" aria-label="Estados">
           <h2>Sinal detectado. Depois, confirmado.</h2>
-          <p><strong>Sinal detectado:</strong> história pública com fonte, sem foto e sem marcação.</p>
+          <p><strong>Sinal detectado:</strong> história pública com fonte e sem marcação. Figura pública já amplamente fotografada pode entrar com foto real licenciada e crédito; pessoa comum, só com autorização.</p>
           <p><strong>Confirmado por ele ou por ela:</strong> a pessoa respondeu, autorizou nome e foto e aprovou a prévia.</p>
           <p>Se não quiser participar, sai ou fica só o que é público. Confiança manda.</p>
         </section>

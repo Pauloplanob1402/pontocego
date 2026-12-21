@@ -6,7 +6,7 @@ import { site as S, temasMenu } from "../lib/site";
 const Ctx = createContext(null);
 export const useSite = () => useContext(Ctx);
 
-export default function SiteLayout({ children, title, description, current, editionNumber, path = "/", noindex = false, article = null }) {
+export default function SiteLayout({ children, title, description, current, editionNumber, path = "/", noindex = false, article = null, ogImage = null }) {
   const [hoje, setHoje] = useState("");
   useEffect(() => { const d = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); setHoje(d.charAt(0).toUpperCase() + d.slice(1)); }, []);
   const [menu, setMenu] = useState(false);
@@ -41,8 +41,11 @@ export default function SiteLayout({ children, title, description, current, edit
   const descBruta = description || "Newsletter gratuita, 2 vezes por semana: uma história de 6 minutos sobre a psicologia por trás da notícia.";
   const desc = descBruta.length > 180 ? descBruta.slice(0, 177).trimEnd() + "…" : descBruta;
   const url = (process.env.NEXT_PUBLIC_APP_URL || S.url).replace(/\/$/, "");
+  const og = ogImage || { src: "/og.png", width: 1200, height: 630, type: "image/png", alt: `${S.nome} — ${S.tagline}` };
+  const ogSrc = og.src.startsWith("http") ? og.src : url + og.src;
   const A = (href, text, key) => <Link href={href} aria-current={current === key ? "page" : undefined}>{text}</Link>;
   const letreiroItens = [
+    { href: "/personalidade-do-mes", rotulo: "Personalidade do Mês:", texto: "Luciano Hang — aprendeu a ler aos 12, a loja aparecia e o dono não" },
     { href: "/edicoes/026", rotulo: "Edição nº 026:", texto: "O 9 que parece desconto — preço em 9 é sempre mais barato?" },
     { href: "/empresas", rotulo: "Empresas:", texto: "histórias de quem saiu do zero e viu o próprio ponto cego" },
     { href: "/empresas/argenta", rotulo: "Argenta:", texto: "o posto que abriu no fim de semana e enxergou o banheiro" },
@@ -70,15 +73,16 @@ export default function SiteLayout({ children, title, description, current, edit
         <meta property="og:title" content={fullTitle} />
         <meta property="og:description" content={desc} />
         <meta property="og:url" content={url + path} />
-        <meta property="og:image" content={url + "/og.png"} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content={`${S.nome} — ${S.tagline}`} />
+        <meta property="og:image" content={ogSrc} />
+        <meta property="og:image:width" content={String(og.width)} />
+        <meta property="og:image:height" content={String(og.height)} />
+        {og.type && <meta property="og:image:type" content={og.type} />}
+        <meta property="og:image:alt" content={og.alt} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={fullTitle} />
         <meta name="twitter:description" content={desc} />
-        <meta name="twitter:image" content={url + "/og.png"} />
-        <meta name="twitter:image:alt" content={`${S.nome} — ${S.tagline}`} />
+        <meta name="twitter:image" content={ogSrc} />
+        <meta name="twitter:image:alt" content={og.alt} />
         {article && <meta property="article:published_time" content={String(article.date).slice(0, 10)} />}
         {article?.section && <meta property="article:section" content={article.section} />}
         {path === "/" && (
@@ -126,6 +130,7 @@ export default function SiteLayout({ children, title, description, current, edit
             {A("/arquivo", "Arquivo", "arquivo")}
             {A("/empresas", "Empresas", "empresas")}
             {A("/gente-que-faz", "Gente que faz", "gente-que-faz")}
+            {A("/personalidade-do-mes", "Personalidade do Mês", "personalidade-do-mes")}
           </nav>
           {mobile && (
             <nav className="mnav" id="mnav" aria-label="Principal (mobile)">
@@ -133,6 +138,7 @@ export default function SiteLayout({ children, title, description, current, edit
               {A("/arquivo", "Arquivo", "arquivo")}
               {A("/empresas", "Empresas", "empresas")}
               {A("/gente-que-faz", "Gente que faz", "gente-que-faz")}
+              {A("/personalidade-do-mes", "Personalidade do Mês", "personalidade-do-mes")}
               <span className="mlabel">Seções</span>
               <div className="temas">{temasMenu.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}</div>
             </nav>
@@ -149,7 +155,7 @@ export default function SiteLayout({ children, title, description, current, edit
             <p className="fdesc">Ainda não quer deixar o e-mail? Siga o <a href="https://facebook.com/ptcego" target="_blank" rel="noopener" style={{ color: "var(--ink)", fontWeight: 700, textUnderlineOffset: 3 }}>Ponto Cego no Facebook</a> e responda à pergunta de cada edição nos comentários.</p>
           </div>
           <div className="f-cols">
-            <nav aria-label="Seções"><h2>Seções</h2>{temasMenu.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}<Link href="/arquivo">Arquivo de edições</Link><Link href="/empresas">Empresas que enxergam</Link><Link href="/gente-que-faz">Gente que faz história</Link></nav>
+            <nav aria-label="Seções"><h2>Seções</h2>{temasMenu.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}<Link href="/arquivo">Arquivo de edições</Link><Link href="/empresas">Empresas que enxergam</Link><Link href="/gente-que-faz">Gente que faz história</Link><Link href="/personalidade-do-mes">Personalidade do Mês</Link></nav>
             <nav aria-label="Institucional"><h2>Institucional</h2><Link href="/sobre">Sobre a equipe</Link><Link href="/padroes-editoriais">Padrões editoriais</Link><Link href="/correcoes">Correções</Link><Link href="/assinar">Assinar grátis</Link></nav>
             <nav aria-label="Transparência e contato"><h2>Transparência</h2><Link href="/privacidade">Privacidade</Link><Link href="/termos-de-uso">Termos de uso</Link><a href={`mailto:${S.emailContato}`}>{S.emailContato}</a></nav>
           </div>

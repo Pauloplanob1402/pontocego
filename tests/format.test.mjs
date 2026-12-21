@@ -431,12 +431,12 @@ t("empresas: divisória antes do selo, título sem filete próprio", () => {
 t("empresas: compartilhar WhatsApp abre direto na história, texto uma vez e URL separada", () => {
   const page = readFileSync(join(root, "pages/empresas.js"), "utf8");
   const detail = readFileSync(join(root, "pages/empresas/[id].js"), "utf8");
-  assert.ok(page.includes("id={e.id}"), "cada história precisa de âncora própria");
-  assert.ok(page.includes('"/empresas/" + e.id') || page.includes("/empresas/${e.id}"), "compartilhar precisa apontar para a história da empresa");
-  assert.ok(page.includes('\\n\\n'), "URL do WhatsApp precisa ir separada do texto");
-  assert.ok(!page.includes('e.compartilhar + " https://www.ptcego.com.br/empresas")'), "não pode compartilhar só a página geral");
+  assert.ok(detail.includes("id={e.id}"), "cada história precisa de âncora própria");
+  assert.ok(detail.includes('"/empresas/" + e.id'), "compartilhar precisa apontar para a história da empresa");
+  assert.ok(detail.includes('e.compartilhar + "\\n\\n" + url'), "URL do WhatsApp precisa ir separada do texto");
+  assert.ok(!detail.includes('e.compartilhar + " https://www.ptcego.com.br/empresas")'), "não pode compartilhar só a página geral");
   assert.ok(detail.includes("title={e.titulo}"), "prévia precisa do título da empresa");
-  assert.ok(detail.includes("description={e.compartilhar"), "prévia precisa da descrição da empresa");
+  assert.ok(detail.includes("description={e.resumo"), "prévia precisa sair da própria história");
   assert.ok(detail.includes('path={"/empresas/" + e.id}'), "og:url precisa ser da história");
 });
 
