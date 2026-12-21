@@ -16,9 +16,12 @@ export default function GenteQueFaz() {
         </div>
 
         <article className="about texto empresa-historia gente-capa" aria-label="Luciano Hang, Personalidade do Mês de dezembro de 2026, sinal detectado">
-          <Link className="gente-capa-link" href="/personalidade-do-mes" aria-label="Abrir a capa Personalidade do Mês: Luciano Hang">
-            <img src={CAPA_ATUAL.capa} alt={CAPA_ATUAL.capaAlt} width="1080" height="1350" />
-          </Link>
+          <figure className="gente-capa-fig">
+            <Link className="gente-capa-link" href="/personalidade-do-mes" aria-label="Abrir a capa Personalidade do Mês: Luciano Hang">
+              <img src={CAPA_ATUAL.capa} alt={CAPA_ATUAL.capaAlt} width="1080" height="1350" />
+            </Link>
+            <figcaption className="gente-capa-credito">{CAPA_ATUAL.fotoCredito} Sem marcação.</figcaption>
+          </figure>
           <div>
             <p className="muted empresa-selo">PERSONALIDADE DO MÊS · DEZEMBRO DE 2026</p>
             <p className="muted empresa-selo">{CAPA_ATUAL.selo}</p>
@@ -28,7 +31,6 @@ export default function GenteQueFaz() {
             <p><strong>A virada.</strong> Em 2016, ele saiu dos bastidores e assumiu o próprio rosto na campanha “De quem é a Havan?”.</p>
             <p>O ponto cego, a virada e as palavras dele só entram aqui se ele confirmar. Nada inventado.</p>
             <p><Link className="empresa-ler" href="/personalidade-do-mes">Ler a capa e a história inteira →</Link></p>
-            <p className="muted">{CAPA_ATUAL.fotoCredito} Sem marcação.</p>
           </div>
         </article>
 

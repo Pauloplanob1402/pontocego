@@ -693,3 +693,16 @@ input,select,textarea{max-width:100%}
   .personalidade-arquivo-item img{width:88px}
   .gente-capa-link{max-width:100%}
 }
+
+/* Menu desktop com Personalidade do Mês: 10 itens cabem na largura do jornal,
+   sem cortar a última aba nem rolar escondido (conferência 1920px, 21/12/2026). */
+@media(min-width:820px){
+  .sectionbar .nav{justify-content:safe center;gap:2px 2px}
+  .sectionbar .nav a{font-size:.8rem;padding:9px 7px;letter-spacing:.03em}
+}
+@media(min-width:820px) and (max-width:1100px){
+  .sectionbar .nav a{font-size:.72rem;padding:9px 5px;letter-spacing:.02em}
+}
+.gente-capa-fig{margin:0;max-width:320px}
+.gente-capa-credito{font-size:.78rem;color:var(--ink-2);margin-top:8px;overflow-wrap:break-word}
+@media(max-width:430px){.gente-capa-fig{max-width:100%}}

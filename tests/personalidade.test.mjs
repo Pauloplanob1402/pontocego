@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CAPAS, CAPA_ATUAL } from "../lib/personalidade.js";
-import { CAPA_LUCIANO_JPEG_BASE64 } from "../lib/capaLuciano.js";
+import { CAPA_LUCIANO_JPEG_BASE64, CAPA_LUCIANO_WEBP_BASE64 } from "../lib/capaLuciano.js";
 
 assert.equal(CAPAS.length, 1, "arquivo honesto: só a capa publicada");
 assert.equal(CAPA_ATUAL.nome, "Luciano Hang");
@@ -32,5 +32,18 @@ assert.match(gente, /href="\/personalidade-do-mes"/);
 
 const layout = readFileSync(new URL("../components/SiteLayout.js", import.meta.url), "utf8");
 assert.ok((layout.match(/\/personalidade-do-mes/g) || []).length >= 4, "letreiro, desktop, mobile e rodapé");
+
+const webp = Buffer.from(CAPA_LUCIANO_WEBP_BASE64, "base64");
+assert.equal(webp.subarray(0, 4).toString(), "RIFF", "capa WebP RIFF");
+assert.equal(webp.subarray(8, 12).toString(), "WEBP", "capa é WebP");
+assert.ok(webp.length < jpeg.length, "WebP menor que JPEG");
+const capaLib = readFileSync(new URL("../lib/capaLuciano.js", import.meta.url), "utf8");
+assert.match(capaLib, /ptcego\.com\.br\/personalidade-do-mes/, "rodapé da arte aponta para a aba");
+assert.doesNotMatch(capaLib, /ptcego\.com\.br\/gente-que-faz/, "rodapé antigo fora da arte");
+assert.match(gente, /gente-capa-credito/, "crédito junto ao card em /gente-que-faz");
+assert.match(gente, /CAPA_ATUAL\.fotoCredito/, "crédito da foto no card do Luciano");
+const css = readFileSync(new URL("../styles/globals.css", import.meta.url), "utf8");
+assert.match(css, /justify-content:safe center/, "menu desktop não corta aba");
+assert.match(css, /\.sectionbar \.nav a\{font-size:\.8rem/, "menu desktop cabe em 1920");
 
 console.log("personalidade: capa dez/2026, Luciano primeiro, crédito, fontes e menus ok");
