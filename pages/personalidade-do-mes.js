@@ -17,17 +17,17 @@ export default function PersonalidadeDoMes() {
       current="personalidade-do-mes"
       path="/personalidade-do-mes"
       ogImage={{
-        src: capa.capa,
-        width: 1080,
-        height: 1350,
-        type: "image/jpeg",
+        src: capa.capaOg,
+        width: 1200,
+        height: 630,
+        type: "image/png",
         alt: capa.capaAlt,
       }}
     >
       <div className="wrap">
         <section className="personalidade-hero" aria-label={`Personalidade do Mês de ${capa.mes}: ${capa.nome}`}>
           <figure className="personalidade-capa">
-            <img src={capa.capa} alt={capa.capaAlt} width="1080" height="1350" />
+            <img src={capa.capa} alt={capa.capaAlt} width="720" height="900" />
             <figcaption className="personalidade-credito">{capa.fotoCredito} Sem marcação.</figcaption>
           </figure>
           <div className="personalidade-intro">
@@ -93,7 +93,7 @@ export default function PersonalidadeDoMes() {
           <div className="personalidade-arquivo">
             {CAPAS.map((item) => (
               <article key={item.id} className="personalidade-arquivo-item">
-                <figure className="personalidade-arquivo-fig"><img src={item.capa} alt={item.capaAlt} width="1080" height="1350" loading="lazy" /><figcaption className="personalidade-credito">{item.fotoCredito}</figcaption></figure>
+                <figure className="personalidade-arquivo-fig"><img src={item.capa} alt={item.capaAlt} width="720" height="900" loading="lazy" /><figcaption className="personalidade-credito">{item.fotoCredito}</figcaption></figure>
                 <div>
                   <p className="muted empresa-selo">{item.mes.toUpperCase()}</p>
                   <h3>{item.nome}</h3>

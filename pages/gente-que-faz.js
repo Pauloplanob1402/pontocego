@@ -18,7 +18,7 @@ export default function GenteQueFaz() {
         <article className="about texto empresa-historia gente-capa" aria-label="Luciano Hang, Personalidade do Mês de dezembro de 2026, sinal detectado">
           <figure className="gente-capa-fig">
             <Link className="gente-capa-link" href="/personalidade-do-mes" aria-label="Abrir a capa Personalidade do Mês: Luciano Hang">
-              <img src={CAPA_ATUAL.capa} alt={CAPA_ATUAL.capaAlt} width="1080" height="1350" />
+              <img src={CAPA_ATUAL.capa} alt={CAPA_ATUAL.capaAlt} width="720" height="900" />
             </Link>
             <figcaption className="gente-capa-credito">{CAPA_ATUAL.fotoCredito} Sem marcação.</figcaption>
           </figure>
