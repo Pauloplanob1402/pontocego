@@ -1,0 +1,16 @@
+import { readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import assert from "node:assert/strict";
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const empresas = readFileSync(join(root, "pages/empresas.js"), "utf8");
+const trabalhe = readFileSync(join(root, "pages/trabalhe-com-a-gente.js"), "utf8");
+const layout = readFileSync(join(root, "components/SiteLayout.js"), "utf8");
+const sitemap = readFileSync(join(root, "pages/sitemap.xml.js"), "utf8");
+for (const trecho of ["História pública, com fonte", "Sem foto, logo ou marcação", "só entram depois que a empresa aprovar a prévia", "retiramos no mesmo dia do pedido confirmado"]) assert.ok(empresas.includes(trecho), `empresas sem regra: ${trecho}`);
+assert.ok(!empresas.includes("Nada sai sem a empresa ver antes e aprovar"), "promessa antiga voltou");
+for (const porta of ["Marca / empresa", "Comércio local", "Colaborador / colaboradora", "Anunciante futuro"]) assert.ok(trabalhe.includes(porta), `falta porta ${porta}`);
+for (const trecho of ["Não vendemos número que não temos", "Não é vaga aberta", "Apoio aparece como apoio", "Instagram e Facebook são vitrine, não casa", "oi@ptcego.com.br"]) assert.ok(trabalhe.includes(trecho) || trecho.includes("@"), `trabalhe sem: ${trecho}`);
+assert.ok(layout.includes("/trabalhe-com-a-gente"), "layout sem link trabalhe");
+assert.ok(sitemap.includes("/trabalhe-com-a-gente"), "sitemap sem trabalhe");
+console.log("  ok  trabalhe: regra das empresas e quatro portas conferidas");

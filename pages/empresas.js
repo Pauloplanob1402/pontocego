@@ -39,6 +39,13 @@ export default function Empresas() {
           <p className="muted">Cada fato com fonte pública. Sem propaganda, sem número inventado.</p>
           <p><strong>Quem está aqui, viu antes.</strong></p>
         </div>
+        <section className="about texto empresa-regra" aria-label="Regra das histórias de empresas">
+          <h2>A regra, sem letra miúda</h2>
+          <p><strong>História pública, com fonte:</strong> fato público e conferido pode ser publicado com esse selo. Sem foto, logo ou marcação da empresa sem autorização.</p>
+          <p><strong>Versão contada pela empresa:</strong> frase própria, foto, marcação ou destaque só entram depois que a empresa aprovar a prévia.</p>
+          <p><strong>Correção e retirada:</strong> fato errado a gente corrige com fonte. Se a empresa pedir a retirada da história pública, retiramos no mesmo dia do pedido confirmado.</p>
+          <p>Marca não compra opinião, capa nem silêncio. <a href="/trabalhe-com-a-gente#marca">Trabalhe com a gente</a>.</p>
+        </section>
         <div className="filtro filtro-cidade" role="group" aria-label="Filtrar histórias por cidade">
           <div className="filtro-in">
             <button type="button" className="chip" aria-pressed={!cidade} onClick={() => escolher("")}>Todas as cidades</button>
@@ -65,7 +72,8 @@ export default function Empresas() {
         ))}
         <div className="about texto">
           <h2>Conhece uma empresa assim?</h2>
-          <p>A gente traz em destaque quem fez e ainda faz, com nome, cidade e foto, sempre com autorização. Nada sai sem a empresa ver antes e aprovar. Conte pelo e-mail <a href={`mailto:${S.emailContato}?subject=${encodeURIComponent("Minha empresa viu o ponto cego")}&body=${encodeURIComponent("Empresa:\nCidade:\nDono ou dona:\nO que a empresa não estava enxergando:\nA cena em que percebeu:\nO que mudou:\nFoto: mando em anexo, se autorizar\nAutorizo a edição a revisar e me mostrar antes de publicar: sim/não")}`}>{S.emailContato}</a>. Sem autorização e aprovação prévia, a história não sai.</p>
+          <p>História pública, com fonte, pode entrar com selo próprio. Já a versão contada pela empresa, com nome em destaque, foto ou marcação, só sai com autorização e prévia aprovada.</p>
+          <p>Conte pelo e-mail <a href={`mailto:${S.emailContato}?subject=${encodeURIComponent("Minha empresa viu o ponto cego")}&body=${encodeURIComponent("Empresa:\nCidade:\nDono ou dona:\nO que a empresa não estava enxergando:\nA cena em que percebeu:\nO que mudou:\nFoto: mando em anexo, se autorizar\nAutorizo a edição a revisar e me mostrar antes de publicar: sim/não")}`}>{S.emailContato}</a> ou veja as portas em <a href="/trabalhe-com-a-gente">Trabalhe com a gente</a>.</p>
         </div>
         <section className="home-sec estreita" aria-label="Assinar">
           <SubscribeBox variant="final" />

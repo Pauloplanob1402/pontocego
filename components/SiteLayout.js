@@ -139,6 +139,7 @@ export default function SiteLayout({ children, title, description, current, edit
               {A("/empresas", "Empresas", "empresas")}
               {A("/gente-que-faz", "Gente que faz", "gente-que-faz")}
               {A("/personalidade-do-mes", "Personalidade do Mês", "personalidade-do-mes")}
+              {A("/trabalhe-com-a-gente", "Trabalhe com a gente", "trabalhe-com-a-gente")}
               <span className="mlabel">Seções</span>
               <div className="temas">{temasMenu.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}</div>
             </nav>
@@ -156,7 +157,7 @@ export default function SiteLayout({ children, title, description, current, edit
           </div>
           <div className="f-cols">
             <nav aria-label="Seções"><h2>Seções</h2>{temasMenu.map((t) => <Link key={t.id} href={`/tema/${t.id}`}>{t.nome}</Link>)}<Link href="/arquivo">Arquivo de edições</Link><Link href="/empresas">Empresas que enxergam</Link><Link href="/gente-que-faz">Gente que faz história</Link><Link href="/personalidade-do-mes">Personalidade do Mês</Link></nav>
-            <nav aria-label="Institucional"><h2>Institucional</h2><Link href="/sobre">Sobre a equipe</Link><Link href="/padroes-editoriais">Padrões editoriais</Link><Link href="/correcoes">Correções</Link><Link href="/assinar">Assinar grátis</Link></nav>
+            <nav aria-label="Institucional"><h2>Institucional</h2><Link href="/sobre">Sobre a equipe</Link><Link href="/trabalhe-com-a-gente">Trabalhe com a gente</Link><Link href="/padroes-editoriais">Padrões editoriais</Link><Link href="/correcoes">Correções</Link><Link href="/assinar">Assinar grátis</Link></nav>
             <nav aria-label="Transparência e contato"><h2>Transparência</h2><Link href="/privacidade">Privacidade</Link><Link href="/termos-de-uso">Termos de uso</Link><a href={`mailto:${S.emailContato}`}>{S.emailContato}</a></nav>
           </div>
           <p className="cross-invite">Tem pai, mãe ou alguém com 60+ que quer notícia sem gritaria, com letra grande e botão de ouvir? <a href="https://vozdamanha.com.br/?origem=ponto-cego-rodape">Conheça o Voz da Manhã</a>. Cadastro separado, só se a pessoa quiser.</p>

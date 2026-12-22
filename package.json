@@ -10,7 +10,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node tests/format.test.mjs && node tests/empresas.test.mjs && node tests/personalidade.test.mjs",
+    "test": "node tests/format.test.mjs && node tests/empresas.test.mjs && node tests/personalidade.test.mjs && node tests/trabalhe.test.mjs",
     "prompt:sync": "node scripts/sync-prompt.mjs"
   },
   "dependencies": {
