@@ -39,7 +39,7 @@ export default function SubscribeForm({ id = 'assine', final = false }) {
   return (
     <section id={id} className={`subbox${final ? ' final' : ''}`}>
       <span className="pb-label">Newsletter gratuita · 2 vezes por semana</span>
-      <h2>Receba o Ponto Cego 2 vezes por semana</h2>
+      <h2>Terça e sexta, 6 minutos. Você lê, responde a pergunta e vê o que quase ninguém viu.</h2>
       <p className="lead">Uma história de 6 minutos sobre o detalhe psicológico por trás da notícia. Grátis, direto no seu e-mail.</p>
       <form className="subform" onSubmit={onSubmit}>
         <input type="email" name="email" required placeholder="Seu e-mail" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Seu e-mail" />
@@ -49,7 +49,7 @@ export default function SubscribeForm({ id = 'assine', final = false }) {
       </form>
       <ul className="promise">
         <li>2 vezes por semana, direto no seu e-mail.</li>
-        <li>Sem spam. Cancele quando quiser, em um clique.</li>
+        <li>Grátis. Um e-mail, confirma em 1 clique, sai quando quiser.</li>
       </ul>
       <p className="dom">{BRAND.dominio}</p>
     </section>
