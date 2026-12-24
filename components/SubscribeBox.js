@@ -97,7 +97,7 @@ export default function SubscribeBox({ variant = "final", botao = "Quero receber
   return (
     <section className={`subbox ${variant}`} aria-labelledby={id + "h"}>
       <span className="kicker">Newsletter gratuita</span>
-      <h2 id={id + "h"}>Receba o Ponto Cego 2 vezes por semana</h2>
+      <h2 id={id + "h"}>Terça e sexta, 6 minutos. Você lê, responde a pergunta e vê o que quase ninguém viu.</h2>
       <p className="lead">Uma história de 6 minutos sobre o detalhe psicológico por trás da notícia. Grátis, direto no seu e-mail.</p>
       <form className="subform" onSubmit={onSubmit} noValidate>
         {campos}
@@ -105,7 +105,7 @@ export default function SubscribeBox({ variant = "final", botao = "Quero receber
         {err && <p className="err" role="alert">{err}</p>}
       </form>
       <ul className="promise">{S.promessa.map((p) => <li key={p}>{p}</li>)}</ul>
-      <p className="dom">Sem spam. Confirme em 1 clique no e-mail que enviamos. Cancele quando quiser. Ao assinar, você aceita os <Link href="/termos-de-uso">Termos</Link> e a <Link href="/privacidade">Privacidade</Link>.</p>
+      <p className="dom">Grátis. Um e-mail, confirma em 1 clique, sai quando quiser. Ao assinar, você aceita os <Link href="/termos-de-uso">Termos</Link> e a <Link href="/privacidade">Privacidade</Link>.</p>
     </section>
   );
 }
