@@ -104,7 +104,7 @@ export default function SiteLayout({ children, title, description, current, edit
       </Head>
       <a className="skip" href="#app">Ir para o conteúdo</a>
       <div className={"letreiro" + (letreiroPausado ? " pausado" : "")} aria-label="Destaques do Ponto Cego">
-        <span className="letreiro-rotulo" aria-hidden="true">Hoje</span>
+        <span className="letreiro-rotulo" aria-hidden="true">Destaques</span>
         <div className="letreiro-janela">
           <div className="letreiro-trilho">
             {letreiroLista(false)}
@@ -125,7 +125,7 @@ export default function SiteLayout({ children, title, description, current, edit
         </div>
         <div className="sectionbar"><div className="wrap">
           <nav className="nav" aria-label="Seções">
-            {A("/", "Hoje", "hoje")}
+            {A("/", "Início", "hoje")}
             {temasMenu.map((t) => <Link key={t.id} href={`/tema/${t.id}`} aria-current={current === "tema" ? undefined : undefined}>{t.nome}</Link>)}
             {A("/arquivo", "Arquivo", "arquivo")}
             {A("/empresas", "Empresas", "empresas")}
@@ -134,7 +134,7 @@ export default function SiteLayout({ children, title, description, current, edit
           </nav>
           {mobile && (
             <nav className="mnav" id="mnav" aria-label="Principal (mobile)">
-              {A("/", "Edição de hoje", "hoje")}
+              {A("/", "Edição mais recente", "hoje")}
               {A("/arquivo", "Arquivo", "arquivo")}
               {A("/empresas", "Empresas", "empresas")}
               {A("/gente-que-faz", "Gente que faz", "gente-que-faz")}
