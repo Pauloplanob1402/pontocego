@@ -32,6 +32,15 @@ export default function Empresa({ empresa: e }) {
           )}
           {e.compartilhar && <p><strong>Para compartilhar:</strong> {e.compartilhar} <a href={`https://wa.me/?text=${encodeURIComponent(e.compartilhar + "\n\n" + url)}`} target="_blank" rel="noopener noreferrer">Mandar no WhatsApp</a></p>}
           <p className="muted">Fonte: <a href={e.fonte.url} target="_blank" rel="noopener noreferrer">{e.fonte.nome}</a></p>
+          <aside className="empresa-caixa" aria-label={`É da ${e.empresa || e.titulo}?`}>
+            <h2>É da {e.empresa || e.titulo}?</h2>
+            <p>Esta história é pública, com fonte e selo. Sem foto, logo ou marcação sem autorização. Se você é da empresa, escolha um caminho:</p>
+            <div className="empresa-caixa-botoes">
+              <a href={`mailto:oi@ptcego.com.br?subject=${encodeURIComponent(`Quero autorizar foto e frase — ${e.empresa || e.titulo}`)}&body=${encodeURIComponent(`Olá, equipe Ponto Cego.\n\nSou da empresa ${e.empresa || e.titulo} e quero autorizar foto e frase para esta história:\n${url}\n\nNome:\nCargo:\nFrase da empresa:\nFoto: mando em anexo.\nAutorizo a edição a revisar e me mostrar a prévia antes de publicar: sim/não`)}`}>Quero autorizar foto e frase</a>
+              <a href={`mailto:oi@ptcego.com.br?subject=${encodeURIComponent(`Quero corrigir um fato — ${e.empresa || e.titulo}`)}&body=${encodeURIComponent(`Olá, equipe Ponto Cego.\n\nSou da empresa ${e.empresa || e.titulo} e quero corrigir um fato desta história:\n${url}\n\nFato que está errado:\nComo é o certo:\nFonte que comprova:\nNome e cargo:`)}`}>Quero corrigir um fato</a>
+              <a href={`mailto:oi@ptcego.com.br?subject=${encodeURIComponent(`Quero pedir a retirada — ${e.empresa || e.titulo}`)}&body=${encodeURIComponent(`Olá, equipe Ponto Cego.\n\nSou da empresa ${e.empresa || e.titulo} e quero pedir a retirada desta história:\n${url}\n\nNome:\nCargo:\nMotivo:`)}`}>Quero pedir a retirada</a>
+            </div>
+          </aside>
         </article>
         <section className="home-sec estreita" aria-label="Assinar">
           <SubscribeBox variant="final" />

@@ -6,9 +6,11 @@ import { site as S } from "../lib/site";
 
 // Uma história pode ser de duas cidades ("São Paulo e Campina Grande"): entra no filtro das duas.
 const cidadesDe = (e) => String(e.cidade || "").split(/\s+e\s+/).map((c) => c.trim()).filter(Boolean);
+const semAcento = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 export default function Empresas() {
   const [cidade, setCidade] = useState("");
+  const [busca, setBusca] = useState("");
   const cidades = useMemo(() => {
     const contagem = new Map();
     EMPRESAS.forEach((e) => cidadesDe(e).forEach((c) => contagem.set(c, (contagem.get(c) || 0) + 1)));
@@ -16,7 +18,11 @@ export default function Empresas() {
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR"))
       .map(([nome, n]) => ({ nome, n }));
   }, []);
-  const visiveis = cidade ? EMPRESAS.filter((e) => cidadesDe(e).includes(cidade)) : EMPRESAS;
+  const termo = semAcento(busca.trim());
+  const visiveis = EMPRESAS.filter((e) =>
+    (!cidade || cidadesDe(e).includes(cidade)) &&
+    (!termo || semAcento(`${e.empresa || ""} ${e.titulo || ""} ${e.cidade || ""}`).includes(termo))
+  );
 
   // Link direto do filtro: /empresas?cidade=Sapiranga abre já filtrado (quem chega pela história local).
   useEffect(() => {
@@ -46,6 +52,16 @@ export default function Empresas() {
           <p><strong>Correção e retirada:</strong> fato errado a gente corrige com fonte. Se a empresa pedir a retirada da história pública, retiramos no mesmo dia do pedido confirmado.</p>
           <p>Marca não compra opinião, capa nem silêncio. <a href="/trabalhe-com-a-gente#marca">Trabalhe com a gente</a>.</p>
         </section>
+        <section className="empresa-topo" aria-label="Procurar e indicar empresas">
+          <label className="empresa-busca-rotulo" htmlFor="busca-empresa">Procure sua empresa</label>
+          <div className="empresa-busca-linha">
+            <input id="busca-empresa" className="empresa-busca" type="search" value={busca} onChange={(ev) => setBusca(ev.target.value)} placeholder="Digite o nome da empresa" autoComplete="off" />
+            {busca && <button type="button" className="empresa-limpar" onClick={() => setBusca("")}>Limpar</button>}
+          </div>
+          <p className="empresa-indicar">
+            <a className="empresa-whats" href={`https://wa.me/?text=${encodeURIComponent("Conhece uma empresa que viu o próprio ponto cego e cresceu pensando diferente? Manda esta prateleira para o dono ou para a equipe: https://www.ptcego.com.br/empresas")}`} target="_blank" rel="noopener noreferrer">Conhece uma empresa assim? Manda esta prateleira no WhatsApp</a>
+          </p>
+        </section>
         <div className="filtro filtro-cidade" role="group" aria-label="Filtrar histórias por cidade">
           <div className="filtro-in">
             <button type="button" className="chip" aria-pressed={!cidade} onClick={() => escolher("")}>Todas as cidades</button>
@@ -57,10 +73,19 @@ export default function Empresas() {
           </div>
         </div>
         <p className="muted filtro-contagem" role="status" aria-live="polite">
-          {cidade
-            ? `${visiveis.length} ${visiveis.length === 1 ? "história" : "histórias"} de ${cidade}.`
-            : `${EMPRESAS.length} histórias. Uma por vez.`}
+          {busca.trim()
+            ? `${visiveis.length} ${visiveis.length === 1 ? "história encontrada" : "histórias encontradas"} para “${busca.trim()}”.`
+            : cidade
+              ? `${visiveis.length} ${visiveis.length === 1 ? "história" : "histórias"} de ${cidade}.`
+              : `${EMPRESAS.length} histórias. Uma por vez.`}
         </p>
+        {visiveis.length === 0 && (
+          <div className="about texto empresa-vazia" role="status">
+            <h2>Nenhuma história com esse nome.</h2>
+            <p>Confira a escrita ou limpe a busca para ver a prateleira inteira.</p>
+            <p><button type="button" className="empresa-limpar" onClick={() => { setBusca(""); escolher(""); }}>Ver todas as empresas</button></p>
+          </div>
+        )}
         {visiveis.map((e) => (
           <article key={e.id} id={e.id} className="about texto empresa-historia empresa-prateleira" aria-label={e.titulo} style={{scrollMarginTop:"110px"}}>
             <p className="muted empresa-selo">{e.selo} · {e.cidade}</p>
