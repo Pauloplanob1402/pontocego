@@ -9,6 +9,24 @@ import { getPublished, toCard, cacheHeaders } from "../lib/editions";
 import { secoes, site as S } from "../lib/site";
 import { trackEvent } from "../lib/analytics";
 
+// Chamada da edição mais recente com número e data reais (vindos do banco): "Edição nº 029, terça 22/12: título. A próxima sai sexta."
+// O dia da próxima é o próximo dia da grade (terça/sexta) depois da data da edição, sem inventar data.
+const DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+function chamadaEdicao(latest) {
+  const d = new Date(String(latest.date).slice(0, 10) + "T12:00:00");
+  if (Number.isNaN(d.getTime())) return <>Edição nº {latest.id}: <b>{latest.title}</b>.</>;
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  let proxima = "";
+  for (let i = 1; i <= 7 && !proxima; i++) {
+    const n = new Date(d); n.setDate(d.getDate() + i);
+    if (n.getDay() === 2 || n.getDay() === 5) proxima = DIAS[n.getDay()];
+  }
+  const titulo = String(latest.title || "");
+  const ponto = /[.!?…]$/.test(titulo) ? "" : ".";
+  return <>Edição nº {latest.id}, {DIAS[d.getDay()]} {dd}/{mm}: <b>{titulo}</b>{ponto} A próxima sai {proxima}.</>;
+}
+
 export async function getServerSideProps({ res }) {
   cacheHeaders(res);
   const all = await getPublished({ limit: 7 });
@@ -43,7 +61,7 @@ export default function Home({ cards }) {
           <p className="sub">{S.heroSub}</p>
           {latest && (
             <>
-              <p className="hero-latest">Edição mais recente, de {longDate(latest.date)}: <b>{latest.title}</b>.</p>
+              <p className="hero-latest">{chamadaEdicao(latest)}</p>
               <div className="chegada-cta">
                 <Link className="btn chegada-principal" href={`/edicoes/${latest.id}`} onClick={() => trackEvent("clique_edicao", { origem: "home-chegada", edicao: latest.id })}>Ler a edição mais recente →</Link>
                 <Link className="btn btn-ghost" href={`/edicoes/${latest.id}?ouvir=1`} onClick={() => trackEvent("clique_ouvir", { origem: "home-chegada", edicao: latest.id })}>Ouvir a edição</Link>
