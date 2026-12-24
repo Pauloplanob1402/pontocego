@@ -43,9 +43,9 @@ export default function Home({ cards }) {
           <p className="sub">{S.heroSub}</p>
           {latest && (
             <>
-              <p className="hero-latest">Na edição mais recente: <b>{latest.title}</b>.</p>
+              <p className="hero-latest">Edição mais recente, de {longDate(latest.date)}: <b>{latest.title}</b>.</p>
               <div className="chegada-cta">
-                <Link className="btn chegada-principal" href={`/edicoes/${latest.id}`} onClick={() => trackEvent("clique_edicao", { origem: "home-chegada", edicao: latest.id })}>Ler a edição de hoje →</Link>
+                <Link className="btn chegada-principal" href={`/edicoes/${latest.id}`} onClick={() => trackEvent("clique_edicao", { origem: "home-chegada", edicao: latest.id })}>Ler a edição mais recente →</Link>
                 <Link className="btn btn-ghost" href={`/edicoes/${latest.id}?ouvir=1`} onClick={() => trackEvent("clique_ouvir", { origem: "home-chegada", edicao: latest.id })}>Ouvir a edição</Link>
               </div>
               <ol className="passos-chegada" aria-label="Como começar">
