@@ -8,7 +8,7 @@ export default function Assinar() {
       <div className="wrap">
         <div className="pagehead">
           <h1 tabIndex={-1}>Assine o Ponto Cego grátis</h1>
-          <p className="muted">Duas vezes por semana, uma história de 6 minutos sobre a psicologia por trás da notícia. Sem spam, sem custo, cancele quando quiser.</p>
+          <p className="muted">Duas vezes por semana, uma história de 6 minutos sobre a psicologia por trás da notícia. </p>
         </div>
         <div className="apoio-form"><SubscribeBox variant="hero" /></div>
         <p className="muted" style={{ textAlign: "center" }}>Se o e-mail de confirmação não chegar em alguns minutos, confira a caixa de spam.</p>
